@@ -122,7 +122,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(children: [
                         _Entry(Art.fire,       'Streaks and badges',  '/profile/streaks'),
                         _Entry(Art.palette,    'Reading look',        '/profile/preferences'),
-                        _Entry(Art.chat,       'Languages and audio', '/profile/language'),
                         _Entry(Art.folder,     'Offline books',       '/library/downloads'),
                       ]),
                     ),
@@ -152,80 +151,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final nameCtrl  = TextEditingController(text: auth.user?.name ?? '');
     int   goalValue = auth.user?.readingGoal ?? 20;
 
-    showModalBottomSheet(
-      context:            context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, showDragHandle: true,
+      backgroundColor: AppColors.surface,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => Padding(
-          padding: EdgeInsets.only(
-            left: 20, right: 20, top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(child: Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.grey300,
-                  borderRadius: BorderRadius.circular(2)),
-              )),
-              const SizedBox(height: 16),
-              Text('Edit Profile',
-                style: AppTextStyles.h2.copyWith(fontSize: 18)),
-              const SizedBox(height: 16),
-              TextField(
-                controller: nameCtrl,
-                decoration: InputDecoration(
-                  labelText: 'Display Name',
-                  labelStyle: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
-                  filled: true,
-                  fillColor: AppColors.grey100,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text('Annual Reading Goal: $goalValue books',
-                style: AppTextStyles.label.copyWith(color: AppColors.textSecondary)),
-              Slider(
-                value:     goalValue.toDouble(),
-                min:       5, max: 100, divisions: 19,
-                activeColor: AppColors.primary,
-                label:     '$goalValue',
-                onChanged: (v) => setModal(() => goalValue = v.toInt()),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    final ok = await auth.updateProfile({
-                      'name': nameCtrl.text.trim(),
-                      'readingGoal': goalValue,
-                    });
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(ok ? 'Profile updated!' : 'Could not update profile.'),
-                        backgroundColor: ok ? AppColors.success : null,
-                      ));
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.white,
-                    elevation: 0,
-                    ),
-                  child: const Text('Save Changes'),
-                ),
-              ),
-            ],
-          ),
+        builder: (ctx, setModal) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 28),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Edit profile', style: AppTextStyles.h1),
+            const SizedBox(height: 20),
+            Text('Your name', style: AppTextStyles.h3.copyWith(fontSize: 15)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: nameCtrl, textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.name], onChanged: (_) => setModal(() {})),
+            const SizedBox(height: 22),
+            Row(children: [
+              Expanded(child: Text('Reading goal', style: AppTextStyles.h3.copyWith(fontSize: 15))),
+              Text('$goalValue books a year',
+                style: AppTextStyles.h3.copyWith(fontSize: 15, color: AppColors.primary)),
+            ]),
+            Slider(
+              value: goalValue.toDouble().clamp(5, 100), min: 5, max: 100, divisions: 19,
+              semanticFormatterCallback: (v) => '${v.round()} books a year',
+              onChanged: (v) => setModal(() => goalValue = v.round())),
+            const SizedBox(height: 14),
+            ElevatedButton(
+              onPressed: nameCtrl.text.trim().isEmpty ? null : () async {
+                Navigator.pop(ctx);
+                final ok = await auth.updateProfile({'name': nameCtrl.text.trim(), 'readingGoal': goalValue});
+                if (mounted) {
+                  ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
+                    content: Text(ok ? 'Profile saved' : 'Could not save. Check your connection.')));
+                }
+              },
+              child: const Text('Save changes')),
+          ]),
         ),
       ),
     );

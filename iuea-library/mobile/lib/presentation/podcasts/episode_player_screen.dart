@@ -13,7 +13,7 @@ const _speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
 void openEpisode(BuildContext context, PodcastModel show, EpisodeModel episode) {
   context.read<PodcastProvider>().playEpisode(episode, show: show);
   showModalBottomSheet<void>(
-    context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
+    context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, showDragHandle: true,
     backgroundColor: AppColors.surface,
     builder: (_) => const _Player(),
   );

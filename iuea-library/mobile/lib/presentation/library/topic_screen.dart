@@ -1,18 +1,20 @@
-import '../widgets/app_empty_state.dart';
-import '../widgets/app_error_state.dart';
 import 'package:flutter/material.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
-import 'package:shimmer/shimmer.dart';
+import '../../core/constants/app_text_styles.dart';
 import '../../data/models/book_model.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/services/api_service.dart';
-import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_spacing.dart';
-import '../../core/constants/app_text_styles.dart';
+import '../widgets/app_empty_state.dart';
+import '../widgets/app_error_state.dart';
 import '../widgets/book_card.dart';
+import '../widgets/shimmer_card.dart';
 
-enum _SortOption { recent, popular, titleAZ }
+enum _Sort {
+  popular('Best rated'), recent('Newest'), title('Title');
+  final String label;
+  const _Sort(this.label);
+}
 
 class TopicScreen extends StatefulWidget {
   final String topic;
@@ -23,13 +25,9 @@ class TopicScreen extends StatefulWidget {
 }
 
 class _TopicScreenState extends State<TopicScreen> {
-  final _repo = BookRepository(ApiService());
-
-  List<BookModel> _books      = [];
-  bool            _loading    = true;
-  String?         _error;
-  bool            _isGrid     = true;
-  _SortOption     _sort       = _SortOption.recent;
+  List<BookModel>? _books;
+  String?          _error;
+  _Sort            _sort = _Sort.popular;
 
   @override
   void initState() {
@@ -38,274 +36,84 @@ class _TopicScreenState extends State<TopicScreen> {
   }
 
   Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
     try {
-      final books = await _repo.getBooks(filters: {'category': widget.topic, 'limit': 40});
-      if (mounted) setState(() { _books = books; _loading = false; });
+      final books = await BookRepository(ApiService())
+          .getBooks(filters: {'category': widget.topic, 'limit': 40});
+      if (mounted) setState(() { _books = books; _error = null; });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
+      if (mounted) setState(() => _error = e.toString());
     }
   }
 
-  List<BookModel> get _sorted {
-    final list = List<BookModel>.from(_books);
-    switch (_sort) {
-      case _SortOption.recent:
-        list.sort((a, b) =>
-            (b.publishedYear ?? 0).compareTo(a.publishedYear ?? 0));
-      case _SortOption.popular:
-        list.sort((a, b) => b.rating.compareTo(a.rating));
-      case _SortOption.titleAZ:
-        list.sort((a, b) => a.title.compareTo(b.title));
-    }
-    return list;
-  }
-
-  ({Art art, Color tint}) get _look => Art.forTopic(widget.topic);
-
-  String get _sortLabel {
-    switch (_sort) {
-      case _SortOption.recent:  return 'Recent';
-      case _SortOption.popular: return 'Popular';
-      case _SortOption.titleAZ: return 'Title A–Z';
-    }
-  }
+  List<BookModel> _sorted(List<BookModel> books) => [...books]..sort((a, b) => switch (_sort) {
+    _Sort.popular => b.rating.compareTo(a.rating),
+    _Sort.recent  => (b.publishedYear ?? 0).compareTo(a.publishedYear ?? 0),
+    _Sort.title   => a.title.compareTo(b.title),
+  });
 
   @override
   Widget build(BuildContext context) {
+    final look  = Art.forTopic(widget.topic);
+    final books = _books;
     return Scaffold(
-      backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: _look.tint,
-        elevation:       0,
-        toolbarHeight:   76,
-        actions: [Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: ArtImage(_look.art, size: 60, pop: true),
-        )],
-        leading: IconButton(
-          icon: const Icon(AppIcons.arrowBack, size: 20),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          widget.topic,
-          style: AppTextStyles.h2,
-          maxLines: 2,
-        ),
-      ),
-      body: _loading
-          ? _buildShimmer()
-          : _error != null
-              ? AppErrorState(message: _error, onRetry: _load)
-              : Column(
-                  children: [
-                    _buildSubheader(),
-                    Expanded(child: _buildContent()),
-                  ],
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
+          SliverAppBar(pinned: true, backgroundColor: look.tint),
+          SliverToBoxAdapter(
+            child: Container(
+              decoration: BoxDecoration(
+                color: look.tint, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36))),
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 20),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(widget.topic, style: AppTextStyles.display),
+                    if (books != null && books.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text('${books.length} ${books.length == 1 ? 'book' : 'books'}', style: AppTextStyles.body),
+                    ],
+                  ]),
                 ),
-    );
-  }
-
-  Widget _buildSubheader() {
-    return Container(
-      color: _look.tint,
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, 0, AppSpacing.sm, AppSpacing.sm),
-      child: Row(
-        children: [
-          Text(
-            '${_books.length} ${_books.length == 1 ? 'title' : 'titles'}',
-            style: AppTextStyles.label,
-          ),
-          const Spacer(),
-          // Sort dropdown
-          PopupMenuButton<_SortOption>(
-            initialValue: _sort,
-            onSelected:   (v) => setState(() => _sort = v),
-            itemBuilder:  (_) => [
-              const PopupMenuItem(
-                  value: _SortOption.recent,
-                  child: Text('Recent')),
-              const PopupMenuItem(
-                  value: _SortOption.popular,
-                  child: Text('Popular')),
-              const PopupMenuItem(
-                  value: _SortOption.titleAZ,
-                  child: Text('Title A–Z')),
-            ],
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(_sortLabel,
-                  style: AppTextStyles.label.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600)),
-              const SizedBox(width: 2),
-              const Icon(AppIcons.chevronDown,
-                  size: 18, color: AppColors.primary),
-            ]),
-          ),
-          const SizedBox(width: 4),
-          // Grid/List toggle
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            icon: Icon(
-              _isGrid
-                  ? AppIcons.grid
-                  : AppIcons.viewList,
-              color: AppColors.primary,
-              size:  20,
+                ArtImage(look.art, size: 116, pop: true),
+              ]),
             ),
-            onPressed: () => setState(() => _isGrid = !_isGrid),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    final books = _sorted;
-
-    if (books.isEmpty) {
-      return AppEmptyState(
-        art:      Art.forTopic(widget.topic).art,
-        title:    'Nothing here yet',
-        subtitle: 'New ${widget.topic} titles will show up on this shelf.',
-      );
-    }
-
-    if (_isGrid) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          const cols  = 2;
-          const pad   = AppSpacing.md;   // 16 left + 16 right
-          const gap   = AppSpacing.md;   // gap between columns
-          final cellW = (constraints.maxWidth - pad * 2 - gap * (cols - 1)) / cols;
-          final coverH = (cellW * 1.5).clamp(0.0, 210.0);
-          // title (2 lines ≈ 28px) + gap (6px) + author (16px) + badge row (26px)
-          final cellH = coverH + 76.0;
-          return RefreshIndicator(
-            onRefresh: _load,
-            color:     AppColors.primary,
-            child: GridView.builder(
-              padding: const EdgeInsets.all(pad),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount:   cols,
-                mainAxisSpacing:  gap,
-                crossAxisSpacing: gap,
-                childAspectRatio: cellW / cellH,
-              ),
-              itemCount:   books.length,
-              itemBuilder: (_, i) => BookCard(book: books[i], width: cellW),
-            ),
-          );
-        },
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: _load,
-      color:     AppColors.primary,
-      child: ListView.separated(
-        padding:         const EdgeInsets.all(AppSpacing.md),
-        itemCount:       books.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-        itemBuilder: (_, i) => _ListBookRow(book: books[i]),
-      ),
-    );
-  }
-
-  Widget _buildShimmer() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const cols  = 2;
-        const pad   = AppSpacing.md;
-        const gap   = AppSpacing.md;
-        final cellW = (constraints.maxWidth - pad * 2 - gap * (cols - 1)) / cols;
-        final coverH = (cellW * 1.5).clamp(0.0, 210.0);
-        final cellH  = coverH + 76.0;
-        return Shimmer.fromColors(
-          baseColor:      AppColors.grey300,
-          highlightColor: AppColors.grey100,
-          child: GridView.builder(
-            padding: const EdgeInsets.all(pad),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount:   cols,
-              mainAxisSpacing:  gap,
-              crossAxisSpacing: gap,
-              childAspectRatio: cellW / cellH,
-            ),
-            itemCount:   6,
-            itemBuilder: (_, __) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height:      coverH,
-                  decoration: BoxDecoration(
-                    color:        AppColors.grey300,
-                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          if (books == null)
+            _error != null
+                ? SliverFillRemaining(child: AppErrorState(message: _error, onRetry: _load))
+                : const SliverToBoxAdapter(child: ShimmerCardGrid())
+          else if (books.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: AppEmptyState(
+                art: look.art, title: 'Nothing here yet',
+                subtitle: 'New ${widget.topic} books will show up on this shelf.'))
+          else ...[
+            SliverToBoxAdapter(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
+                  child: MenuAnchor(
+                    menuChildren: [
+                      for (final s in _Sort.values)
+                        MenuItemButton(onPressed: () => setState(() => _sort = s), child: Text(s.label)),
+                    ],
+                    builder: (_, menu, __) => TextButton.icon(
+                      onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                      iconAlignment: IconAlignment.end,
+                      icon: const Icon(AppIcons.chevronDown, size: 20), label: Text(_sort.label)),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Container(width: double.infinity, height: 12, color: AppColors.grey300),
-                const SizedBox(height: 4),
-                Container(width: 80, height: 10, color: AppColors.grey300),
-              ],
+              ),
             ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ── List row variant ──────────────────────────────────────────────────────────
-
-class _ListBookRow extends StatelessWidget {
-  final BookModel book;
-  const _ListBookRow({required this.book});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.of(context)
-          .pushNamed('/books/${book.id}'),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color:        AppColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        ),
-        child: Row(children: [
-          // Cover
-          BookCover(book: book, width: 56),
-          const SizedBox(width: AppSpacing.md),
-          // Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(book.title,
-                    style: AppTextStyles.body.copyWith(
-                        fontWeight: FontWeight.w600, fontSize: 14),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 4),
-                Text(book.author,
-                    style: AppTextStyles.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
-                if (book.publishedYear != null) ...[
-                  const SizedBox(height: 4),
-                  Text('${book.category} · ${book.publishedYear}',
-                      style: AppTextStyles.label.copyWith(fontSize: 11)),
-                ],
-              ],
-            ),
-          ),
-          const Icon(AppIcons.chevronRight,
-              color: AppColors.outline, size: 20),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+              sliver: SliverCoverGrid.books(context, _sorted(books))),
+          ],
         ]),
       ),
     );
   }
-
 }

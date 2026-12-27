@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../data/models/progress_model.dart';
 import '../../data/repositories/progress_repository.dart';
@@ -147,37 +146,22 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
     );
   }
 
-  Widget _grid(BuildContext context, List<ProgressModel> shown) => SliverLayoutBuilder(
-    builder: (context, box) {
-      const gap  = 18.0;
-      final cols = (box.crossAxisExtent / 120).floor().clamp(3, 8);
-      final w    = (box.crossAxisExtent - gap * (cols - 1)) / cols;
-      return SliverGrid.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount:   cols,
-          crossAxisSpacing: gap,
-          mainAxisSpacing:  AppSpacing.md,
-          mainAxisExtent:   w * 1.5 + 14 + MediaQuery.textScalerOf(context).scale(38),
-        ),
-        itemCount: shown.length,
-        itemBuilder: (context, i) {
-          final p = shown[i];
-          return InkWell(
-            onTap: () => p.percentComplete > 0 && !p.isCompleted
-                ? context.push('/reader/${p.bookId}')
-                : context.push('/books/${p.bookId}'),
-            onLongPress: () => context.push('/books/${p.bookId}'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BookCover(book: p.book!, width: w, percent: p.percentComplete),
-                const SizedBox(height: 10),
-                Text(p.book!.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label.copyWith(color: AppColors.textPrimary, height: 1.25)),
-              ],
-            ),
-          );
-        },
+  Widget _grid(BuildContext context, List<ProgressModel> shown) => SliverCoverGrid(
+    itemCount: shown.length,
+    caption:   14 + MediaQuery.textScalerOf(context).scale(38),
+    itemBuilder: (context, i, w) {
+      final p = shown[i];
+      return InkWell(
+        onTap: () => p.percentComplete > 0 && !p.isCompleted
+            ? context.push('/reader/${p.bookId}')
+            : context.push('/books/${p.bookId}'),
+        onLongPress: () => context.push('/books/${p.bookId}'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          BookCover(book: p.book!, width: w, percent: p.percentComplete),
+          const SizedBox(height: 10),
+          Text(p.book!.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.label.copyWith(color: AppColors.textPrimary, height: 1.25)),
+        ]),
       );
     },
   );
