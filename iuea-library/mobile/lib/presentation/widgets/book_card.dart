@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iuea_library/core/constants/app_icons.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
@@ -34,20 +34,10 @@ class BookCard extends StatelessWidget {
             // ── Cover ───────────────────────────────────────────────────────
             Stack(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                  child: SizedBox(
-                    width:  width,
-                    height: (width * 1.5).clamp(0.0, 210.0),
-                    child: book.hasCover
-                        ? CachedNetworkImage(
-                            imageUrl:    book.coverUrl!,
-                            fit:         BoxFit.cover,
-                            placeholder: (_, __) => _shimmer(),
-                            errorWidget: (_, __, ___) => _placeholder(),
-                          )
-                        : _placeholder(),
-                  ),
+                BookCover(
+                  book:   book,
+                  width:  width,
+                  height: (width * 1.5).clamp(0.0, 210.0),
                 ),
                 // Availability badge — top-right overlay
                 if (book.availability != null)
@@ -119,7 +109,7 @@ class BookCard extends StatelessWidget {
             Text(
               book.title,
               style:    AppTextStyles.body.copyWith(
-                fontSize: 12, fontWeight: FontWeight.w600),
+                fontSize: 14, height: 1.25, fontWeight: FontWeight.w600),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -128,34 +118,9 @@ class BookCard extends StatelessWidget {
             if (book.author.isNotEmpty)
               Text(
                 book.author,
-                style:    AppTextStyles.label,
+                style:    AppTextStyles.bodySmall.copyWith(height: 1.3),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-              ),
-
-            // ── Language badges ───────────────────────────────────────────────
-            if (book.languages.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Wrap(
-                  spacing: 4,
-                  runSpacing: 2,
-                  children: book.languages.take(2).map((lang) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color:        AppColors.primaryContainer.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: Text(
-                      lang,
-                      style: const TextStyle(
-                        color:    AppColors.primaryContainer,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  )).toList(),
-                ),
               ),
 
           ],
@@ -166,13 +131,48 @@ class BookCard extends StatelessWidget {
 
   bool get _isAvailable =>
       (book.availability?['available'] as int? ?? 0) > 0;
+}
 
-  Widget _placeholder() => Container(
-    color: AppColors.primary.withValues(alpha: 0.08),
-    child: const Center(
-      child: Icon(AppIcons.book, color: AppColors.primary, size: 28),
+/// Cached cover, or the topic's 3D illustration when a book has none.
+class BookCover extends StatelessWidget {
+  final BookModel book;
+  final double    width;
+  final double    height;
+  final double    radius;
+
+  const BookCover({
+    super.key,
+    required this.book,
+    required this.width,
+    required this.height,
+    this.radius = AppSpacing.cardRadius,
+  });
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(radius),
+    child: SizedBox(
+      width:  width,
+      height: height,
+      child: book.hasCover
+          ? CachedNetworkImage(
+              imageUrl:      book.coverUrl!,
+              fit:           BoxFit.cover,
+              memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+              placeholder:   (_, __) => _shimmer(),
+              errorWidget:   (_, __, ___) => _placeholder(),
+            )
+          : _placeholder(),
     ),
   );
+
+  Widget _placeholder() {
+    final topic = Art.forTopic(book.category);
+    return ColoredBox(
+      color: topic.tint,
+      child: Center(child: ArtImage(topic.art, size: width * 0.6)),
+    );
+  }
 
   Widget _shimmer() => Shimmer.fromColors(
     baseColor:      AppColors.grey300,
