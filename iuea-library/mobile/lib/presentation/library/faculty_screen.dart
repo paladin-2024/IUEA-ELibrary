@@ -1,4 +1,7 @@
+import '../widgets/app_empty_state.dart';
+import '../widgets/app_error_state.dart';
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../data/models/book_model.dart';
@@ -58,6 +61,8 @@ class _FacultyScreenState extends State<FacultyScreen> {
     return list;
   }
 
+  ({Art art, Color tint}) get _topic => Art.forTopic(widget.facultyName);
+
   String get _sortLabel {
     switch (_sort) {
       case _SortOption.recent:  return 'Recent';
@@ -71,21 +76,27 @@ class _FacultyScreenState extends State<FacultyScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceContainerLow,
+        backgroundColor: _topic.tint,
         elevation:       0,
+        toolbarHeight:   76,
+        actions: [Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: ArtImage(_topic.art, size: 60, pop: true),
+        )],
         leading: IconButton(
           icon: const Icon(AppIcons.arrowBack, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           'Faculty of ${widget.facultyName}',
-          style: AppTextStyles.h3,
+          style: AppTextStyles.h2,
+          maxLines: 2,
         ),
       ),
       body: _loading
           ? _buildShimmer()
           : _error != null
-              ? _ErrorState(message: _error!, onRetry: _load)
+              ? AppErrorState(message: _error, onRetry: _load)
               : Column(
                   children: [
                     _buildSubheader(),
@@ -97,18 +108,14 @@ class _FacultyScreenState extends State<FacultyScreen> {
 
   Widget _buildSubheader() {
     return Container(
-      color: AppColors.surfaceContainerLow,
+      color: _topic.tint,
       padding: const EdgeInsets.fromLTRB(
           AppSpacing.md, 0, AppSpacing.sm, AppSpacing.sm),
       child: Row(
         children: [
           Text(
-            '${_books.length} PUBLICATIONS',
-            style: AppTextStyles.label.copyWith(
-              letterSpacing: 1.0,
-              fontSize:      11,
-              color:         AppColors.textSecondary,
-            ),
+            '${_books.length} ${_books.length == 1 ? 'title' : 'titles'}',
+            style: AppTextStyles.label,
           ),
           const Spacer(),
           // Sort dropdown
@@ -158,14 +165,10 @@ class _FacultyScreenState extends State<FacultyScreen> {
     final books = _sorted;
 
     if (books.isEmpty) {
-      return Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.library,
-              size: 48, color: AppColors.primary.withAlpha(77)),
-          const SizedBox(height: 12),
-          Text('No books found in ${widget.facultyName}',
-              style: AppTextStyles.bodySmall),
-        ]),
+      return AppEmptyState(
+        art:      Art.forTopic(widget.facultyName).art,
+        title:    'Nothing here yet',
+        subtitle: 'New ${widget.facultyName} titles will show up on this shelf.',
       );
     }
 
@@ -321,40 +324,4 @@ class _ListBookRow extends StatelessWidget {
         child: Icon(AppIcons.book,
             color: AppColors.primary, size: 24)),
   );
-}
-
-// ── Error state ───────────────────────────────────────────────────────────────
-
-class _ErrorState extends StatelessWidget {
-  final String  message;
-  final VoidCallback onRetry;
-  const _ErrorState({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.cloudOff,
-              size: 48, color: AppColors.primary.withAlpha(102)),
-          const SizedBox(height: 12),
-          Text('Something went wrong',
-              style: AppTextStyles.h3, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(message,
-              style: AppTextStyles.bodySmall, textAlign: TextAlign.center,
-              maxLines: 3, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: onRetry,
-            icon:  const Icon(AppIcons.refresh, size: 18),
-            label: const Text('Retry'),
-            style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary),
-          ),
-        ]),
-      ),
-    );
-  }
 }

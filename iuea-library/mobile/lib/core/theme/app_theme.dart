@@ -132,15 +132,20 @@ class AppTheme {
         ),
       ),
 
-      // BottomNavigationBar — violet selected
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        selectedItemColor:    AppColors.primary,
-        unselectedItemColor:  AppColors.textSecondary,
-        backgroundColor:      AppColors.white,
-        type:                 BottomNavigationBarType.fixed,
-        elevation:            8,
-        selectedLabelStyle:   TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: TextStyle(fontSize: 11),
+      // NavigationBar — violet pill on the active tab
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor:  AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor:   AppColors.violet100,
+        height:           68,
+        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+          size:  24,
+          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.ink500,
+        )),
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => AppTextStyles.label.copyWith(
+          fontSize: 12,
+          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.ink500,
+        )),
       ),
 
       // Chips

@@ -47,7 +47,7 @@ class TableOfContentsSheet extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('DIGITAL CURATOR',
+                      Text('Usomi',
                         style: const TextStyle(
                           fontFamily:    'DMSans',
                           fontSize:      9,

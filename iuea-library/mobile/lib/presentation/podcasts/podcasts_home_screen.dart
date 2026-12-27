@@ -1,4 +1,7 @@
+import '../../core/constants/app_spacing.dart';
+import '../widgets/app_empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -183,7 +186,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
             else if (provider.error != null && provider.podcasts.isEmpty)
               SliverFillRemaining(
                 child: AppErrorState(
-                  icon: AppIcons.mic,
+                  art: Art.mic,
                   message: provider.error,
                   onRetry: () {
                     context.read<PodcastProvider>().loadPodcasts();
@@ -196,17 +199,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
             else if (_searching) ...[
               if (filtered.isEmpty)
                 SliverFillRemaining(
-                  child: Center(child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(AppIcons.searchOff,
-                        size: 52, color: AppColors.grey300),
-                      const SizedBox(height: 8),
-                      Text('No results for "$_searchQuery"',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.grey500)),
-                    ],
-                  )),
+                  child: AppEmptyState(art: Art.zoom, title: 'No results for "$_searchQuery"'),
                 )
               else
                 SliverPadding(
@@ -426,7 +419,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 0, 0),
                   child: SizedBox(
-                    height: 34,
+                    height: 48,
                     child: ListView.separated(
                       scrollDirection:  Axis.horizontal,
                       itemCount:        provider.categories.length,
@@ -438,20 +431,20 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                           onTap: () => _applyCategory(c),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 7),
+                            padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
                             decoration: BoxDecoration(
                               color:        active
-                                  ? AppColors.primary : AppColors.white,
-                              border: Border.all(
-                                color: active
-                                    ? AppColors.primary : AppColors.border),
-                              borderRadius: BorderRadius.circular(20)),
-                            child: Text(c,
+                                  ? AppColors.primary : Art.forTopic(c).tint,
+                              borderRadius: BorderRadius.circular(AppRadius.full)),
+                            child: Row(children: [
+                              ArtImage(c == 'All' ? Art.headphone : Art.forTopic(c).art, size: 34),
+                              const SizedBox(width: 6),
+                              Text(c,
                               style: AppTextStyles.label.copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: active
-                                    ? AppColors.white : AppColors.textSecondary)),
+                                    ? AppColors.white : AppColors.ink900)),
+                            ]),
                           ),
                         );
                       },
@@ -549,17 +542,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
 
               provider.podcasts.isEmpty
                 ? SliverFillRemaining(
-                    child: Center(child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(AppIcons.mic,
-                          size: 56, color: AppColors.grey300),
-                        const SizedBox(height: 8),
-                        Text('No podcasts yet.',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.grey500)),
-                      ],
-                    )),
+                    child: AppEmptyState(art: Art.headphone, title: 'No podcasts yet'),
                   )
                 : SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),

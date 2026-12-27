@@ -469,7 +469,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         icon: Icon(AppIcons.bot,
                           size: 20, color: barFg),
                         onPressed: _openChatbot,
-                        tooltip: 'Ask Digital Curator',
+                        tooltip: 'Ask Usomi AI',
                       ),
                       PopupMenuButton<String>(
                         icon: Icon(AppIcons.moreVert,

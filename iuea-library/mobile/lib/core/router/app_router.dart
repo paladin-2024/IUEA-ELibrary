@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -217,43 +218,23 @@ class _MainShellState extends State<_MainShell> {
                   ),
                 );
               },
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              tooltip: 'Ask AI',
-              child: const Icon(AppIcons.aiSparkle),
+              backgroundColor: AppColors.white,
+              shape:   const CircleBorder(side: BorderSide(color: AppColors.border)),
+              tooltip: 'Ask Usomi AI',
+              child: const ArtImage(Art.chat, size: 44),
             ),
           );
         },
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: (i) => context.go(_tabs[i]),
-        items: const [
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.home),
-            activeIcon: Icon(AppIcons.home),
-            label:      'Home',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.search),
-            activeIcon: Icon(AppIcons.search),
-            label:      'Search',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.library),
-            activeIcon: Icon(AppIcons.library),
-            label:      'My Books',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.headphones),
-            activeIcon: Icon(AppIcons.headphones),
-            label:      'Podcasts',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.personOutline),
-            activeIcon: Icon(AppIcons.person),
-            label:      'Profile',
-          ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: currentIndex,
+        onDestinationSelected: (i) => context.go(_tabs[i]),
+        destinations: const [
+          NavigationDestination(icon: Icon(AppIcons.home),       label: 'Home'),
+          NavigationDestination(icon: Icon(AppIcons.search),     label: 'Search'),
+          NavigationDestination(icon: Icon(AppIcons.library),    label: 'My Books'),
+          NavigationDestination(icon: Icon(AppIcons.headphones), label: 'Podcasts'),
+          NavigationDestination(icon: Icon(AppIcons.person),     label: 'Profile'),
         ],
       ),
     );

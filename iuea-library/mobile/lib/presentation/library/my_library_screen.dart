@@ -1,4 +1,6 @@
+import '../widgets/app_empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -148,47 +150,18 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
                       ),
                 ),
           ),
-
-          // ── Footer ─────────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Column(children: [
-              Text('POWERED BY GOOGLE',
-                style: TextStyle(
-                  fontFamily: 'DMSans', fontSize: 9, letterSpacing: 1.4,
-                  color: AppColors.textHint.withValues(alpha: 0.6))),
-              const SizedBox(height: 3),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                _fl('Privacy'), _fd(), _fl('Terms'),
-                _fd(), _fl('Translate'), _fd(), _fl('Books API'),
-              ]),
-            ]),
-          ),
         ]),
       ),
     );
   }
 
-  Widget _emptyState() => Center(
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Icon(AppIcons.book, size: 56, color: AppColors.grey300),
-      const SizedBox(height: 10),
-      Text(
-        _tab == 1 ? 'No books in progress.' :
-        _tab == 2 ? 'No finished books yet.' : 'Your library is empty.',
-        style: AppTextStyles.bodySmall.copyWith(color: AppColors.grey500)),
-    ]),
+  Widget _emptyState() => AppEmptyState(
+    art:         Art.bookmark,
+    title:       'Your shelf is waiting',
+    subtitle:    'Books you save or start reading live here.',
+    actionLabel: 'Find a book',
+    onAction:    () => context.go('/search'),
   );
-
-  Widget _fl(String t) => Text(t, style: TextStyle(
-    fontFamily: 'DMSans', fontSize: 10,
-    color: AppColors.textHint.withValues(alpha: 0.6),
-    decoration: TextDecoration.underline,
-    decorationColor: AppColors.textHint.withValues(alpha: 0.3)));
-  Widget _fd() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 5),
-    child: Text('·', style: TextStyle(
-      fontSize: 10, color: AppColors.textHint.withValues(alpha: 0.5))));
 }
 
 String _relativeDate(DateTime date) {

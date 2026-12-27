@@ -1,3 +1,5 @@
+import '../widgets/app_empty_state.dart';
+import '../widgets/app_error_state.dart';
 import 'package:flutter/material.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -129,7 +131,7 @@ class _AuthorScreenState extends State<AuthorScreen> {
             ),
           ] else if (_error != null) ...[
             SliverFillRemaining(
-              child: _ErrorState(message: _error!, onRetry: _load),
+              child: AppErrorState(message: _error, onRetry: _load),
             ),
           ] else ...[
             // ── Author Header ──────────────────────────────────────────────────
@@ -155,19 +157,7 @@ class _AuthorScreenState extends State<AuthorScreen> {
             // ── Books Grid ────────────────────────────────────────────────────
             _books.isEmpty
                 ? SliverFillRemaining(
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(AppIcons.bookpen,
-                              size: 48,
-                              color: AppColors.primary.withAlpha(77)),
-                          const SizedBox(height: 12),
-                          Text('No books found for this author',
-                              style: AppTextStyles.bodySmall),
-                        ],
-                      ),
-                    ),
+                    child: AppEmptyState(title: 'No books by this author yet'),
                   )
                 : SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
@@ -341,40 +331,6 @@ class _StatChip extends StatelessWidget {
           style: AppTextStyles.label.copyWith(
               letterSpacing: 1.0, fontSize: 10)),
     ]);
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  final String  message;
-  final VoidCallback onRetry;
-  const _ErrorState({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.cloudOff,
-              size: 48, color: AppColors.primary.withAlpha(102)),
-          const SizedBox(height: 12),
-          Text('Something went wrong',
-              style: AppTextStyles.h3, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(message,
-              style: AppTextStyles.bodySmall, textAlign: TextAlign.center,
-              maxLines: 3, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(AppIcons.refresh, size: 18),
-            label: const Text('Retry'),
-            style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary),
-          ),
-        ]),
-      ),
-    );
   }
 }
 

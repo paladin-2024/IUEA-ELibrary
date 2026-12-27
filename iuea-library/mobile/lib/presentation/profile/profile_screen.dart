@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -190,7 +191,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SliverToBoxAdapter(
                       child: _statsError != null
                         ? AppErrorState(
-                            icon: AppIcons.grid,
+                            art: Art.wifi,
                             message: _statsError,
                             onRetry: _loadStats,
                           )

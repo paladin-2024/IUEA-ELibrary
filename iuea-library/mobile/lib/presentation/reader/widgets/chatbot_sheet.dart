@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/chat_provider.dart';
@@ -6,13 +7,6 @@ import '../../../providers/reader_provider.dart';
 import '../../../data/models/chat_message_model.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
-
-// Brand colours used only in this sheet
-const _kMaroon900 = Color(0xFF3D0810);
-const _kMaroon700 = Color(0xFF8A1228);
-const _kGold      = Color(0xFFB8964A);
-const _kCream     = Color(0xFFFDF4F2);
-const _kBlush200  = Color(0xFFF8D7D3);
 
 const _kSuggestions = [
   'Summarize chapter',
@@ -94,7 +88,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
           borderRadius:
               const BorderRadius.vertical(top: Radius.circular(24)),
           child: Container(
-            color: _kCream,
+            color: AppColors.paper,
             child: Consumer2<ChatProvider, ReaderProvider>(
               builder: (_, chat, reader, __) {
                 final messages = chat.getMessages(widget.bookId);
@@ -184,11 +178,7 @@ class _ChatHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end:   Alignment.bottomRight,
-          colors: [_kMaroon900, _kMaroon700],
-        ),
+        color:        AppColors.violet700,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
@@ -209,26 +199,7 @@ class _ChatHeader extends StatelessWidget {
           // Header row
           Row(
             children: [
-              // Glowing AI avatar
-              Container(
-                width: 46, height: 46,
-                decoration: BoxDecoration(
-                  shape:      BoxShape.circle,
-                  color:      Colors.white.withValues(alpha: 0.12),
-                  boxShadow: [
-                    BoxShadow(
-                      color:      _kGold.withValues(alpha: 0.45),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  AppIcons.aiSparkle,
-                  color: _kGold,
-                  size:  22,
-                ),
-              ),
+              const ArtImage(Art.chat, size: 52, pop: true),
               const SizedBox(width: 12),
 
               // Title block
@@ -240,7 +211,7 @@ class _ChatHeader extends StatelessWidget {
                       'Usomi AI',
                       style: TextStyle(
                         fontFamily: 'Newsreader',
-                        color:      _kCream,
+                        color:      AppColors.paper,
                         fontSize:   16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -250,18 +221,17 @@ class _ChatHeader extends StatelessWidget {
                       Container(
                         width: 7, height: 7,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF4ADE80),
+                          color: AppColors.teal500,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        'Digital Curator · Active',
+                        'Your study partner',
                         style: TextStyle(
                           fontFamily:    'DMSans',
-                          fontSize:      10,
-                          letterSpacing: 0.6,
-                          color: _kBlush200.withValues(alpha: 0.8),
+                          fontSize:      13,
+                          color: AppColors.white.withValues(alpha: 0.8),
                         ),
                       ),
                     ]),
@@ -272,13 +242,13 @@ class _ChatHeader extends StatelessWidget {
               // Action buttons
               IconButton(
                 icon: Icon(AppIcons.delete,
-                    color: _kBlush200.withValues(alpha: 0.7), size: 20),
+                    color: AppColors.white.withValues(alpha: 0.7), size: 20),
                 tooltip:   'Clear chat',
                 onPressed: onClear,
               ),
               IconButton(
                 icon: Icon(AppIcons.close,
-                    color: _kBlush200.withValues(alpha: 0.7), size: 20),
+                    color: AppColors.white.withValues(alpha: 0.7), size: 20),
                 tooltip:   'Close',
                 onPressed: onClose,
               ),
@@ -298,7 +268,7 @@ class _SuggestionChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: _kCream,
+      color: AppColors.paper,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,7 +294,7 @@ class _SuggestionChips extends StatelessWidget {
                   color:        Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border:       Border.all(
-                      color: _kMaroon700.withValues(alpha: 0.3)),
+                      color: AppColors.violet700.withValues(alpha: 0.3)),
                   boxShadow: [
                     BoxShadow(
                       color:     Colors.black.withValues(alpha: 0.04),
@@ -335,14 +305,14 @@ class _SuggestionChips extends StatelessWidget {
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(AppIcons.aiSparkle,
-                      size: 12, color: _kMaroon700),
+                      size: 12, color: AppColors.violet700),
                   const SizedBox(width: 5),
                   Text(s,
                     style: const TextStyle(
                       fontFamily: 'DMSans',
                       fontSize:   12,
                       fontWeight: FontWeight.w500,
-                      color:      _kMaroon700,
+                      color:      AppColors.violet700,
                     )),
                 ]),
               ),
@@ -380,19 +350,19 @@ class _MessageBubble extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end:   Alignment.bottomRight,
-                  colors: [_kMaroon900, _kMaroon700],
+                  colors: [AppColors.violet900, AppColors.violet700],
                 ),
                 shape:     BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color:      _kMaroon700.withValues(alpha: 0.3),
+                    color:      AppColors.violet700.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset:     const Offset(0, 2),
                   ),
                 ],
               ),
               child: const Icon(AppIcons.aiSparkle,
-                  color: _kGold, size: 15),
+                  color: AppColors.gold500, size: 15),
             ),
             const SizedBox(width: 8),
           ],
@@ -403,7 +373,7 @@ class _MessageBubble extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                   horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: isUser ? _kMaroon700 : Colors.white,
+                color: isUser ? AppColors.violet700 : Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft:     const Radius.circular(18),
                   topRight:    const Radius.circular(18),
@@ -456,21 +426,21 @@ class _StreamingBubble extends StatelessWidget {
             width: 30, height: 30,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [_kMaroon900, _kMaroon700],
+                colors: [AppColors.violet900, AppColors.violet700],
                 begin:  Alignment.topLeft,
                 end:    Alignment.bottomRight,
               ),
               shape:     BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color:      _kMaroon700.withValues(alpha: 0.3),
+                  color:      AppColors.violet700.withValues(alpha: 0.3),
                   blurRadius: 8,
                   offset:     const Offset(0, 2),
                 ),
               ],
             ),
             child: const Icon(AppIcons.aiSparkle,
-                color: _kGold, size: 15),
+                color: AppColors.gold500, size: 15),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -547,14 +517,14 @@ class _LoadingBubbleState extends State<_LoadingBubble>
             width: 30, height: 30,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [_kMaroon900, _kMaroon700],
+                colors: [AppColors.violet900, AppColors.violet700],
                 begin:  Alignment.topLeft,
                 end:    Alignment.bottomRight,
               ),
               shape: BoxShape.circle,
             ),
             child: const Icon(AppIcons.aiSparkle,
-                color: _kGold, size: 15),
+                color: AppColors.gold500, size: 15),
           ),
           const SizedBox(width: 8),
           Container(
@@ -608,7 +578,7 @@ class _Dot extends StatelessWidget {
             child: Container(
               width: 7, height: 7,
               decoration: const BoxDecoration(
-                color: _kMaroon700,
+                color: AppColors.violet700,
                 shape: BoxShape.circle,
               ),
             ),
@@ -656,7 +626,7 @@ class _BlinkingCursorState extends State<_BlinkingCursor>
           width:  2.5, height: 15,
           margin: const EdgeInsets.only(left: 3, bottom: 1),
           decoration: BoxDecoration(
-            color:        _kMaroon700,
+            color:        AppColors.violet700,
             borderRadius: BorderRadius.circular(1),
           ),
         ),
@@ -708,7 +678,7 @@ class _InputRow extends StatelessWidget {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color:        _kCream,
+                  color:        AppColors.paper,
                   borderRadius: BorderRadius.circular(22),
                   border:       Border.all(
                       color: AppColors.line.withValues(alpha: 0.8)),
@@ -769,14 +739,14 @@ class _SendButton extends StatelessWidget {
               : const LinearGradient(
                   begin: Alignment.topLeft,
                   end:   Alignment.bottomRight,
-                  colors: [_kMaroon900, _kMaroon700],
+                  colors: [AppColors.violet900, AppColors.violet700],
                 ),
           shape: BoxShape.circle,
           boxShadow: isLocked
               ? null
               : [
                   BoxShadow(
-                    color:      _kMaroon700.withValues(alpha: 0.4),
+                    color:      AppColors.violet700.withValues(alpha: 0.4),
                     blurRadius: 10,
                     offset:     const Offset(0, 3),
                   ),
@@ -846,7 +816,7 @@ class _SimpleMarkdown extends StatelessWidget {
             child: Text(h3.group(1)!,
               style: const TextStyle(
                 fontFamily: 'Newsreader', fontSize: 14,
-                fontWeight: FontWeight.w700, color: _kMaroon700, height: 1.3)),
+                fontWeight: FontWeight.w700, color: AppColors.violet700, height: 1.3)),
           ));
         } else if (h2 != null) {
           result.add(Padding(
@@ -854,7 +824,7 @@ class _SimpleMarkdown extends StatelessWidget {
             child: Text(h2.group(1)!,
               style: const TextStyle(
                 fontFamily: 'Newsreader', fontSize: 15,
-                fontWeight: FontWeight.w700, color: _kMaroon900, height: 1.3)),
+                fontWeight: FontWeight.w700, color: AppColors.violet900, height: 1.3)),
           ));
         } else if (h1 != null) {
           result.add(Padding(
@@ -862,7 +832,7 @@ class _SimpleMarkdown extends StatelessWidget {
             child: Text(h1.group(1)!,
               style: const TextStyle(
                 fontFamily: 'Newsreader', fontSize: 16,
-                fontWeight: FontWeight.w700, color: _kMaroon900, height: 1.3)),
+                fontWeight: FontWeight.w700, color: AppColors.violet900, height: 1.3)),
           ));
         } else if (line.trim().isEmpty) {
           result.add(const SizedBox(height: 4));

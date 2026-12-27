@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -51,7 +52,7 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
           ),
         ),
         body: AppErrorState(
-          icon: AppIcons.mic,
+          art: Art.mic,
           message: provider.error,
           onRetry: () =>
               context.read<PodcastProvider>().getPodcast(widget.podcastId),

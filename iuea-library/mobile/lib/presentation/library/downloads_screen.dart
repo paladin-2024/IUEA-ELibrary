@@ -1,4 +1,6 @@
+import '../widgets/app_empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
@@ -77,22 +79,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                     style: AppTextStyles.h1.copyWith(
                       fontSize: 26, color: AppColors.textPrimary)),
                   const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      color:        AppColors.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.2)),
-                    ),
-                    child: Text(
-                      'READ WITHOUT INTERNET',
-                      style: TextStyle(
-                        fontSize: 9, fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2, color: AppColors.primary),
-                    ),
-                  ),
+                  Text('Read without internet', style: AppTextStyles.bodySmall),
                 ],
               ),
             ),
@@ -118,24 +105,12 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                   final books = snap.data ?? [];
 
                   if (books.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(AppIcons.download,
-                            size: 56,
-                            color: AppColors.textHint.withValues(alpha: 0.4)),
-                          const SizedBox(height: 12),
-                          Text('No offline books yet',
-                            style: AppTextStyles.body.copyWith(
-                              color: AppColors.textHint)),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Open a book and tap "Download for Offline"',
-                            style: AppTextStyles.label.copyWith(
-                              fontSize: 12, color: AppColors.textHint)),
-                        ],
-                      ),
+                    return AppEmptyState(
+                      art:         Art.folder,
+                      title:       'Take a book offline',
+                      subtitle:    'Open a book and tap "Download for Offline" to read without data.',
+                      actionLabel: 'Find a book',
+                      onAction:    () => context.go('/search'),
                     );
                   }
 

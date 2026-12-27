@@ -136,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color:  Color(0x1A7B0D1E),
+                              color:  Color(0x1A14112B),
                               blurRadius: 16,
                               offset: Offset(0, 4),
                             ),
@@ -160,15 +160,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: AppTextStyles.h2.copyWith(
                           color: AppColors.textPrimary,
                           letterSpacing: 0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'DIGITAL CURATOR',
-                        style: AppTextStyles.label.copyWith(
-                          letterSpacing: 2.5,
-                          fontSize:      10,
-                          color:         AppColors.textHint,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xl),

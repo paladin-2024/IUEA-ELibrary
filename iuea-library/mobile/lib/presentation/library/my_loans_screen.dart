@@ -1,3 +1,4 @@
+import '../widgets/app_empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -127,21 +128,11 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
 
                 Expanded(
                   child: _filtered.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text('📚', style: TextStyle(fontSize: 48)),
-                            const SizedBox(height: 12),
-                            Text('No loans found',
-                              style: AppTextStyles.body.copyWith(color: AppColors.textSecondary)),
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: () => context.go('/search'),
-                              child: const Text('Browse Books'),
-                            ),
-                          ],
-                        ),
+                    ? AppEmptyState(
+                        title:       'No loans here',
+                        subtitle:    'Request a physical copy from any book page.',
+                        actionLabel: 'Browse books',
+                        onAction:    () => context.go('/search'),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

@@ -16,7 +16,6 @@ import 'widgets/language_switcher_sheet.dart';
 // flutter_tts on Android: 0.5 ≈ normal, 1.0 ≈ 2× fast
 const _kSpeedOptions = [0.25, 0.4, 0.5, 0.7, 1.0];
 const _kSpeedLabels  = ['0.5×', '0.8×', '1×', '1.4×', '2×'];
-const _kCreamBg      = Color(0xFFFDF4F2); // blush-50
 
 class AudioPlayerScreen extends StatefulWidget {
   final String bookId;
@@ -165,9 +164,9 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
 
     if (_loadFailed) {
       return Scaffold(
-        backgroundColor: _kCreamBg,
+        backgroundColor: AppColors.paper,
         appBar: AppBar(
-          backgroundColor: _kCreamBg,
+          backgroundColor: AppColors.paper,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(AppIcons.arrowBack,
@@ -197,7 +196,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
 
     if (!_initialized || reader.currentBook == null) {
       return const Scaffold(
-        backgroundColor: _kCreamBg,
+        backgroundColor: AppColors.paper,
         body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
@@ -212,7 +211,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
     }
 
     return Scaffold(
-      backgroundColor: _kCreamBg,
+      backgroundColor: AppColors.paper,
       body: SafeArea(
         child: Column(
           children: [

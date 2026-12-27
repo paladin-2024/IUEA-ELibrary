@@ -112,7 +112,7 @@ class _LanguagePrefsScreenState extends State<LanguagePrefsScreen> {
                 child: _Section(
                   icon:  AppIcons.bot,
                   title: 'Chatbot Response',
-                  subtitle: 'The Digital Curator AI will reply in this language.',
+                  subtitle: 'Usomi AI will reply in this language.',
                   child: Row(children: [
                     _ToggleBtn(
                       label:    'Same as App',

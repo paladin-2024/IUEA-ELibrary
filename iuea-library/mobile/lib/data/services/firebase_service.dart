@@ -92,7 +92,7 @@ class FirebaseService {
           'iuea_channel', 'Usomi',
           importance: Importance.high,
           priority:   Priority.high,
-          color:      const Color(0xFF7B0D1E),
+          color:      const Color(0xFF4B2FE0),
         ),
         iOS: const DarwinNotificationDetails(),
       ),

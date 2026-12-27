@@ -1,4 +1,6 @@
+import '../../core/constants/app_spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
@@ -51,7 +53,7 @@ class _StreaksScreenState extends State<StreaksScreen> {
         ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
         : _error != null || _data == null
           ? AppErrorState(
-              icon: AppIcons.fire,
+              art: Art.fire,
               message: _error,
               onRetry: _load,
             )
@@ -91,28 +93,25 @@ class _StreakHero extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF8A1228), Color(0xFF1E3A5F)],
-          begin: Alignment.topLeft,
-          end:   Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color:        AppColors.violet700,
+        borderRadius: BorderRadius.circular(AppRadius.xxxl),
       ),
       child: Column(
         children: [
-          Text(data.currentStreak >= 30 ? '🔥' : data.currentStreak >= 7 ? '⚡' : '🔥',
-            style: const TextStyle(fontSize: 48)),
+          ArtImage(
+            data.currentStreak >= 30 ? Art.trophy : data.currentStreak >= 7 ? Art.flash : Art.fire,
+            size: 128, pop: true),
           const SizedBox(height: 8),
           Text('${data.currentStreak}',
             style: AppTextStyles.h1.copyWith(
               fontSize: 56, color: Colors.white, fontWeight: FontWeight.w800)),
           Text('day streak${data.currentStreak != 1 ? "s" : ""}',
-            style: AppTextStyles.body.copyWith(color: Colors.white70)),
+            style: AppTextStyles.body.copyWith(color: Colors.white)),
           if (data.lastReadDate != null) ...[
             const SizedBox(height: 4),
             Text(
               'Last read ${_formatDate(data.lastReadDate!)}',
-              style: AppTextStyles.label.copyWith(color: Colors.white54, fontSize: 12),
+              style: AppTextStyles.label.copyWith(color: AppColors.gold300, fontSize: 12),
             ),
           ],
           const SizedBox(height: 20),
@@ -142,7 +141,7 @@ class _StatCol extends StatelessWidget {
   Widget build(BuildContext context) => Column(children: [
     Text(value, style: AppTextStyles.h2.copyWith(
       fontSize: 20, color: Colors.white, fontWeight: FontWeight.w700)),
-    Text(label,  style: AppTextStyles.label.copyWith(color: Colors.white60, fontSize: 12)),
+    Text(label,  style: AppTextStyles.label.copyWith(color: Colors.white, fontSize: 12)),
   ]);
 }
 
@@ -155,7 +154,7 @@ class _XpCard extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color:        AppColors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0,2))],
     ),
     child: Column(
@@ -196,7 +195,7 @@ class _GoalCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color:        AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0,2))],
       ),
       child: Column(
@@ -242,7 +241,7 @@ class _BadgeGrid extends StatelessWidget {
       crossAxisCount:   3,
       crossAxisSpacing: 10,
       mainAxisSpacing:  10,
-      childAspectRatio: 0.9,
+      childAspectRatio: 0.78,
     ),
     itemCount: badges.length,
     itemBuilder: (_, i) => _BadgeTile(badge: badges[i]),
@@ -255,30 +254,30 @@ class _BadgeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: badge.earned ? 1.0 : 0.4,
+    opacity: badge.earned ? 1.0 : 0.45,
     child: Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color:        badge.earned ? AppColors.white : AppColors.grey100,
         border:       Border.all(
           color: badge.earned ? AppColors.primary.withValues(alpha: 0.3) : AppColors.grey300),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(badge.emoji, style: const TextStyle(fontSize: 28)),
+          ArtImage(Art.forBadge(badge.id), size: 56),
           const SizedBox(height: 6),
           Text(badge.label,
             textAlign: TextAlign.center,
             style: AppTextStyles.label.copyWith(
-              fontWeight: FontWeight.w700, fontSize: 11, color: AppColors.textPrimary),
+              fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.textPrimary),
             maxLines: 2, overflow: TextOverflow.ellipsis),
           if (badge.earned) ...[
             const SizedBox(height: 4),
             Text('+${badge.xp} XP',
               style: AppTextStyles.label.copyWith(
-                color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w700)),
+                color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w700)),
           ],
         ],
       ),

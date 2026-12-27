@@ -185,34 +185,6 @@ class _SplashScreenState extends State<SplashScreen>
                               letterSpacing: 0.2,
                             ),
                           ),
-                          const SizedBox(height: 12),
-
-                          // Gold rule + tagline
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 28, height: 1,
-                                color: AppColors.gold500.withValues(alpha: 0.70),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'DIGITAL CURATOR',
-                                style: TextStyle(
-                                  fontFamily:    'DMSans',
-                                  fontSize:      11,
-                                  fontWeight:    FontWeight.w600,
-                                  color:         AppColors.gold300,
-                                  letterSpacing: 2.4,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                width: 28, height: 1,
-                                color: AppColors.gold500.withValues(alpha: 0.70),
-                              ),
-                            ],
-                          ),
                           const SizedBox(height: 20),
 
                           Text(

@@ -119,7 +119,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color:     Color(0x337B0D1E),
+                              color:     Color(0x3314112B),
                               blurRadius: 16,
                               offset:    Offset(0, 4),
                             ),
@@ -148,7 +148,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Join the Digital Curator community',
+                        'Join the Usomi community',
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),

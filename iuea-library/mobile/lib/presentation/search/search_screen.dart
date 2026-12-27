@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -279,34 +280,10 @@ class _SearchScreenState extends State<SearchScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 88, height: 88,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF3D0810), Color(0xFF8A1228)],
-              begin:  Alignment.topLeft,
-              end:    Alignment.bottomRight,
-            ),
-            shape:     BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color:      const Color(0x448A1228),
-                blurRadius: 20,
-                offset:     const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: const Icon(AppIcons.search,
-              size: 40, color: Colors.white),
-        ),
+        const ArtImage(Art.zoom, size: 132, pop: true),
         const SizedBox(height: 16),
-        const Text('Explore the Usomi collection',
-          style: TextStyle(
-            fontFamily: 'Newsreader',
-            fontSize:   20,
-            fontWeight: FontWeight.w700,
-            color:      Color(0xFF1C0A0C),
-          )),
+        Text('What are you curious about?',
+          textAlign: TextAlign.center, style: AppTextStyles.h1),
         const SizedBox(height: 6),
         Text('Search titles, authors, ISBN or topics',
           style: TextStyle(
@@ -347,7 +324,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   fontFamily: 'DMSans',
                   fontSize:   12,
                   fontWeight: FontWeight.w500,
-                  color:      Color(0xFF3E2B2E),
+                  color:      AppColors.ink700,
                 )),
             ),
           )).toList(),
@@ -356,9 +333,8 @@ class _SearchScreenState extends State<SearchScreen> {
         Text('From the library catalogue and Internet Archive',
           style: TextStyle(
             fontFamily:    'DMSans',
-            fontSize:      9,
-            letterSpacing: 0.8,
-            color:         AppColors.textHint.withValues(alpha: 0.6),
+            fontSize:      12,
+            color:         AppColors.textHint,
           )),
       ]),
     );

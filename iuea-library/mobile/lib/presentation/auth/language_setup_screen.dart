@@ -73,7 +73,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                         color: AppColors.white,
                         shape: BoxShape.circle,
                         boxShadow: [BoxShadow(
-                          color: Color(0x1A7B0D1E),
+                          color: Color(0x1A14112B),
                           blurRadius: 16, offset: Offset(0, 4))],
                       ),
                       child: ClipOval(

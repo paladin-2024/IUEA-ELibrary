@@ -20,21 +20,6 @@ class BadgeModel {
     xp:     j['xp']     as int?    ?? 0,
     earned: j['earned'] as bool?   ?? false,
   );
-
-  String get emoji {
-    switch (id) {
-      case 'first_book':    return '📖';
-      case 'streak_3':      return '🔥';
-      case 'streak_7':      return '⚡';
-      case 'streak_30':     return '🏆';
-      case 'night_owl':     return '🦉';
-      case 'speed_reader':  return '💨';
-      case 'polyglot':      return '🌍';
-      case 'book_worm':     return '🐛';
-      case 'scholar':       return '🎓';
-      default:              return '⭐';
-    }
-  }
 }
 
 class StreakModel {
