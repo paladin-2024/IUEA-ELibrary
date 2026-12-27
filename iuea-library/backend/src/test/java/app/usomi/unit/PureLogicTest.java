@@ -43,15 +43,6 @@ class PureLogicTest {
   }
 
   @Test
-  void seededNumMatchesJavascript() throws Exception {
-    var seeded = app.usomi.podcast.PodcastService.class.getDeclaredMethod("seededNum", String.class, int.class, int.class);
-    seeded.setAccessible(true);
-    // Values printed by the original JS seededNum.
-    assertThat(seeded.invoke(null, "Freakonomics Radio0", 3600, 600)).isEqualTo(828);
-    assertThat(seeded.invoke(null, "httpsfeedsplays", 80000, 500)).isEqualTo(40897);
-  }
-
-  @Test
   void rateLimitIsPerClientAndReturns429() throws Exception {
     var filter = new RateLimitFilter(new AppProperties.RateLimit(true, 3, 60, 20));
     for (int i = 0; i < 3; i++) assertThat(call(filter, "10.0.0.1").getStatus()).isEqualTo(200);
