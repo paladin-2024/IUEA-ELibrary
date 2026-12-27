@@ -143,7 +143,7 @@ public class ProgressController {
     return out;
   }
 
-  static Map<String, Object> toMap(UserProgress p) {
+  public static Map<String, Object> toMap(UserProgress p) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", p.id);
     m.put("userId", p.userId);
