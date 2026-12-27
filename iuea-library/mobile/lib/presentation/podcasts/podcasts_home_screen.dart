@@ -357,7 +357,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                                     ),
                                     child: const Text('FEATURED',
                                       style: TextStyle(
-                                        fontFamily:    'Inter',
+                                        fontFamily:    'DMSans',
                                         fontSize:      8,
                                         fontWeight:    FontWeight.w800,
                                         color:         Colors.white,
@@ -374,7 +374,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                                         borderRadius: BorderRadius.circular(6)),
                                       child: Text(featured.category!,
                                         style: const TextStyle(
-                                          fontFamily: 'Inter',
+                                          fontFamily: 'DMSans',
                                           fontSize:   8,
                                           fontWeight: FontWeight.w700,
                                           color:      AppColors.primaryDark,
@@ -398,7 +398,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                                 Text(
                                   '${featured.author} · ${featured.episodes.length} episodes',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: 'DMSans',
                                     color:      Colors.white.withValues(alpha: 0.7),
                                     fontSize:   12)),
                               ],
@@ -743,7 +743,7 @@ class _PodcastCard extends StatelessWidget {
                   child: Text(
                     '${podcast.episodes?.length ?? 0} eps',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'DMSans',
                       color:      Colors.white,
                       fontSize:   9,
                       fontWeight: FontWeight.w600,
@@ -794,7 +794,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(children: [
       Text('POWERED BY GOOGLE',
-        style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        style: TextStyle(fontFamily: 'DMSans', fontSize: 9,
           letterSpacing: 1.4, color: AppColors.textHint.withValues(alpha: 0.6))),
       const SizedBox(height: 4),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [

@@ -161,7 +161,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
               child: Text(
                 'INTERNATIONAL UNIVERSITY OF EAST AFRICA',
                 style: TextStyle(
-                  fontFamily: 'Inter', fontSize: 9, letterSpacing: 1.2,
+                  fontFamily: 'DMSans', fontSize: 9, letterSpacing: 1.2,
                   color: AppColors.textHint.withValues(alpha: 0.6)),
               ),
             ),

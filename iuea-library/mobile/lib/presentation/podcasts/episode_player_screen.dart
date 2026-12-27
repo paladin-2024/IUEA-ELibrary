@@ -197,10 +197,10 @@ class _EpisodePlayerSheetState extends State<EpisodePlayerSheet>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(_fmt(position),
-                      style: TextStyle(fontFamily: 'Inter', 
+                      style: TextStyle(fontFamily: 'DMSans', 
                         color: AppColors.grey500, fontSize: 11)),
                     Text(_fmt(duration),
-                      style: TextStyle(fontFamily: 'Inter', 
+                      style: TextStyle(fontFamily: 'DMSans', 
                         color: AppColors.grey500, fontSize: 11)),
                   ],
                 ),

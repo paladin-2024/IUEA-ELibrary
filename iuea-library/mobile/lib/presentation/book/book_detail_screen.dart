@@ -456,11 +456,11 @@ class _BookDetailScreenState extends State<BookDetailScreen>
                 isScrollable:         true,
                 tabAlignment:         TabAlignment.start,
                 labelStyle: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize:   13,
                     fontWeight: FontWeight.w700),
                 unselectedLabelStyle: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize:   13,
                     fontWeight: FontWeight.w500),
                 tabs: const [

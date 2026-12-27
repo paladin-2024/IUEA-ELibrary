@@ -1,105 +1,108 @@
 import 'package:flutter/material.dart';
 
+/// Usomi palette. Screens use the semantic names below; the primitives exist
+/// so a new token is always derived from the palette, never invented inline.
 class AppColors {
   AppColors._();
 
-  // ── IUEA Brand Primitives ─────────────────────────────────────────────────
-  // Primary maroon scale (--iuea-maroon-*)
-  static const Color maroon950 = Color(0xFF2A050C);
-  static const Color maroon900 = Color(0xFF3D0810);
-  static const Color maroon800 = Color(0xFF5C0F1F);
-  static const Color maroon700 = Color(0xFF8A1228); // primary brand
-  static const Color maroon600 = Color(0xFFA6182F);
-  static const Color maroon500 = Color(0xFFBD2640);
-  static const Color maroon400 = Color(0xFFD05468);
-  static const Color maroon300 = Color(0xFFE590A0);
+  // ── Usomi primitives ───────────────────────────────────────────────────────
+  static const Color violet900 = Color(0xFF1E0F73);
+  static const Color violet700 = Color(0xFF4B2FE0); // jacaranda — primary
+  static const Color violet500 = Color(0xFF7B5CFF);
+  static const Color violet100 = Color(0xFFEDE8FF);
 
-  // Blush/cream scale (--iuea-blush-*)
-  static const Color blush50  = Color(0xFFFDF4F2);
-  static const Color blush100 = Color(0xFFFCE8E6); // primary app background
-  static const Color blush200 = Color(0xFFF8D7D3);
-  static const Color blush300 = Color(0xFFF2BEB8);
-  static const Color blush400 = Color(0xFFE89F98);
+  static const Color orange600 = Color(0xFFE8501F);
+  static const Color orange500 = Color(0xFFFF6A3D); // kente — accent
+  static const Color orange100 = Color(0xFFFFE6DC);
 
-  // Gold scale (--iuea-gold-*)
-  static const Color gold300 = Color(0xFFD9B96B);
-  static const Color gold500 = Color(0xFFB8964A); // primary gold accent
-  static const Color gold700 = Color(0xFF8B6F2E);
+  static const Color gold700 = Color(0xFF8A5A00);
+  static const Color gold500 = Color(0xFFFFC145); // savanna
+  static const Color gold300 = Color(0xFFFFDA8A);
+  static const Color gold100 = Color(0xFFFFF1D1);
 
-  // Ink/neutral scale (--iuea-ink-*)
-  static const Color ink900 = Color(0xFF1C0A0C); // body text
-  static const Color ink700 = Color(0xFF3E2B2E);
-  static const Color ink500 = Color(0xFF6B5456); // muted / captions
-  static const Color ink300 = Color(0xFFA89597); // disabled / placeholder
-  static const Color line   = Color(0xFFEBD2CF); // dividers on blush
+  static const Color teal600 = Color(0xFF0E8F83);
+  static const Color teal500 = Color(0xFF12B5A5); // lake
+  static const Color teal100 = Color(0xFFD5F5F1);
 
-  // ── Semantic / Material 3 tokens ─────────────────────────────────────────
-  static const Color primary              = Color(0xFF8A1228); // maroon-700
-  static const Color onPrimary            = Color(0xFFFDF4F2); // fg-on-maroon
-  static const Color primaryContainer     = Color(0xFF8A1228); // same — one maroon
-  static const Color onPrimaryContainer   = Color(0xFFFDF4F2);
-  static const Color primaryFixed         = Color(0xFFF8D7D3); // blush-200
-  static const Color primaryFixedDim      = Color(0xFFE89F98); // blush-400
+  static const Color ink900 = Color(0xFF14112B); // night ink — text & deep surfaces
+  static const Color ink700 = Color(0xFF3A3558);
+  static const Color ink500 = Color(0xFF6B6785);
+  static const Color ink300 = Color(0xFFA9A5BF);
+  static const Color line   = Color(0xFFEDE6DA);
 
-  static const Color secondary            = Color(0xFFA6182F); // maroon-600
-  static const Color onSecondary          = Color(0xFFFDF4F2);
-  static const Color secondaryContainer   = Color(0xFFF8D7D3); // blush-200
-  static const Color onSecondaryContainer = Color(0xFF5C0F1F); // maroon-800
+  static const Color paper  = Color(0xFFFFF8EE); // warm page background
+  static const Color paper2 = Color(0xFFFBEFDD);
 
-  static const Color tertiary             = Color(0xFF8B6F2E); // gold-700
+  // ── Semantic / Material 3 tokens ──────────────────────────────────────────
+  static const Color primary              = violet700;
+  static const Color onPrimary            = Color(0xFFFFFFFF);
+  static const Color primaryContainer     = violet700;
+  static const Color onPrimaryContainer   = Color(0xFFFFFFFF);
+  static const Color primaryFixed         = violet100;
+  static const Color primaryFixedDim      = violet500;
+
+  static const Color secondary            = orange500;
+  static const Color onSecondary          = Color(0xFFFFFFFF);
+  static const Color secondaryContainer   = orange100;
+  static const Color onSecondaryContainer = orange600;
+
+  static const Color tertiary             = gold700;
   static const Color onTertiary           = Color(0xFFFFFFFF);
-  static const Color tertiaryContainer    = Color(0xFFB8964A); // gold-500
-  static const Color onTertiaryContainer  = Color(0xFF3E2B2E); // ink-700
-  static const Color tertiaryFixed        = Color(0xFFF5E8C9); // gold soft bg
-  static const Color tertiaryFixedDim     = Color(0xFFD9B96B); // gold-300
+  static const Color tertiaryContainer    = gold500;
+  static const Color onTertiaryContainer  = ink900;
+  static const Color tertiaryFixed        = gold100;
+  static const Color tertiaryFixedDim     = gold300;
 
-  static const Color error                = Color(0xFFB5352F); // status-error
+  static const Color error                = Color(0xFFD6334A);
   static const Color onError              = Color(0xFFFFFFFF);
-  static const Color errorContainer       = Color(0xFFFFDAD6);
+  static const Color errorContainer       = Color(0xFFFFE0E4);
 
   // ── Surfaces ──────────────────────────────────────────────────────────────
-  static const Color surface                  = Color(0xFFFCE8E6); // blush-100 — primary bg
-  static const Color onSurface               = Color(0xFF1C0A0C); // ink-900
-  static const Color surfaceVariant           = Color(0xFFF8D7D3); // blush-200
-  static const Color onSurfaceVariant         = Color(0xFF3E2B2E); // ink-700
-  static const Color surfaceContainerLowest   = Color(0xFFFFFFFF); // card surface
-  static const Color surfaceContainerLow      = Color(0xFFFDF4F2); // blush-50
-  static const Color surfaceContainer         = Color(0xFFF8D7D3); // blush-200
-  static const Color surfaceContainerHigh     = Color(0xFFF2BEB8); // blush-300
-  static const Color surfaceContainerHighest  = Color(0xFFEBD2CF); // iuea-line
+  static const Color surface                  = paper;
+  static const Color onSurface               = ink900;
+  static const Color surfaceVariant           = paper2;
+  static const Color onSurfaceVariant         = ink700;
+  static const Color surfaceContainerLowest   = Color(0xFFFFFFFF); // cards
+  static const Color surfaceContainerLow      = Color(0xFFFFFCF6);
+  static const Color surfaceContainer         = paper2;
+  static const Color surfaceContainerHigh     = Color(0xFFF5E6CF);
+  static const Color surfaceContainerHighest  = line;
 
-  static const Color background   = Color(0xFFFCE8E6); // = surface (blush-100)
-  static const Color onBackground = Color(0xFF1C0A0C); // ink-900
-  static const Color outline      = Color(0xFF6B5456); // ink-500
-  static const Color outlineVariant = Color(0xFFEBD2CF); // iuea-line
+  static const Color background     = paper;
+  static const Color onBackground   = ink900;
+  static const Color outline        = ink500;
+  static const Color outlineVariant = line;
 
-  // ── Legacy aliases (kept so existing screens compile unchanged) ────────────
-  static const Color primaryDark  = Color(0xFF3D0810); // maroon-900
-  static const Color primaryLight = Color(0xFFA6182F); // maroon-600
-  static const Color accent       = Color(0xFFB8964A); // gold-500
-  static const Color accentLight  = Color(0xFFD9B96B); // gold-300
-  static const Color surfaceDark  = Color(0xFF1A0F10); // bg-reader-dark
-  static const Color backgroundDark = Color(0xFF1A0F10);
-  static const Color textPrimary   = Color(0xFF1C0A0C); // ink-900
-  static const Color textSecondary = Color(0xFF3E2B2E); // ink-700
-  static const Color textHint      = Color(0xFFA89597); // ink-300
-  static const Color border        = Color(0xFFEBD2CF); // iuea-line
+  // ── Legacy aliases (names used across the screens) ─────────────────────────
+  static const Color primaryDark    = ink900;
+  static const Color primaryLight   = violet500;
+  static const Color accent         = orange500;
+  static const Color accentLight    = gold500;
+  static const Color surfaceDark    = ink900;
+  static const Color backgroundDark = ink900;
+  static const Color textPrimary    = ink900;
+  static const Color textSecondary  = ink700;
+  static const Color textHint       = ink500; // ink500 keeps hint text at 4.5:1 on paper
+  static const Color border         = line;
 
   // ── Neutrals ──────────────────────────────────────────────────────────────
   static const Color white   = Color(0xFFFFFFFF);
-  static const Color black   = Color(0xFF1C0A0C);
-  static const Color grey100 = Color(0xFFF5F5F5);
-  static const Color grey300 = Color(0xFFE0E0E0);
-  static const Color grey500 = Color(0xFF9E9E9E);
-  static const Color grey700 = Color(0xFF616161);
+  static const Color black   = ink900;
+  static const Color grey100 = Color(0xFFF6F1E8);
+  static const Color grey300 = Color(0xFFE3DCCF);
+  static const Color grey500 = Color(0xFF9A96AE);
+  static const Color grey700 = Color(0xFF5A5672);
 
-  // ── Semantic status ────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF2E7D5B); // status-success
-  static const Color warning = Color(0xFFD07E1A); // status-warning
-  static const Color info    = Color(0xFF8A1228); // = primary maroon
+  // ── Status ────────────────────────────────────────────────────────────────
+  static const Color success = teal600;
+  static const Color warning = Color(0xFFE08A00);
+  static const Color info    = violet700;
 
-  // ── Reader themes ──────────────────────────────────────────────────────────
+  // ── Reader themes ─────────────────────────────────────────────────────────
   static const Color readerLight = Color(0xFFFFFFFF);
-  static const Color readerSepia = Color(0xFFF3E7CF); // bg-reader-sepia
-  static const Color readerDark  = Color(0xFF1A0F10); // bg-reader-dark
+  static const Color readerSepia = Color(0xFFF6EAD3);
+  static const Color readerDark  = Color(0xFF15122A);
+
+  /// Cycled for categories, shelves and stats so lists read as colourful, not uniform.
+  static const List<Color> spectrum = [violet700, orange500, teal500, gold500, violet500, orange600];
 }

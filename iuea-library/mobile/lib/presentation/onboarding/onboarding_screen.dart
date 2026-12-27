@@ -154,7 +154,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       children: [
                         Text('IUEA',
                           style: TextStyle(
-                            fontFamily:    'Inter',
+                            fontFamily:    'DMSans',
                             fontSize:      13,
                             fontWeight:    FontWeight.w800,
                             color:         AppColors.primary,
@@ -162,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                           )),
                         Text('Digital Library',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'DMSans',
                             fontSize:   10,
                             color:      AppColors.textSecondary,
                             letterSpacing: 0.3,
@@ -185,7 +185,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         ),
                         child: Text('Skip',
                           style: TextStyle(
-                            fontFamily:  'Inter',
+                            fontFamily:  'DMSans',
                             fontSize:    13,
                             fontWeight:  FontWeight.w600,
                             color:       AppColors.primary,
@@ -294,7 +294,7 @@ class _BottomSection extends StatelessWidget {
                 children: [
                   Text(pageData.cta,
                     style: const TextStyle(
-                      fontFamily:    'Inter',
+                      fontFamily:    'DMSans',
                       fontSize:      16,
                       fontWeight:    FontWeight.w700,
                       color:         AppColors.white,
@@ -315,7 +315,7 @@ class _BottomSection extends StatelessWidget {
                 onTap: onBack,
                 child: Text('Back to basics',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize:   14,
                     color:      AppColors.textSecondary)),
               ),
@@ -348,7 +348,7 @@ class _BottomSection extends StatelessWidget {
               const SizedBox(width: 6),
               Text('IUEA Library · ${page + 1} of 3',
                 style: TextStyle(
-                  fontFamily:    'Inter',
+                  fontFamily:    'DMSans',
                   fontSize:      9,
                   letterSpacing: 1.1,
                   color:         AppColors.textHint.withValues(alpha: 0.6))),
@@ -475,7 +475,7 @@ class _Page1 extends StatelessWidget {
                           ),
                           child: const Text('IUEA DIGITAL LIBRARY',
                             style: TextStyle(
-                              fontFamily:    'Inter',
+                              fontFamily:    'DMSans',
                               fontSize:      9,
                               fontWeight:    FontWeight.w700,
                               color:         Colors.white,
@@ -519,7 +519,7 @@ class _Page1 extends StatelessWidget {
                             const SizedBox(height: 10),
                             Text('IUEA',
                               style: TextStyle(
-                                fontFamily:    'Inter',
+                                fontFamily:    'DMSans',
                                 fontSize:      18,
                                 fontWeight:    FontWeight.w900,
                                 color:         Colors.white,
@@ -528,7 +528,7 @@ class _Page1 extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text('Est. 1994 · Kampala, Uganda',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: 'DMSans',
                                 fontSize:   9,
                                 color:      Colors.white.withValues(alpha: 0.55),
                                 letterSpacing: 1.0,
@@ -571,7 +571,7 @@ class _Page1 extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text('100,000+ resources',
                           style: TextStyle(
-                            fontFamily:  'Inter',
+                            fontFamily:  'DMSans',
                             fontSize:    12,
                             fontWeight:  FontWeight.w700,
                             color:       AppColors.primary,
@@ -1123,7 +1123,7 @@ class _PageText extends StatelessWidget {
           ),
           child: Text(subtitle,
             style: TextStyle(
-              fontFamily:    'Inter',
+              fontFamily:    'DMSans',
               fontSize:      9,
               fontWeight:    FontWeight.w700,
               color:         AppColors.primary,

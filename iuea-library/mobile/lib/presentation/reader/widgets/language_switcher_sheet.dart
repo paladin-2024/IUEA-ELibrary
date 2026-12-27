@@ -102,7 +102,7 @@ class LanguageSwitcherSheet extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text('TRANSLATION BY GOOGLE TRANSLATE',
                       style: TextStyle(
-                        fontFamily:    'Inter',
+                        fontFamily:    'DMSans',
                         fontSize:      10,
                         color:         AppColors.textSecondary,
                         letterSpacing: 0.8,

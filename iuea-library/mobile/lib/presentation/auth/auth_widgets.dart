@@ -9,7 +9,7 @@ InputDecoration authInputDeco({
 }) {
   return InputDecoration(
     hintText: hint,
-    hintStyle: TextStyle(fontFamily: 'Inter', 
+    hintStyle: TextStyle(fontFamily: 'DMSans', 
       color:    const Color(0xFFBDBDBD),
       fontSize: 13,
     ),
@@ -71,7 +71,7 @@ class AuthFooterLink extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: 'DMSans',
         fontSize:   10,
         color:      AppColors.textHint.withValues(alpha: 0.7),
         decoration: TextDecoration.underline,

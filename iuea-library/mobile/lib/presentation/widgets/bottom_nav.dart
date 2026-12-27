@@ -88,7 +88,7 @@ class AppBottomNav extends StatelessWidget {
                             Text(
                               item.label,
                               style: TextStyle(
-                                fontFamily:    'Inter',
+                                fontFamily:    'DMSans',
                                 fontSize:      10,
                                 fontWeight:    active ? FontWeight.w600 : FontWeight.w400,
                                 color:         active

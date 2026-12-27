@@ -310,7 +310,7 @@ class _SearchScreenState extends State<SearchScreen> {
         const SizedBox(height: 6),
         Text('Search titles, authors, ISBN or topics',
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'DMSans',
             fontSize:   13,
             color:      AppColors.textHint,
           )),
@@ -344,7 +344,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               child: Text(s,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'DMSans',
                   fontSize:   12,
                   fontWeight: FontWeight.w500,
                   color:      Color(0xFF3E2B2E),
@@ -355,7 +355,7 @@ class _SearchScreenState extends State<SearchScreen> {
         const SizedBox(height: 20),
         Text('POWERED BY IUEA CATALOGUE & INTERNET ARCHIVE',
           style: TextStyle(
-            fontFamily:    'Inter',
+            fontFamily:    'DMSans',
             fontSize:      9,
             letterSpacing: 0.8,
             color:         AppColors.textHint.withValues(alpha: 0.6),

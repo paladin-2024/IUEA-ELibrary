@@ -334,7 +334,7 @@ class _OtpBox extends StatelessWidget {
           maxLength:      1,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           style: const TextStyle(
-            fontFamily:  'Inter',
+            fontFamily:  'DMSans',
             fontSize:    22,
             fontWeight:  FontWeight.w700,
             color:       AppColors.primary,

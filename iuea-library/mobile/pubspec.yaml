@@ -35,7 +35,6 @@ dependencies:
   intl: ^0.20.2
   connectivity_plus: ^7.1.1
   path_provider:          ^2.1.3
-  google_fonts: ^8.0.2
   lucide_icons: ^0.257.0
 
 dev_dependencies:
@@ -51,15 +50,23 @@ flutter:
     - assets/fonts/
     - .env
   fonts:
-    - family: Inter
+    - family: DMSans
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/DMSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/DMSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
+        - asset: assets/fonts/DMSans-Bold.ttf
           weight: 700
+    - family: Unbounded
+      fonts:
+        - asset: assets/fonts/Unbounded-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Unbounded-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Unbounded-ExtraBold.ttf
+          weight: 800
     - family: Lora
       fonts:
         - asset: assets/fonts/Lora-Regular.ttf
@@ -68,9 +75,3 @@ flutter:
     - family: Newsreader
       fonts:
         - asset: assets/fonts/Newsreader-Regular.ttf
-    - family: PlayfairDisplay
-      fonts:
-        - asset: assets/fonts/PlayfairDisplay-Regular.ttf
-        - asset: assets/fonts/PlayfairDisplay-Bold.ttf
-          weight: 700
-

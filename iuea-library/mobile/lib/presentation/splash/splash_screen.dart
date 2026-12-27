@@ -178,7 +178,7 @@ class _SplashScreenState extends State<SplashScreen>
                           Text(
                             'IUEA Library',
                             style: const TextStyle(
-                              fontFamily:  'PlayfairDisplay',
+                              fontFamily:  'Unbounded',
                               fontSize:    36,
                               fontWeight:  FontWeight.w700,
                               color:       AppColors.white,
@@ -199,7 +199,7 @@ class _SplashScreenState extends State<SplashScreen>
                               Text(
                                 'DIGITAL CURATOR',
                                 style: TextStyle(
-                                  fontFamily:    'Inter',
+                                  fontFamily:    'DMSans',
                                   fontSize:      11,
                                   fontWeight:    FontWeight.w600,
                                   color:         AppColors.gold300,
@@ -219,7 +219,7 @@ class _SplashScreenState extends State<SplashScreen>
                             'Your knowledge.\nUnlimited access.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'DMSans',
                               fontSize:   16,
                               height:     1.6,
                               color:      AppColors.white.withValues(alpha: 0.75),
@@ -264,7 +264,7 @@ class _SplashScreenState extends State<SplashScreen>
                                           Text(
                                             'Get Started',
                                             style: TextStyle(
-                                              fontFamily:  'Inter',
+                                              fontFamily:  'DMSans',
                                               fontSize:    16,
                                               fontWeight:  FontWeight.w700,
                                             ),
@@ -283,7 +283,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: Text(
                                       'Already have an account?  Sign in',
                                       style: TextStyle(
-                                        fontFamily: 'Inter',
+                                        fontFamily: 'DMSans',
                                         fontSize:   13,
                                         color:      AppColors.white.withValues(alpha: 0.60),
                                         decoration: TextDecoration.underline,

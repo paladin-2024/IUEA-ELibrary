@@ -165,7 +165,7 @@ class _ToolBtn extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily:    'Inter',
+                fontFamily:    'DMSans',
                 fontSize:      9,
                 color:         lblClr,
                 letterSpacing: 0.3,

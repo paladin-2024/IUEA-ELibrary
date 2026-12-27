@@ -378,7 +378,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'POWERED BY GOOGLE',
                     style: TextStyle(
-                      fontFamily:    'Inter',
+                      fontFamily:    'DMSans',
                       fontSize:      9,
                       letterSpacing: 1.4,
                       color: AppColors.textHint.withAlpha(153),

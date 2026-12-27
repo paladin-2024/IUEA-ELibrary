@@ -354,7 +354,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         ? 'Downloading… ${(_downloadProgress * 100).toStringAsFixed(0)}%'
                         : 'Preparing book…',
                     style: const TextStyle(
-                      fontFamily: 'Inter', fontSize: 14,
+                      fontFamily: 'DMSans', fontSize: 14,
                       color: Color(0xFF475569), fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 16),
@@ -372,7 +372,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     Text(
                       'This may take a moment on slow networks',
                       style: const TextStyle(
-                        fontFamily: 'Inter', fontSize: 11,
+                        fontFamily: 'DMSans', fontSize: 11,
                         color: Color(0xFF94A3B8)),
                       textAlign: TextAlign.center,
                     ),
@@ -448,7 +448,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             Text(
                               _pageLabel(reader, book),
                               style: TextStyle(
-                                fontFamily:    'Inter',
+                                fontFamily:    'DMSans',
                                 fontSize:      10,
                                 letterSpacing: 0.6,
                                 color:         barSub),
@@ -603,7 +603,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                               Text(
                                 'Opening book…',
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
+                                  fontFamily: 'DMSans',
                                   fontSize:   13,
                                   color:      fg.withValues(alpha: 0.55),
                                 ),
@@ -628,7 +628,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 height:     reader.lineHeight,
                                 color:      fg,
                                 fontFamily: reader.fontFamily == 'sans'
-                                    ? 'Inter' : 'Lora',
+                                    ? 'DMSans' : 'Lora',
                               ),
                             ),
                           ),
@@ -755,7 +755,7 @@ class _PdfNotSupportedState extends StatelessWidget {
             'You can download it for offline use or listen to an audio summary.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'DMSans',
               fontSize:   14,
               height:     1.6,
               color:      fg.withValues(alpha: 0.55),
@@ -804,7 +804,7 @@ class _NoFileState extends StatelessWidget {
             'No digital copy available',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'PlayfairDisplay',
+              fontFamily: 'Unbounded',
               fontSize:   20,
               fontWeight: FontWeight.w700,
               color:      fg,
@@ -817,7 +817,7 @@ class _NoFileState extends StatelessWidget {
             'or listen to an audio summary.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'DMSans',
               fontSize:   14,
               height:     1.6,
               color:      fg.withValues(alpha: 0.55),
@@ -850,8 +850,8 @@ class _StyleSheet extends StatelessWidget {
 
   static const _fonts = [
     {'id': 'serif',    'label': 'Serif',    'family': 'Lora'},
-    {'id': 'sans',     'label': 'Sans',     'family': 'Inter'},
-    {'id': 'dyslexic', 'label': 'Dyslexic', 'family': 'Inter'},
+    {'id': 'sans',     'label': 'Sans',     'family': 'DMSans'},
+    {'id': 'dyslexic', 'label': 'Dyslexic', 'family': 'DMSans'},
   ];
 
   @override

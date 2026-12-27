@@ -230,7 +230,7 @@ class _LanguagePrefsScreenState extends State<LanguagePrefsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(children: [
                   Text('POWERED BY GOOGLE · TRANSLATE',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                    style: TextStyle(fontFamily: 'DMSans', fontSize: 9,
                       letterSpacing: 1.4,
                       color: AppColors.textHint.withValues(alpha: 0.6))),
                   const SizedBox(height: 4),

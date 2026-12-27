@@ -387,7 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Column(children: [
                         Text('POWERED BY GOOGLE',
-                          style: TextStyle(fontFamily: 'Inter', 
+                          style: TextStyle(fontFamily: 'DMSans', 
                             fontSize: 9, letterSpacing: 1.4,
                             color: AppColors.textHint.withValues(alpha: 0.6))),
                         const SizedBox(height: 4),
@@ -529,7 +529,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     color: AppColors.border,
     margin: const EdgeInsets.symmetric(horizontal: 16));
 
-  Widget _footerLink(String t) => Text(t, style: TextStyle(fontFamily: 'Inter', 
+  Widget _footerLink(String t) => Text(t, style: TextStyle(fontFamily: 'DMSans', 
     fontSize: 10,
     color: AppColors.textHint.withValues(alpha: 0.6),
     decoration: TextDecoration.underline,

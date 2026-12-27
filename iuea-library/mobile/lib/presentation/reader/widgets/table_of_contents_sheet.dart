@@ -49,7 +49,7 @@ class TableOfContentsSheet extends StatelessWidget {
                     children: [
                       Text('DIGITAL CURATOR',
                         style: const TextStyle(
-                          fontFamily:    'Inter',
+                          fontFamily:    'DMSans',
                           fontSize:      9,
                           letterSpacing: 1.2,
                           color:         AppColors.textHint,

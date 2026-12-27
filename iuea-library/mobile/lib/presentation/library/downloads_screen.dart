@@ -57,7 +57,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                 Text('IUEA Library',
                   style: AppTextStyles.h3.copyWith(
                     color: AppColors.primary, fontSize: 15,
-                    fontFamily: 'PlayfairDisplay')),
+                    fontFamily: 'Unbounded')),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(AppIcons.notification,
@@ -213,7 +213,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               child: Column(children: [
                 Text('POWERED BY GOOGLE',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize: 9, letterSpacing: 1.4,
                     color: AppColors.textHint.withValues(alpha: 0.6))),
               ]),
@@ -263,7 +263,7 @@ class _DownloadRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(book.fileFormat.toUpperCase(),
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize: 8, fontWeight: FontWeight.w700,
                     color: AppColors.primary, letterSpacing: 0.5)),
               ],

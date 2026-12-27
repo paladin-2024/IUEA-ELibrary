@@ -307,7 +307,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(children: [
                   Text('IUEA LIBRARY DIGITAL CURATOR · 2025',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                    style: TextStyle(fontFamily: 'DMSans', fontSize: 9,
                       letterSpacing: 1.2,
                       color: AppColors.textHint.withValues(alpha: 0.6))),
                 ]),

@@ -101,7 +101,7 @@ class _PodcastBar extends StatelessWidget {
             children: [
               Text(episode.title,
                 style: const TextStyle(
-                  fontFamily:  'Inter',
+                  fontFamily:  'DMSans',
                   fontSize:    12,
                   fontWeight:  FontWeight.w600,
                   color:       AppColors.white),
@@ -109,7 +109,7 @@ class _PodcastBar extends StatelessWidget {
               const SizedBox(height: 2),
               Text(provider.current?.title ?? '',
                 style: TextStyle(
-                  fontFamily: 'Inter', fontSize: 10,
+                  fontFamily: 'DMSans', fontSize: 10,
                   color: AppColors.white.withValues(alpha: 0.55)),
                 maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 5),
@@ -198,7 +198,7 @@ class _BookBar extends StatelessWidget {
             children: [
               Text(book.title,
                 style: const TextStyle(
-                  fontFamily:  'Inter',
+                  fontFamily:  'DMSans',
                   fontSize:    12,
                   fontWeight:  FontWeight.w600,
                   color:       AppColors.white),
@@ -206,7 +206,7 @@ class _BookBar extends StatelessWidget {
               const SizedBox(height: 2),
               Text('Reading aloud · Text-to-speech',
                 style: TextStyle(
-                  fontFamily: 'Inter', fontSize: 10,
+                  fontFamily: 'DMSans', fontSize: 10,
                   color: AppColors.white.withValues(alpha: 0.55))),
               const SizedBox(height: 5),
               LinearProgressIndicator(

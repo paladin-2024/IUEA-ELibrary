@@ -146,7 +146,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                       child: Text(
                         'AI responses may contain errors · Powered by Google',
                         style: TextStyle(
-                          fontFamily:    'Inter',
+                          fontFamily:    'DMSans',
                           fontSize:      9,
                           letterSpacing: 0.6,
                           color: AppColors.ink500.withValues(alpha: 0.6),
@@ -258,7 +258,7 @@ class _ChatHeader extends StatelessWidget {
                       Text(
                         'Digital Curator · Active',
                         style: TextStyle(
-                          fontFamily:    'Inter',
+                          fontFamily:    'DMSans',
                           fontSize:      10,
                           letterSpacing: 0.6,
                           color: _kBlush200.withValues(alpha: 0.8),
@@ -339,7 +339,7 @@ class _SuggestionChips extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(s,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'DMSans',
                       fontSize:   12,
                       fontWeight: FontWeight.w500,
                       color:      _kMaroon700,
@@ -422,7 +422,7 @@ class _MessageBubble extends StatelessWidget {
                   ? Text(
                       message.content,
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: 'DMSans',
                         color:      Colors.white,
                         fontSize:   14,
                         height:     1.45,
@@ -721,7 +721,7 @@ class _InputRow extends StatelessWidget {
                   textInputAction: TextInputAction.send,
                   onSubmitted:     onSubmit,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize:   14,
                     height:     1.4,
                     color:      AppColors.ink900,
@@ -729,7 +729,7 @@ class _InputRow extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: 'Ask about this book…',
                     hintStyle: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'DMSans',
                       fontSize:   14,
                       color:      AppColors.ink300,
                     ),
@@ -906,7 +906,7 @@ class _InlineText extends StatelessWidget {
     return RichText(
       text: TextSpan(
         style: const TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'DMSans',
           fontSize:   14,
           height:     1.5,
           color:      AppColors.textPrimary,

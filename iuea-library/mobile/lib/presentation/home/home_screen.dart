@@ -286,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: Text(
                           f,
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'DMSans',
                             fontSize:   12,
                             fontWeight: FontWeight.w600,
                             color: active ? _kM900 : _kMuted,
@@ -498,7 +498,7 @@ class _HeroBanner extends StatelessWidget {
                 Text(
                   'What will you explore today?',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     color:      Colors.white.withValues(alpha: 0.65),
                     fontSize:   13,
                   ),
@@ -549,7 +549,7 @@ class _HeroBanner extends StatelessWidget {
                         child: Text(
                           'Search books, authors, topics…',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'DMSans',
                             color:      Colors.white.withValues(alpha: 0.6),
                             fontSize:   13,
                           ),
@@ -567,7 +567,7 @@ class _HeroBanner extends StatelessWidget {
                         child: const Text(
                           '⌘ K',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: 'DMSans',
                             color:      _kGoldL,
                             fontSize:   10,
                             fontWeight: FontWeight.w600,
@@ -609,7 +609,7 @@ class _GoldBadge extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily:    'Inter',
+            fontFamily:    'DMSans',
             color:         _kGoldL,
             fontSize:      9,
             fontWeight:    FontWeight.w700,
@@ -651,7 +651,7 @@ class _HeroChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'DMSans',
               fontSize:   11,
               fontWeight: FontWeight.w600,
               color:      Colors.white.withValues(alpha: 0.85),
@@ -735,7 +735,7 @@ class _MetricCard extends StatelessWidget {
               Text(
                 value,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'DMSans',
                   fontSize:   16,
                   fontWeight: FontWeight.w800,
                   color:      _kInk,
@@ -746,7 +746,7 @@ class _MetricCard extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: 'DMSans',
                   fontSize:   10,
                   color:      _kMuted,
                   fontWeight: FontWeight.w500,
@@ -821,7 +821,7 @@ class _SectionHeader extends StatelessWidget {
                 Text(
                   actionLabel!,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize:   12,
                     fontWeight: FontWeight.w600,
                     color:      _kGold,
@@ -920,7 +920,7 @@ class _ContinueCard extends StatelessWidget {
                   Text(
                     (book.tags as List).first.toString().toUpperCase(),
                     style: const TextStyle(
-                      fontFamily:    'Inter',
+                      fontFamily:    'DMSans',
                       fontSize:      9,
                       fontWeight:    FontWeight.w700,
                       color:         _kGold,
@@ -946,7 +946,7 @@ class _ContinueCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: 'DMSans',
                     fontSize:   11,
                     color:      _kMuted,
                   ),
@@ -969,7 +969,7 @@ class _ContinueCard extends StatelessWidget {
                   Text(
                     pctLabel,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'DMSans',
                       fontSize:   10,
                       fontWeight: FontWeight.w700,
                       color:      _kGold,
@@ -1123,7 +1123,7 @@ class _NewArrivalCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: 'DMSans',
                       fontSize:   10,
                       color:      Colors.white.withValues(alpha: 0.7),
                     ),
@@ -1151,7 +1151,7 @@ class _NewArrivalCard extends StatelessWidget {
               child: const Text(
                 'NEW',
                 style: TextStyle(
-                  fontFamily:    'Inter',
+                  fontFamily:    'DMSans',
                   fontSize:      8,
                   fontWeight:    FontWeight.w800,
                   color:         _kM900,
@@ -1184,7 +1184,7 @@ class _Footer extends StatelessWidget {
           Text(
             'IUEA DIGITAL LIBRARY',
             style: TextStyle(
-              fontFamily:    'Inter',
+              fontFamily:    'DMSans',
               fontSize:      8,
               letterSpacing: 2.0,
               fontWeight:    FontWeight.w600,
@@ -1208,7 +1208,7 @@ class _Footer extends StatelessWidget {
   }
 
   Widget _link(String t) => Text(t, style: TextStyle(
-    fontFamily:  'Inter',
+    fontFamily:  'DMSans',
     fontSize:    10,
     color:       _kMuted.withValues(alpha: 0.5),
     decoration:  TextDecoration.underline,

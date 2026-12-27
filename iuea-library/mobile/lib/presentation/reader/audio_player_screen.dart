@@ -229,7 +229,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
                   children: [
                     Text('NOW PLAYING',
                       style: TextStyle(
-                        fontFamily:    'Inter',
+                        fontFamily:    'DMSans',
                         fontSize:      9,
                         letterSpacing: 1.4,
                         color:         AppColors.textHint,
@@ -316,7 +316,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
                     Expanded(child: Text(
                       'Audio engine error. Make sure Text-to-Speech is enabled in device settings.',
                       style: TextStyle(
-                        fontFamily: 'Inter', fontSize: 11,
+                        fontFamily: 'DMSans', fontSize: 11,
                         color: Colors.red.shade800),
                     )),
                   ]),
@@ -417,7 +417,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
                         borderRadius: BorderRadius.circular(20)),
                       child: Text(lbl,
                         style: TextStyle(
-                          fontFamily:  'Inter',
+                          fontFamily:  'DMSans',
                           fontSize:    11,
                           fontWeight:  FontWeight.w600,
                           color:       sel

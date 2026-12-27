@@ -7,8 +7,8 @@ import '../../core/constants/app_text_styles.dart';
 
 const _kFonts = [
   {'id': 'serif',    'label': 'SERIF',    'family': 'Lora',  'sample': 'Aa'},
-  {'id': 'sans',     'label': 'SANS',     'family': 'Inter', 'sample': 'Aa'},
-  {'id': 'dyslexic', 'label': 'DYSLEXIC','family': 'Inter', 'sample': 'Aa'},
+  {'id': 'sans',     'label': 'SANS',     'family': 'DMSans', 'sample': 'Aa'},
+  {'id': 'dyslexic', 'label': 'DYSLEXIC','family': 'DMSans', 'sample': 'Aa'},
 ];
 
 const _kThemes = [
@@ -403,7 +403,7 @@ class _Lnk extends StatelessWidget {
   const _Lnk(this.t);
   @override
   Widget build(BuildContext context) => Text(t,
-    style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+    style: TextStyle(fontFamily: 'DMSans', fontSize: 10,
       color: AppColors.textHint.withValues(alpha: 0.7),
       decoration: TextDecoration.underline,
       decorationColor: AppColors.textHint.withValues(alpha: 0.4)));
