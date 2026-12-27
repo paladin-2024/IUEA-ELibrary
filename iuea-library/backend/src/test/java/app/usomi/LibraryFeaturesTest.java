@@ -367,4 +367,11 @@ class LibraryFeaturesTest extends IntegrationTest {
     mvc.perform(auth(get("/api/podcasts/subscriptions"), u)).andExpect(jsonPath("$.podcasts[0].id").value("itunes42"));
     mvc.perform(auth(post("/api/podcasts/subscribe/nope"), u)).andExpect(status().isNotFound());
   }
+
+  @Test
+  void podcastOutageIsNotReportedAsNoResults() throws Exception {
+    Mockito.when(podcastService.find("radiolab", "All")).thenThrow(new org.springframework.web.client.ResourceAccessException("timed out"));
+    mvc.perform(auth(get("/api/admin/podcasts/discover").param("q", "radiolab"), user("boss@example.com", "admin")))
+        .andExpect(status().isBadGateway());
+  }
 }

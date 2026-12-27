@@ -332,7 +332,7 @@ public class AdminController {
 
   @GetMapping("/podcasts/discover")
   public Map<String, Object> discoverPodcasts(@RequestParam String q) {
-    return Map.of("podcasts", podcastService.live(q.trim(), "All").shows());
+    return Map.of("podcasts", podcastService.find(q.trim(), "All"));
   }
 
   @PostMapping("/podcasts")

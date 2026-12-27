@@ -46,7 +46,6 @@ public class PodcastService {
   public static final List<String> CATEGORIES = Stream.concat(Stream.of("All"), GENRES.keySet().stream()).toList();
 
   public static final List<String[]> SEED_FEEDS = List.of(
-      new String[] {"https://feeds.simplecast.com/9EE3yXkq", "General"},
       new String[] {"https://rss.art19.com/freakonomics-radio", "Economics"},
       new String[] {"https://podcasts.files.bbci.co.uk/p01f0vzr.rss", "Philosophy"},
       new String[] {"https://feeds.megaphone.fm/TPG6175446888", "Education"},
@@ -121,17 +120,22 @@ public class PodcastService {
   @Cacheable(cacheNames = Caches.LIVE_PODCASTS, key = "#term + '|' + #category", unless = "#result.shows().isEmpty()")
   public Live live(String term, String category) {
     try {
-      JsonNode found = term.isBlank() ? chart(GENRES.getOrDefault(category, GENRES.get("Books"))) : searchShows(term);
-      List<CompletableFuture<Map<String, Object>>> jobs = new ArrayList<>();
-      for (JsonNode show : found.path("results")) {
-        jobs.add(CompletableFuture.supplyAsync(() -> toShow(show, category), pool)
-            .completeOnTimeout(null, LIVE_BUDGET_MS, TimeUnit.MILLISECONDS));
-      }
-      return new Live(jobs.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList(), CATEGORIES);
+      return new Live(find(term, category), CATEGORIES);
     } catch (RuntimeException e) {
       log.warn("[podcasts] Apple Podcasts is unavailable: {}", e.getMessage());
       return new Live(List.of(), CATEGORIES);
     }
+  }
+
+  /** Like {@link #live}, but an outage throws, so the admin is not told that nothing matched. */
+  public List<Map<String, Object>> find(String term, String category) {
+    JsonNode found = term.isBlank() ? chart(GENRES.getOrDefault(category, GENRES.get("Books"))) : searchShows(term);
+    List<CompletableFuture<Map<String, Object>>> jobs = new ArrayList<>();
+    for (JsonNode show : found.path("results")) {
+      jobs.add(CompletableFuture.supplyAsync(() -> toShow(show, category), pool)
+          .completeOnTimeout(null, LIVE_BUDGET_MS, TimeUnit.MILLISECONDS));
+    }
+    return jobs.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList();
   }
 
   /** A show found online by its "itunes123" id, or null. */
