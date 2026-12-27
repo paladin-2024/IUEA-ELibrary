@@ -41,10 +41,10 @@ public class WebConfig implements WebMvcConfigurer {
 
   /** Shared outbound client: short timeouts so one slow third party can't stall a request thread. */
   @Bean
-  RestClient restClient(RestClient.Builder builder, HttpClient httpClient) {
+  RestClient restClient(HttpClient httpClient) {
     var factory = new JdkClientHttpRequestFactory(httpClient);
     factory.setReadTimeout(Duration.ofSeconds(8));
-    return builder.requestFactory(factory).defaultHeader("User-Agent", USER_AGENT).build();
+    return RestClient.builder().requestFactory(factory).defaultHeader("User-Agent", USER_AGENT).build();
   }
 
   /** Per-cache TTLs. These replace the Express behaviour of calling third parties on every request. */
