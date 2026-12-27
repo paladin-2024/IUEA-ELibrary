@@ -10,12 +10,10 @@ const useAuthStore = create(
         set({ isLoading: true, error: null });
         try {
           const { data } = await api.post(path, body);
-          if (data.user.role !== 'admin') {
-            set({ isLoading: false, error: 'This account is not an admin. Use the Usomi app to read.' });
-            return false;
-          }
-          set({ token: data.token, user: data.user, isLoading: false });
-          return true;
+          // Someone who never confirmed their email gets a new code instead of a session.
+          if (!data.requiresVerification) get().startSession(data);
+          set({ isLoading: false });
+          return data;
         } catch (err) {
           set({ isLoading: false, error: errorText(err, fallback) });
           return false;
@@ -27,6 +25,7 @@ const useAuthStore = create(
         token: null,
         isLoading: false,
         error: null,
+        startSession: ({ token, user }) => set({ token, user, error: null }),
         login: (credentials) => signIn('/auth/login', credentials, 'We could not sign you in. Check your connection and try again.'),
         loginWithGoogle: (idToken) => signIn('/auth/google', { idToken }, 'Google sign-in did not work. Try your email instead.'),
 
@@ -45,7 +44,7 @@ const useAuthStore = create(
         logout: () => set({ token: null, user: null, error: null }),
       };
     },
-    // Renaming this key would sign every admin out.
+    // Renaming this key would sign everyone out.
     { name: 'iuea_auth', partialize: (state) => ({ token: state.token }) }
   )
 );
