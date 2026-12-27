@@ -178,7 +178,16 @@ class _MainShellState extends State<_MainShell> {
     return Scaffold(
       body: Column(
         children: [
-          Expanded(child: widget.child),
+          Expanded(child: Stack(fit: StackFit.expand, children: [
+            widget.child,
+            // The bar has no edge of its own, so the page fades out above it.
+            Positioned(
+              left: 0, right: 0, bottom: 0, height: 28,
+              child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                stops: const [0, 0.9], colors: [AppColors.surface.withValues(alpha: 0), AppColors.surface])))),
+            ),
+          ])),
           const MiniPlayer(),
         ],
       ),

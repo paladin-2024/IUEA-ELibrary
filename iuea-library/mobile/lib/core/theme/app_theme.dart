@@ -135,11 +135,12 @@ class AppTheme {
         ),
       ),
 
-      // NavigationBar — violet pill on the active tab
+      // NavigationBar — no band and no pill: icons sit on the page, the active one turns violet and bold
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor:  AppColors.white,
+        backgroundColor:  Colors.transparent,
+        elevation:        0,
         surfaceTintColor: Colors.transparent,
-        indicatorColor:   AppColors.violet100,
+        indicatorColor:   Colors.transparent,
         height:           68,
         iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
           size:  24,
@@ -147,6 +148,7 @@ class AppTheme {
         )),
         labelTextStyle: WidgetStateProperty.resolveWith((s) => AppTextStyles.label.copyWith(
           fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
           color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.ink500,
         )),
       ),
