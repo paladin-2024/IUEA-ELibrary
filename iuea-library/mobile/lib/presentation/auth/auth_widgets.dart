@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_art.dart';
@@ -7,14 +6,10 @@ import '../../core/constants/app_icons.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
 
-/// Shared frame for sign-in screens: a full-colour scene with 3D art, and the
-/// form on a rounded sheet. [ink] must read clearly on [ground].
+/// Shared frame for sign-in screens: one white page with everything in a single
+/// centred column, so nothing drifts apart on tall phones.
 class AuthScaffold extends StatelessWidget {
-  final Color         ground;
-  final Color         disc;
-  final Color         ink;
   final Art           art;
-  final Art           accent;
   final String        title;
   final String        subtitle;
   final VoidCallback? onBack;
@@ -22,11 +17,7 @@ class AuthScaffold extends StatelessWidget {
 
   const AuthScaffold({
     super.key,
-    required this.ground,
-    required this.disc,
-    required this.ink,
     required this.art,
-    required this.accent,
     required this.title,
     required this.subtitle,
     this.onBack,
@@ -34,102 +25,35 @@ class AuthScaffold extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: (ink == AppColors.white ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
-        .copyWith(statusBarColor: Colors.transparent),
-    child: Scaffold(
-      backgroundColor: ground,
-      body: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverToBoxAdapter(child: _scene(context)),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-              ),
-              padding: EdgeInsets.fromLTRB(
-                24, 28, 24, 20 + MediaQuery.paddingOf(context).bottom),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Stack(children: [
+        Center(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
               child: AutofillGroup(
-                child: Column(
-                  // Tall phones: spare room is shared above and below the form.
-                  mainAxisAlignment:  MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Center(child: ArtImage(art, size: 148, pop: true)),
+                  const SizedBox(height: 20),
+                  Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 28)),
+                  const SizedBox(height: 10),
+                  Text(subtitle, textAlign: TextAlign.center,
+                    style: AppTextStyles.body.copyWith(fontSize: 16, color: AppColors.textSecondary)),
+                  const SizedBox(height: 32),
+                  ...children,
+                ]),
               ),
             ),
           ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _scene(BuildContext context) => ClipRect(
-    child: Stack(
-      children: [
-        Positioned(
-          right: -70, bottom: -50,
-          child: Container(
-            width: 300, height: 300,
-            decoration: BoxDecoration(color: disc, shape: BoxShape.circle),
-          ),
         ),
-        Positioned(right: 8, bottom: 16, child: ArtImage(art, size: 184, pop: true)),
-        Positioned(right: 158, bottom: 172, child: ArtImage(accent, size: 52, pop: true)),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 48,
-                  child: onBack == null
-                      ? Align(
-                          alignment: Alignment.centerLeft,
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Image.asset(
-                              ink == AppColors.white
-                                  ? 'assets/images/usomi_mark_light.png'
-                                  : 'assets/images/usomi_mark.png',
-                              width: 32, height: 32, excludeFromSemantics: true,
-                            ),
-                            const SizedBox(width: 10),
-                            Text('usomi', style: AppTextStyles.h2.copyWith(color: ink, fontSize: 20)),
-                          ]),
-                        )
-                      : Transform.translate(
-                          offset: const Offset(-12, 0),
-                          child: IconButton(
-                            tooltip:   'Back',
-                            onPressed: onBack,
-                            icon:      Icon(AppIcons.arrowBack, color: ink),
-                          ),
-                        ),
-                ),
-                // Tall phones give the scene a fuller share instead of leaving a gap below the form.
-                SizedBox(height: math.max(36, MediaQuery.sizeOf(context).height * 0.3 - 150)),
-                FractionallySizedBox(
-                  widthFactor: 0.56,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: AppTextStyles.h1.copyWith(color: ink, fontSize: 25)),
-                      const SizedBox(height: 8),
-                      Text(subtitle, style: AppTextStyles.body.copyWith(color: ink, height: 1.4)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+        if (onBack != null)
+          Positioned(
+            left: 4, top: 4,
+            child: IconButton(tooltip: 'Back', onPressed: onBack, icon: const Icon(AppIcons.arrowBack))),
+      ]),
     ),
   );
 }

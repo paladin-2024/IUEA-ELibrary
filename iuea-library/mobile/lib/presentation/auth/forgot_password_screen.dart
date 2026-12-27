@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/constants/app_art.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../data/services/api_service.dart';
@@ -74,11 +73,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) => AuthScaffold(
     key:      ValueKey(_sent),
-    ground:   AppColors.teal500,
-    disc:     AppColors.teal100,
-    ink:      AppColors.ink900,
     art:      _sent ? Art.mail : Art.lock,
-    accent:   _sent ? Art.star : Art.bulb,
     title:    _sent ? 'Check your email' : 'Forgot your password?',
     subtitle: _sent
         ? 'If ${_emailCtrl.text.trim()} has an account, a code is there now.'

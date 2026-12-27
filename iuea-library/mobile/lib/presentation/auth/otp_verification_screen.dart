@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_art.dart';
-import '../../core/constants/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import 'auth_widgets.dart';
 
@@ -72,11 +71,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) => AuthScaffold(
-    ground:   AppColors.violet700,
-    disc:     AppColors.violet500,
-    ink:      AppColors.white,
     art:      Art.mail,
-    accent:   Art.star,
     title:    'Check your email',
     subtitle: 'We sent a six-digit code to ${widget.email}',
     onBack:   () => context.canPop() ? context.pop() : context.go('/login'),

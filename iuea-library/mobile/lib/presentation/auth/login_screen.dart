@@ -97,15 +97,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final loading = context.watch<AuthProvider>().isLoading;
 
     return AuthScaffold(
-      ground:   AppColors.violet700,
-      disc:     AppColors.violet500,
-      ink:      AppColors.white,
       art:      Art.notebook,
-      accent:   Art.star,
       title:    'Welcome back',
       subtitle: 'Your books kept your place.',
       children: [
-        const Spacer(),
         Form(
           key: _formKey,
           child: Column(children: [
@@ -150,7 +145,6 @@ class _LoginScreenState extends State<LoginScreen> {
           label: Text('Continue with Google',
             style: AppTextStyles.button.copyWith(fontSize: 16, color: AppColors.ink900)),
         ),
-        const Spacer(),
         const SizedBox(height: 16),
         AuthSwitch(
           question: 'New here?',

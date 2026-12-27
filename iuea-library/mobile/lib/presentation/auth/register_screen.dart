@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_art.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../providers/auth_provider.dart';
@@ -47,15 +46,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) => AuthScaffold(
-    ground:   AppColors.gold500,
-    disc:     AppColors.gold300,
-    ink:      AppColors.ink900,
     art:      Art.rocket,
-    accent:   Art.sun,
     title:    'Start your story',
     subtitle: 'Free books, one minute away.',
     children: [
-      const Spacer(),
       Form(
         key: _formKey,
         child: Column(children: [
@@ -96,7 +90,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       const SizedBox(height: 12),
       Text('By creating an account you agree to the Usomi terms and privacy policy.',
         textAlign: TextAlign.center, style: AppTextStyles.bodySmall),
-      const Spacer(),
       const SizedBox(height: 16),
       AuthSwitch(
         question: 'Already a reader?',
