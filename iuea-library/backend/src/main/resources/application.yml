@@ -52,12 +52,6 @@ spring:
       mail.smtp.connectiontimeout: 10000
       mail.smtp.timeout: 10000
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-
 usomi:
   env: ${NODE_ENV:development}
   jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret}

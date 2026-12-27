@@ -45,10 +45,6 @@ public class StorageService {
     }
   }
 
-  public boolean r2Configured() {
-    return s3 != null;
-  }
-
   /** Uploads and returns the public URL. */
   public String upload(byte[] bytes, String key, String contentType) {
     if (s3 == null) return saveLocally(bytes, key);
@@ -75,18 +71,6 @@ public class StorageService {
     if (r2.publicUrl() != null && !r2.publicUrl().isBlank()) return trimSlash(r2.publicUrl()) + "/" + key;
     return presigner.presignGetObject(p -> p.signatureDuration(Duration.ofHours(1))
         .getObjectRequest(g -> g.bucket(r2.bucket()).key(key))).url().toString();
-  }
-
-  public void delete(String key) {
-    if (s3 == null) {
-      try {
-        Files.deleteIfExists(Path.of(props.uploadsDir(), key));
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-      return;
-    }
-    s3.deleteObject(b -> b.bucket(r2.bucket()).key(key));
   }
 
   public static String ext(String filename, String fallback) {

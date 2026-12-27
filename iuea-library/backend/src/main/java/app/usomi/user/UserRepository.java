@@ -1,6 +1,5 @@
 package app.usomi.user;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +32,4 @@ public interface UserRepository extends JpaRepository<User, String> {
       where (:q = '' or lower(u.name) like lower(concat('%', :q, '%')) or lower(u.email) like lower(concat('%', :q, '%')))
         and (:faculty = '' or u.faculty = :faculty)""")
   long countSearch(@Param("q") String q, @Param("faculty") String faculty);
-
-  List<User> findByCreatedAtGreaterThanEqual(Instant since);
 }

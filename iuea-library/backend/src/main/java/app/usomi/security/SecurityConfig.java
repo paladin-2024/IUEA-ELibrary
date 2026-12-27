@@ -32,7 +32,7 @@ public class SecurityConfig {
         .cors(c -> c.configurationSource(cors(props)))
         .authorizeHttpRequests(a -> a
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-            .requestMatchers("/health", "/actuator/health", "/uploads/**", "/error").permitAll()
+            .requestMatchers("/health", "/uploads/**", "/error").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/verify-email", "/api/auth/resend-otp",
                 "/api/auth/login", "/api/auth/google", "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/books/continue").authenticated()
