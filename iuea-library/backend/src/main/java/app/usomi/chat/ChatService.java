@@ -95,22 +95,21 @@ public class ChatService {
     String lang = language == null || language.isBlank() ? "English" : language;
     if (book == null) {
       return """
-          You are Usomi, the AI reading companion inside the Usomi digital library, built for university students in East Africa.
-          You help students and staff find books, understand the app's features, answer academic questions and support research.
+          You are Usomi, the AI reading companion inside the Usomi digital library, for readers everywhere.
+          You help people find books they will enjoy, understand what they read, and use the app.
           Respond ONLY in %s.
           Be concise, warm and professional. Do not fabricate information. Keep responses under 300 words.""".formatted(lang);
     }
     String excerpt = chapter == null || chapter.isBlank() ? null : chapter.trim().substring(0, Math.min(3000, chapter.trim().length()));
-    String faculty = book.faculty == null || book.faculty.isEmpty() ? "General" : String.join(", ", book.faculty);
     return """
-        You are Usomi, the AI reading companion inside the Usomi digital library, built for university students in East Africa.
+        You are Usomi, the AI reading companion inside the Usomi digital library, for readers everywhere.
         Book: "%s" by %s
-        Faculty: %s
+        Topic: %s
         %sAnswer questions about this book using the page content above as your primary source.
         If the page content does not contain the answer, use your knowledge of the book but say so clearly.
         Respond ONLY in %s.
-        Be concise, academic and helpful. Do not fabricate information. Keep responses under 300 words."""
-        .formatted(book.title, book.author, faculty,
+        Be concise, warm and helpful. Do not fabricate information. Keep responses under 300 words."""
+        .formatted(book.title, book.author, book.category,
             excerpt == null ? "" : "Current page content:\n\"\"\"\n" + excerpt + "\n\"\"\"\n", lang);
   }
 

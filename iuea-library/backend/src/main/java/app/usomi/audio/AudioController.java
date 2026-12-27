@@ -53,10 +53,10 @@ public class AudioController {
   public Map<String, Object> narrate(@PathVariable String bookId) {
     Book book = books.findById(bookId).orElseThrow(() -> ApiException.notFound("Book not found."));
     StringBuilder prompt = new StringBuilder("""
-        You are a university library audio narrator. Generate a rich, engaging spoken-word narration for the following \
-        book that a student would hear when they open the audio player. The narration should: introduce the book and \
-        author, explain what the book is about in detail, highlight key themes or topics, mention why it is relevant for \
-        students, and end with an invitation to explore the book further. Write between 400 and 600 words. Write only \
+        You narrate short introductions to books. Generate a rich, engaging spoken-word narration for the following \
+        book that a reader would hear when they open the audio player. The narration should: introduce the book and \
+        author, explain what the book is about in detail, highlight key themes or topics, mention why it is worth \
+        reading today, and end with an invitation to explore the book further. Write between 400 and 600 words. Write only \
         the narration text — no headings, labels, or markdown.
 
         """);
