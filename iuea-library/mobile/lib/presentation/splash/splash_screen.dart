@@ -28,12 +28,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor:            Colors.transparent,
-      statusBarIconBrightness:   Brightness.light,
-      systemNavigationBarColor:  AppColors.primary,
-    ));
-
     _logoCtrl = AnimationController(
       vsync:    this,
       duration: const Duration(milliseconds: 700),
@@ -100,7 +94,9 @@ class _SplashScreenState extends State<SplashScreen>
     final size   = MediaQuery.of(context).size;
     final bottom = MediaQuery.of(context).padding.bottom;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
       backgroundColor: AppColors.primary,
       body: Stack(
         children: [
@@ -274,6 +270,7 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
         ],
+      ),
       ),
     );
   }

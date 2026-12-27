@@ -45,12 +45,17 @@ class FirebaseService {
 
   // ── Permission ──────────────────────────────────────────────────────────────
   Future<void> requestPermission() async {
-    await _messaging.requestPermission(
-      alert:       true,
-      badge:       true,
-      sound:       true,
-      provisional: false,
-    );
+    try {
+      await _messaging.requestPermission(
+        alert:       true,
+        badge:       true,
+        sound:       true,
+        provisional: false,
+      );
+    } catch (e) {
+      // Android throws if the activity isn't attached yet; the rest of push setup must still run.
+      debugPrint('Push permission request failed: $e');
+    }
   }
 
   // ── Token ───────────────────────────────────────────────────────────────────
