@@ -54,7 +54,6 @@ public class WebConfig implements WebMvcConfigurer {
     Map<String, Duration> ttl = Map.of(
         Caches.FEATURED, Duration.ofMinutes(5),
         Caches.EXTERNAL_SEARCH, Duration.ofMinutes(15),
-        Caches.GUTENBERG_FILL, Duration.ofHours(6),
         Caches.ARCHIVE_FILE, Duration.ofHours(24),
         Caches.LIVE_PODCASTS, Duration.ofMinutes(30),
         Caches.TRANSLATIONS, Duration.ofHours(24));

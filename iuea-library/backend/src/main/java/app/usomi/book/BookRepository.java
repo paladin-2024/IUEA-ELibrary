@@ -18,6 +18,8 @@ public interface BookRepository extends JpaRepository<Book, String> {
 
   List<Book> findByGutenbergIdIn(Collection<Integer> ids);
 
+  List<Book> findByArchiveIdIn(Collection<String> ids);
+
   @Query(value = """
       select * from "Book"
       where id <> :id and "isActive" = true and (category = :category or author = :author)
