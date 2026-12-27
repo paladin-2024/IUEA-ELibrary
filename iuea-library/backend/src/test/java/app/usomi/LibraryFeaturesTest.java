@@ -301,4 +301,15 @@ class LibraryFeaturesTest extends IntegrationTest {
     mvc.perform(get("/api/podcasts")).andExpect(jsonPath("$.podcasts[0].title").value("Campus Talks"));
     assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(4));
   }
+
+  @Test
+  void newBookAlertsReachReadersOfTheTopicOnly() throws Exception {
+    User reader = user("law-reader@example.com", "student");
+    user("no-books@example.com", "student");
+    Book b = book("Torts", "Ann Author", "Law");
+    mvc.perform(auth(put("/api/progress/" + b.id), reader).contentType(MediaType.APPLICATION_JSON)
+        .content(body(Map.of("percentComplete", 5)))).andExpect(status().isOk());
+    assertThat(users.findReadersOf("Law")).extracting(u -> u.email).containsExactly("law-reader@example.com");
+    assertThat(users.findReadersOf("Science")).isEmpty();
+  }
 }

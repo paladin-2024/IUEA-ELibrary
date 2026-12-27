@@ -14,7 +14,11 @@ public interface UserRepository extends JpaRepository<User, String> {
 
   List<User> findByRoleAndIsActiveTrue(String role);
 
-  List<User> findByFacultyAndIsActiveTrue(String faculty);
+  /** Active readers with a book of this category on their shelf. */
+  @Query("""
+      select u from User u where u.isActive = true and u.id in (
+        select p.userId from UserProgress p, Book b where b.id = p.bookId and b.category = :category)""")
+  List<User> findReadersOf(@Param("category") String category);
 
   long countByIsActiveTrue();
 

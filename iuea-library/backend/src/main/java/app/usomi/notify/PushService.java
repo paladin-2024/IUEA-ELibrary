@@ -85,11 +85,17 @@ public class PushService {
     return tokens.size();
   }
 
+  /** The switches on the app's Notifications screen. Unset means on, except "silenced". */
+  static boolean wants(User user, String pref) {
+    Map<String, Object> prefs = user.notificationPrefs == null ? Map.of() : user.notificationPrefs;
+    return !Boolean.TRUE.equals(prefs.get("silenced")) && !Boolean.FALSE.equals(prefs.get(pref));
+  }
+
   /** Sends to every token on the user's record and clears the ones Firebase rejects. */
-  public void sendToUser(String userId, String title, String body, Map<String, ?> data) {
+  private void sendToUser(String userId, String pref, String title, String body, Map<String, ?> data) {
     if (messaging == null) return;
     User user = users.findById(userId).orElse(null);
-    if (user == null) return;
+    if (user == null || !wants(user, pref)) return;
     Set<String> tokens = new LinkedHashSet<>();
     for (String t : new String[] {user.fcmTokenMobile, user.fcmTokenWeb, user.fcmToken}) if (t != null) tokens.add(t);
     List<String> stale = new ArrayList<>();
@@ -116,22 +122,21 @@ public class PushService {
 
   @Async
   public void notifyNewBook(Book book) {
-    if (messaging == null || book.faculty == null || book.faculty.isEmpty()) return;
-    String faculty = book.faculty.get(0);
-    for (User u : users.findByFacultyAndIsActiveTrue(faculty)) {
-      sendToUser(u.id, "📚 New on Usomi", "\"" + book.title + "\" just landed in the " + faculty + " collection.",
+    if (messaging == null) return;
+    for (User u : users.findReadersOf(book.category)) {
+      sendToUser(u.id, "newArrivals", "New in " + book.category, book.title + " by " + book.author + " is ready to read.",
           Map.of("type", "new_book", "bookId", book.id));
     }
   }
 
   public void sendReadingReminder(String userId, String bookTitle) {
-    sendToUser(userId, "📖 Your book misses you", "Pick up \"" + bookTitle + "\" where you left off.",
+    sendToUser(userId, "readingRemind", "Your book kept your place", "Pick up " + bookTitle + " where you left off.",
         Map.of("type", "reading_reminder"));
   }
 
   public void sendWeeklyDigest(String userId, int booksRead, int minutesRead, int sessions) {
     String time = minutesRead >= 60 ? (minutesRead / 60) + "h " + (minutesRead % 60) + "m" : minutesRead + "m";
-    sendToUser(userId, "📊 Your week on Usomi", "You read " + time + " this week across " + sessions + " sessions.",
+    sendToUser(userId, "weeklySummary", "Your week in reading", "You read " + time + " this week across " + sessions + " sessions.",
         Map.of("type", "weekly_digest", "booksRead", booksRead, "minutesRead", minutesRead, "sessions", sessions));
   }
 
