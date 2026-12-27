@@ -36,11 +36,7 @@ class ProgressModel {
   });
 
   factory ProgressModel.fromJson(Map<String, dynamic> json) {
-    final bookData = json['bookId'] ?? json['book'];
-
-    final String resolvedBookId = bookData is String
-        ? bookData
-        : (bookData as Map<String, dynamic>?)?['_id'] as String? ?? '';
+    final bookData = json['book'];
 
     final BookModel? resolvedBook = bookData is Map<String, dynamic>
         ? BookModel.fromJson(bookData)
@@ -52,7 +48,7 @@ class ProgressModel {
               (json['userId'] is Map
                   ? (json['userId'] as Map)['_id'] as String
                   : ''),
-      bookId: resolvedBookId,
+      bookId: json['bookId'] as String? ?? '',
       book:   resolvedBook,
       currentPage:     (json['currentPage']    as num?)?.toInt()    ?? 0,
       currentChapter:  (json['currentChapter'] as num?)?.toInt()    ?? 0,
