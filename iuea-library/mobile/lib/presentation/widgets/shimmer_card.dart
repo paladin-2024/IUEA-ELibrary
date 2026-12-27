@@ -53,24 +53,13 @@ class ShimmerCard extends StatelessWidget {
             // Author line
             Container(
               height: 10,
-              width:  isGrid ? 120 : 80,
+              width:  80,
               decoration: BoxDecoration(
                 color:        Colors.white,
                 borderRadius: BorderRadius.circular(AppSpacing.sm),
               ),
             ),
 
-            const SizedBox(height: AppSpacing.sm),
-
-            // Progress bar line
-            Container(
-              height: 6,
-              width:  double.infinity,
-              decoration: BoxDecoration(
-                color:        Colors.white,
-                borderRadius: BorderRadius.circular(AppSpacing.sm),
-              ),
-            ),
           ],
         ),
       ),
@@ -98,7 +87,7 @@ class ShimmerCardRow extends StatelessWidget {
   }
 }
 
-/// 2-column shimmer grid.
+/// Placeholder for `SliverCoverGrid`.
 class ShimmerCardGrid extends StatelessWidget {
   final int count;
   const ShimmerCardGrid({super.key, this.count = 6});
@@ -110,10 +99,10 @@ class ShimmerCardGrid extends StatelessWidget {
       physics:    const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount:   2,
-        crossAxisSpacing: AppSpacing.sm,
+        crossAxisCount:   3,
+        crossAxisSpacing: 18,
         mainAxisSpacing:  AppSpacing.md,
-        childAspectRatio: 0.58,
+        childAspectRatio: 0.5,
       ),
       itemCount:   count,
       itemBuilder: (_, __) => const ShimmerCard(isGrid: true),

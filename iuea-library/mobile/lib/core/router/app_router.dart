@@ -10,7 +10,6 @@ import '../../presentation/auth/login_screen.dart';
 import '../../presentation/auth/register_screen.dart';
 import '../../presentation/auth/forgot_password_screen.dart';
 import '../../presentation/auth/otp_verification_screen.dart';
-import '../../presentation/auth/language_setup_screen.dart';
 import '../../presentation/onboarding/onboarding_screen.dart';
 import '../../presentation/home/home_screen.dart';
 import '../../presentation/search/search_screen.dart';
@@ -25,18 +24,16 @@ import '../../presentation/profile/profile_screen.dart';
 import '../../presentation/profile/preferences_screen.dart';
 import '../../presentation/profile/streaks_screen.dart';
 import '../../presentation/notifications/notifications_screen.dart';
-import '../../presentation/profile/language_prefs_screen.dart';
 import '../../presentation/book/author_screen.dart';
 import '../../presentation/library/topic_screen.dart';
 import '../../presentation/reader/widgets/chatbot_sheet.dart';
 import '../../presentation/widgets/mini_player.dart';
 import 'package:provider/provider.dart';
-import '../../providers/chat_provider.dart';
 import '../../providers/reader_provider.dart';
 import '../../providers/podcast_provider.dart';
 
 // ── Auth routes (no shell) ────────────────────────────────────────────────────
-const _authRoutes = {'/login', '/register', '/forgot-password', '/verify-email', '/onboarding', '/language-setup', '/splash'};
+const _authRoutes = {'/login', '/register', '/forgot-password', '/verify-email', '/onboarding', '/splash'};
 
 bool _isAuthRoute(String loc) => _authRoutes.any(loc.startsWith);
 
@@ -82,7 +79,6 @@ class AppRouter {
         },
       ),
       GoRoute(path: '/onboarding',      builder: (_, __) => const OnboardingScreen()),
-      GoRoute(path: '/language-setup',  builder: (_, __) => const LanguageSetupScreen()),
 
       // ── Main shell (5-tab bottom nav) ────────────────────────────────────
       ShellRoute(
@@ -112,10 +108,6 @@ class AppRouter {
               GoRoute(
                 path:    'streaks',
                 builder: (_, __) => const StreaksScreen(),
-              ),
-              GoRoute(
-                path:    'language',
-                builder: (_, __) => const LanguagePrefsScreen(),
               ),
             ],
           ),
@@ -197,21 +189,7 @@ class _MainShellState extends State<_MainShell> {
           return Padding(
             padding: EdgeInsets.only(bottom: miniVisible ? 68.0 : 0.0),
             child: FloatingActionButton(
-              onPressed: () {
-                final chat = context.read<ChatProvider>();
-                showModalBottomSheet(
-                  context:            context,
-                  isScrollControlled: true,
-                  backgroundColor:    Colors.transparent,
-                  builder: (_) => MultiProvider(
-                    providers: [
-                      ChangeNotifierProvider.value(value: chat),
-                      ChangeNotifierProvider.value(value: reader),
-                    ],
-                    child: const ChatbotSheet(bookId: '__general__'),
-                  ),
-                );
-              },
+              onPressed: () => showUsomiChat(context, '__general__'),
               backgroundColor: AppColors.white,
               shape:   const CircleBorder(side: BorderSide(color: AppColors.border)),
               tooltip: 'Ask Usomi AI',

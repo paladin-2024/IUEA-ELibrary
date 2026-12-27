@@ -269,3 +269,33 @@ class TopicPill extends StatelessWidget {
     );
   }
 }
+
+/// Covers in a grid: three across on a phone, more on wider screens.
+class SliverCoverGrid extends StatelessWidget {
+  final int    itemCount;
+  final double caption; // height of the text under each cover
+  final Widget Function(BuildContext context, int index, double width) itemBuilder;
+  const SliverCoverGrid({
+    super.key, required this.itemCount, required this.caption, required this.itemBuilder});
+
+  /// Plain book cards that open the book.
+  static Widget books(BuildContext context, List<BookModel> books) => SliverCoverGrid(
+    itemCount: books.length, caption: BookCard.captionHeight(context),
+    itemBuilder: (_, i, w) => BookCard(book: books[i], width: w));
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, box) {
+      const gap  = 18.0;
+      final cols = (box.crossAxisExtent / 120).floor().clamp(3, 8);
+      final w    = (box.crossAxisExtent - gap * (cols - 1)) / cols;
+      return SliverGrid.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols, crossAxisSpacing: gap, mainAxisSpacing: AppSpacing.md,
+          mainAxisExtent: w * 1.5 + caption),
+        itemCount:   itemCount,
+        itemBuilder: (context, i) => itemBuilder(context, i, w),
+      );
+    },
+  );
+}

@@ -28,7 +28,6 @@ class ReaderProvider extends ChangeNotifier {
   double percentComplete    = 0;
   int    currentChapter     = 0;
   String currentChapterText = '';
-  String readingMode        = 'read';   // 'read' | 'audio'
   String readingLanguage    = 'English';
   bool   isTranslating      = false;
   String? translatedContent;
@@ -36,11 +35,7 @@ class ReaderProvider extends ChangeNotifier {
   double lineHeight         = 1.8;
   String theme              = 'white';  // 'white' | 'sepia' | 'dark'
   String fontFamily         = 'serif';  // 'serif' | 'sans' | 'dyslexic'
-  bool   autoSave           = true;
-  bool   offlineReading     = false;
   bool   isPlaying          = false;
-  bool   showTOC            = false;
-  bool   showChatbot        = false;
   double playbackSpeed      = 0.5;
   String? ttsError;
 
@@ -83,8 +78,6 @@ class ReaderProvider extends ChangeNotifier {
       if (prefs['lineHeight'] != null)  lineHeight     = (prefs['lineHeight']  as num).toDouble();
       if (prefs['theme'] != null)       theme          = prefs['theme']      as String;
       if (prefs['fontFamily'] != null)  fontFamily     = prefs['fontFamily'] as String;
-      if (prefs['autoSave'] != null)    autoSave       = prefs['autoSave']   as bool;
-      if (prefs['offlineReading'] != null) offlineReading = prefs['offlineReading'] as bool;
       notifyListeners();
     } catch (_) {}
   }
@@ -97,8 +90,6 @@ class ReaderProvider extends ChangeNotifier {
           'lineHeight':    lineHeight,
           'theme':         theme,
           'fontFamily':    fontFamily,
-          'autoSave':      autoSave,
-          'offlineReading': offlineReading,
         },
       });
     } catch (_) {}
@@ -111,6 +102,13 @@ class ReaderProvider extends ChangeNotifier {
 
   // ── loadProgress ─────────────────────────────────────────────────────────────
   Future<void> loadProgress(String bookId) async {
+    // This provider outlives the screen: clear the last book's place first.
+    currentPage = currentChapter = 0;
+    percentComplete    = 0;
+    currentCfi         = translatedContent = null;
+    currentChapterText = '';
+    readingLanguage    = 'English';
+    _sessionStart      = DateTime.now();
     try {
       final response = await _api.get(ApiConstants.progress(bookId));
       final data     = response.data as Map<String, dynamic>?;
@@ -123,7 +121,6 @@ class ReaderProvider extends ChangeNotifier {
         readingLanguage   =  progress['readingLanguage']  as String? ?? 'English';
         notifyListeners();
       }
-      _sessionStart = DateTime.now();
     } catch (_) {
       // Non-fatal — first read has no progress record
     }
@@ -153,36 +150,34 @@ class ReaderProvider extends ChangeNotifier {
   }
 
   // ── translateCurrentChapter ───────────────────────────────────────────────────
-  Future<void> translateCurrentChapter(String targetLanguage) async {
-    if (currentChapterText.isEmpty) return;
-
+  /// False when the service could not translate; the original stays on screen.
+  Future<bool> translateCurrentChapter(String targetLanguage) async {
+    final source = currentChapterText;
+    readingLanguage = targetLanguage;
+    if (source.isEmpty) return true; // translated as soon as there is text
     isTranslating = true;
     notifyListeners();
 
+    String? translated;
     try {
-      final response = await _api.post(
-        ApiConstants.translate,
-        data: {
-          'text':           currentChapterText,
-          'targetLanguage': targetLanguage,
-          'sourceLanguage': 'en',
-        },
-      );
-      final data = response.data as Map<String, dynamic>?;
-      translatedContent = data?['translatedText'] as String?;
-      readingLanguage   = targetLanguage;
-    } catch (_) {
-      translatedContent = null;
-    } finally {
-      isTranslating = false;
-      notifyListeners();
-    }
+      final response = await _api.post(ApiConstants.translate, data: {
+        'text': source, 'targetLanguage': targetLanguage, 'sourceLanguage': 'en',
+      });
+      translated = (response.data as Map<String, dynamic>?)?['translatedText'] as String?;
+    } catch (_) {}
+
+    // The reader turned the page or changed language meanwhile: a newer call owns the state.
+    if (source != currentChapterText || targetLanguage != readingLanguage) return true;
+    translatedContent = translated;
+    isTranslating     = false;
+    notifyListeners();
+    return translated != null;
   }
 
   // ── speakCurrentChapter ───────────────────────────────────────────────────────
   Future<void> speakCurrentChapter() async {
     final text     = translatedContent ?? currentChapterText;
-    final langCode = _getLangCode(readingLanguage);
+    final langCode = translatedContent == null ? 'en-US' : _getLangCode(readingLanguage);
     if (text.isEmpty) return;
 
     ttsError  = null;
@@ -228,42 +223,13 @@ class ReaderProvider extends ChangeNotifier {
     _scheduleSave();
   }
 
-  void setAutoSave(bool v) {
-    autoSave = v;
-    notifyListeners();
-    _scheduleSave();
-  }
-
-  void setOfflineReading(bool v) {
-    offlineReading = v;
-    notifyListeners();
-    _scheduleSave();
-  }
-
   void setLineHeight(double lh) {
     lineHeight = lh;
     notifyListeners();
     _scheduleSave();
   }
 
-  void setReadingMode(String mode) {
-    readingMode = mode;
-    notifyListeners();
-  }
-
-  void setCurrentCfi(String cfi) {
-    currentCfi = cfi;
-    // No notifyListeners — CFI is not directly displayed; batched via setPositionFromEpub.
-  }
-
-  void setCurrentChapter(int chapter) {
-    if (currentChapter == chapter) return;
-    currentChapter = chapter;
-    notifyListeners();
-  }
-
   /// Batches all scroll-position state into a single notifyListeners call.
-  /// Replaces separate setCurrentCfi + setPage + setCurrentChapter calls in onRelocated.
   void setPositionFromEpub(String cfi, int page, double percent, int chapter) {
     final changed = currentCfi != cfi ||
         currentPage != page ||
@@ -275,33 +241,19 @@ class ReaderProvider extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  void setCurrentChapterText(String text) {
+  /// Completes once the text is ready to read, translated if another language is on.
+  Future<void> setCurrentChapterText(String text) async {
+    if (text == currentChapterText) return;
     currentChapterText = text;
-    translatedContent  = null; // clear stale translation on chapter change
+    translatedContent  = null;
     notifyListeners();
+    if (readingLanguage != 'English') await translateCurrentChapter(readingLanguage);
   }
 
   void setReadingLanguage(String lang) {
     readingLanguage   = lang;
     translatedContent = null;
-    notifyListeners();
-  }
-
-  void setPage(int page, double percent) {
-    currentPage     = page;
-    percentComplete = percent;
-    notifyListeners();
-  }
-
-  void toggleTOC() {
-    showTOC = !showTOC;
-    showChatbot = false;
-    notifyListeners();
-  }
-
-  void toggleChatbot() {
-    showChatbot = !showChatbot;
-    showTOC     = false;
+    isTranslating     = false;
     notifyListeners();
   }
 

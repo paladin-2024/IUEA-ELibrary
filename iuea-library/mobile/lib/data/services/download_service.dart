@@ -50,6 +50,10 @@ class DownloadedBook {
     downloadedAt:  DateTime.parse(j['downloadedAt'] as String),
   );
 
+  /// Enough of the book to open it without a connection.
+  BookModel toBook() => BookModel(
+    id: id, title: title, author: author, coverUrl: coverUrl, fileFormat: fileFormat);
+
   String get sizeLabel {
     if (fileSizeBytes < 1024 * 1024) {
       return '${(fileSizeBytes / 1024).toStringAsFixed(1)} KB';
@@ -118,9 +122,10 @@ class DownloadService {
     onProgress?.call(0.0);
 
     // No auth header: files live on public third-party hosts, which must never see the user's token.
+    // Written aside first, so an interrupted download never looks like a finished book.
     await _dio.download(
       url,
-      filePath,
+      '$filePath.part',
       onReceiveProgress: (received, total) {
         if (total > 0) {
           final pct = received / total;
@@ -132,6 +137,7 @@ class DownloadService {
 
     _progress.remove(book.id);
 
+    await File('$filePath.part').rename(filePath);
     final fileSize = await File(filePath).length();
     final entry    = DownloadedBook(
       id:            book.id,

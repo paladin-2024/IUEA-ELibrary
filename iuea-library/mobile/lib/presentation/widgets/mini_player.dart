@@ -39,7 +39,7 @@ class MiniPlayer extends StatelessWidget {
           subtitle: 'Reading aloud',
           progress: reader.percentComplete / 100,
           playing:  true,
-          onOpen:   () => context.push('/audio/${book.id}'),
+          onOpen:   () => context.push('/reader/${book.id}'),
           onToggle: reader.stopSpeaking,
         );
       } else {
