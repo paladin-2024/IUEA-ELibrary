@@ -52,6 +52,14 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("message", "File too large."));
   }
 
+  /** A third party (catalogue, iTunes, MyMemory…) failed or timed out: their outage, not ours. */
+  @ExceptionHandler(org.springframework.web.client.RestClientException.class)
+  ResponseEntity<Map<String, Object>> upstream(org.springframework.web.client.RestClientException e) {
+    log.warn("Upstream call failed: {}", e.getMessage());
+    return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+        .body(Map.of("message", "An external service did not respond. Please try again shortly."));
+  }
+
   @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})
   ResponseEntity<Map<String, Object>> notFound(Exception e) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Route not found."));

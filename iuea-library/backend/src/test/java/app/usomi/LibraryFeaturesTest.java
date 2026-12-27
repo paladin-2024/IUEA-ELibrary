@@ -280,4 +280,13 @@ class LibraryFeaturesTest extends IntegrationTest {
     mvc.perform(auth(delete("/api/chat/" + b.id), u)).andExpect(status().isOk());
     mvc.perform(auth(get("/api/chat/" + b.id + "/history"), u)).andExpect(jsonPath("$.messages", hasSize(0)));
   }
+
+  @Test
+  void upstreamOutageIsBadGatewayNotServerError() throws Exception {
+    User admin = user("ops@example.com", "admin");
+    Mockito.when(catalog.searchGutenberg("law")).thenThrow(new org.springframework.web.client.ResourceAccessException("timeout"));
+    mvc.perform(auth(get("/api/admin/books/discover").param("q", "law"), admin))
+        .andExpect(status().isBadGateway())
+        .andExpect(jsonPath("$.message").value("An external service did not respond. Please try again shortly."));
+  }
 }
