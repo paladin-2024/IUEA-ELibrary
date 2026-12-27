@@ -26,6 +26,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,14 +77,14 @@ public class AdminService {
   }
 
   public static final String DAILY_READERS = """
-      select to_char(date("lastReadAt"), 'MM/DD') as date, count(distinct "userId")::integer as count
-      from "UserProgress" where "lastReadAt" >= :since
-      group by date("lastReadAt") order by date("lastReadAt")""";
+      select to_char(date("hour"), 'MM/DD') as date, count(distinct "userId")::integer as count
+      from "ReadingLog" where "hour" >= :since
+      group by date("hour") order by date("hour")""";
 
   public static final String DAILY_READS = """
-      select to_char(date("lastReadAt"), 'MM/DD') as date, count(*)::integer as count
-      from "UserProgress" where "lastReadAt" >= :since
-      group by date("lastReadAt") order by date("lastReadAt")""";
+      select to_char(date("hour"), 'MM/DD') as date, count(distinct ("userId", "bookId"))::integer as count
+      from "ReadingLog" where "hour" >= :since
+      group by date("hour") order by date("hour")""";
 
   public static final String TOP_BOOKS = """
       select up."bookId", count(*)::integer as sessions,
@@ -97,9 +98,9 @@ public class AdminService {
       group by lang order by value desc""";
 
   public static final String HOURLY = """
-      select extract(dow from "lastReadAt")::integer as day, extract(hour from "lastReadAt")::integer as hour,
+      select extract(dow from "hour")::integer as day, extract(hour from "hour")::integer as hour,
              count(*)::integer as count
-      from "UserProgress" where "lastReadAt" >= :since group by day, hour""";
+      from "ReadingLog" where "hour" >= :since group by 1, 2""";
 
   public static final String DAILY_SIGNUPS = """
       select to_char(date("createdAt"), 'MM/DD') as date, count(*)::integer as count
@@ -282,9 +283,13 @@ public class AdminService {
   }
 
   public int broadcast(String title, String body, String targetRole, Map<String, Object> data) {
+    if (!push.enabled()) {
+      throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Notifications are not set up on the server yet.");
+    }
     List<User> targets = targetRole == null ? users.findByIsActiveTrue() : users.findByRoleAndIsActiveTrue(targetRole);
     Set<String> tokens = new LinkedHashSet<>();
     for (User u : targets) {
+      if (!PushService.wants(u, "announcements")) continue;
       for (String t : new String[] {u.fcmToken, u.fcmTokenMobile, u.fcmTokenWeb}) if (t != null) tokens.add(t);
     }
     return push.sendMulticast(new ArrayList<>(tokens), title, body, data);
