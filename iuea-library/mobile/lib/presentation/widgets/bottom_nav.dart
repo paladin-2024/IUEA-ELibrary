@@ -24,7 +24,7 @@ class AppBottomNav extends StatelessWidget {
   static const _items = [
     _NavItem(AppIcons.home,     AppIcons.home,      'Home'),
     _NavItem(AppIcons.bookpen, AppIcons.bookpen, 'Library'),
-    _NavItem(Icons.podcasts_outlined,  AppIcons.podcasts,  'Podcasts'),
+    _NavItem(AppIcons.podcasts,  AppIcons.podcasts,  'Podcasts'),
     _NavItem(AppIcons.download,  AppIcons.download,  'Downloads'),
     _NavItem(AppIcons.personOutline,     AppIcons.person,    'Profile'),
   ];

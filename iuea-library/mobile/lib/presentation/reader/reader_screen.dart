@@ -711,7 +711,7 @@ class _AudioWidget extends StatelessWidget {
             decoration: const BoxDecoration(
               color: AppColors.primary, shape: BoxShape.circle),
             child: Icon(
-              reader.isPlaying ? Icons.stop_rounded : AppIcons.play,
+              reader.isPlaying ? AppIcons.stop : AppIcons.play,
               color: AppColors.white, size: 36),
           ),
         ),

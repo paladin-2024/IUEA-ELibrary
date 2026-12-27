@@ -1,100 +1,102 @@
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:hugeicons/hugeicons.dart';
 
+/// Interface icons: Hugeicons (stroke rounded). For illustration use `Art` (3dicons).
 abstract class AppIcons {
   // ── Navigation ──────────────────────────────────────────────────────────
-  static const IconData home            = LucideIcons.home;
-  static const IconData arrowBack       = LucideIcons.arrowLeft;
-  static const IconData arrowForward    = LucideIcons.arrowRight;
-  static const IconData chevronRight    = LucideIcons.chevronRight;
-  static const IconData chevronDown     = LucideIcons.chevronDown;
-  static const IconData chevronUp       = LucideIcons.chevronUp;
-  static const IconData moreVert        = LucideIcons.moreVertical;
-  static const IconData close           = LucideIcons.x;
+  static const IconData home            = HugeIcons.strokeRoundedHome03;
+  static const IconData arrowBack       = HugeIcons.strokeRoundedArrowLeft02;
+  static const IconData arrowForward    = HugeIcons.strokeRoundedArrowRight02;
+  static const IconData chevronRight    = HugeIcons.strokeRoundedArrowRight01;
+  static const IconData chevronDown     = HugeIcons.strokeRoundedArrowDown01;
+  static const IconData chevronUp       = HugeIcons.strokeRoundedArrowUp01;
+  static const IconData moreVert        = HugeIcons.strokeRoundedMoreVertical;
+  static const IconData close           = HugeIcons.strokeRoundedCancel01;
 
   // ── Books & Reading ──────────────────────────────────────────────────────
-  static const IconData book            = LucideIcons.book;
-  static const IconData bookpen         = LucideIcons.bookOpen;
-  static const IconData bookark         = LucideIcons.bookmark;
-  static const IconData bookarkFilled   = LucideIcons.bookmarkMinus;
+  static const IconData book            = HugeIcons.strokeRoundedBook02;
+  static const IconData bookpen         = HugeIcons.strokeRoundedBookOpen01;
+  static const IconData bookark         = HugeIcons.strokeRoundedBookmark02;
+  static const IconData bookarkFilled   = HugeIcons.strokeRoundedBookmarkCheck02;
   // ignore: constant_identifier_names
-  static const IconData bookark_added_outlined = LucideIcons.bookmarkPlus;
-  static const IconData library         = LucideIcons.library;
-  static const IconData pdf             = LucideIcons.fileText;
-  static const IconData textSize        = LucideIcons.type;
+  static const IconData bookark_added_outlined = HugeIcons.strokeRoundedBookmarkAdd02;
+  static const IconData library         = HugeIcons.strokeRoundedBooks02;
+  static const IconData pdf             = HugeIcons.strokeRoundedPdf01;
+  static const IconData textSize        = HugeIcons.strokeRoundedTextFont;
 
   // ── Audio / Podcasts ─────────────────────────────────────────────────────
-  static const IconData podcasts        = LucideIcons.radio;
-  static const IconData headphones      = LucideIcons.headphones;
-  static const IconData play            = LucideIcons.play;
-  static const IconData pause           = LucideIcons.pause;
-  static const IconData rewind          = LucideIcons.rewind;
-  static const IconData skipForward     = LucideIcons.skipForward;
-  static const IconData volume          = LucideIcons.volume2;
-  static const IconData mic             = LucideIcons.mic;
+  static const IconData podcasts        = HugeIcons.strokeRoundedPodcast;
+  static const IconData headphones      = HugeIcons.strokeRoundedHeadphones;
+  static const IconData play            = HugeIcons.strokeRoundedPlay;
+  static const IconData pause           = HugeIcons.strokeRoundedPause;
+  static const IconData rewind          = HugeIcons.strokeRoundedBackward01;
+  static const IconData skipForward     = HugeIcons.strokeRoundedForward01;
+  static const IconData volume          = HugeIcons.strokeRoundedVolumeHigh;
+  static const IconData stop            = HugeIcons.strokeRoundedStop;
+  static const IconData mic             = HugeIcons.strokeRoundedMic01;
 
   // ── User / Profile ───────────────────────────────────────────────────────
-  static const IconData person          = LucideIcons.user;
-  static const IconData personOutline   = LucideIcons.userCircle;
-  static const IconData school          = LucideIcons.graduationCap;
-  static const IconData email           = LucideIcons.mail;
-  static const IconData lock            = LucideIcons.lock;
-  static const IconData eyeOn           = LucideIcons.eye;
-  static const IconData eyeOff          = LucideIcons.eyeOff;
-  static const IconData logout          = LucideIcons.logOut;
-  static const IconData settings        = LucideIcons.settings;
-  static const IconData supportAgent    = LucideIcons.headphones;
-  static const IconData phone           = LucideIcons.phone;
-  static const IconData palette         = LucideIcons.palette;
+  static const IconData person          = HugeIcons.strokeRoundedUser;
+  static const IconData personOutline   = HugeIcons.strokeRoundedUserCircle;
+  static const IconData school          = HugeIcons.strokeRoundedMortarboard02;
+  static const IconData email           = HugeIcons.strokeRoundedMail01;
+  static const IconData lock            = HugeIcons.strokeRoundedSquareLock02;
+  static const IconData eyeOn           = HugeIcons.strokeRoundedView;
+  static const IconData eyeOff          = HugeIcons.strokeRoundedViewOffSlash;
+  static const IconData logout          = HugeIcons.strokeRoundedLogout03;
+  static const IconData settings        = HugeIcons.strokeRoundedSettings01;
+  static const IconData supportAgent    = HugeIcons.strokeRoundedCustomerService01;
+  static const IconData phone           = HugeIcons.strokeRoundedCall;
+  static const IconData palette         = HugeIcons.strokeRoundedPaintBoard;
 
   // ── Search & Discovery ───────────────────────────────────────────────────
-  static const IconData search          = LucideIcons.search;
-  static const IconData searchOff       = LucideIcons.searchX;
+  static const IconData search          = HugeIcons.strokeRoundedSearch01;
+  static const IconData searchOff       = HugeIcons.strokeRoundedSearchRemove;
 
   // ── Actions ──────────────────────────────────────────────────────────────
-  static const IconData download        = LucideIcons.download;
-  static const IconData downloadDone    = LucideIcons.downloadCloud;
-  static const IconData share           = LucideIcons.share2;
-  static const IconData copy            = LucideIcons.copy;
-  static const IconData edit            = LucideIcons.pencil;
-  static const IconData delete          = LucideIcons.trash2;
-  static const IconData send            = LucideIcons.send;
-  static const IconData refresh         = LucideIcons.refreshCw;
-  static const IconData translate       = LucideIcons.languages;
-  static const IconData tune            = LucideIcons.slidersHorizontal;
-  static const IconData spellCheck      = LucideIcons.spellCheck;
-  static const IconData thumbUp         = LucideIcons.thumbsUp;
+  static const IconData download        = HugeIcons.strokeRoundedDownload04;
+  static const IconData downloadDone    = HugeIcons.strokeRoundedCloudDownload;
+  static const IconData share           = HugeIcons.strokeRoundedShare08;
+  static const IconData copy            = HugeIcons.strokeRoundedCopy01;
+  static const IconData edit            = HugeIcons.strokeRoundedPencilEdit02;
+  static const IconData delete          = HugeIcons.strokeRoundedDelete02;
+  static const IconData send            = HugeIcons.strokeRoundedSent;
+  static const IconData refresh         = HugeIcons.strokeRoundedRefresh;
+  static const IconData translate       = HugeIcons.strokeRoundedTranslate;
+  static const IconData tune            = HugeIcons.strokeRoundedFilterHorizontal;
+  static const IconData spellCheck      = HugeIcons.strokeRoundedTextCheck;
+  static const IconData thumbUp         = HugeIcons.strokeRoundedThumbsUp;
 
   // ── Feedback & Status ────────────────────────────────────────────────────
-  static const IconData check           = LucideIcons.check;
-  static const IconData checkCircle     = LucideIcons.checkCircle;
-  static const IconData error           = LucideIcons.alertCircle;
-  static const IconData warning         = LucideIcons.alertTriangle;
-  static const IconData info            = LucideIcons.info;
-  static const IconData cloudOff        = LucideIcons.cloudOff;
+  static const IconData check           = HugeIcons.strokeRoundedTick02;
+  static const IconData checkCircle     = HugeIcons.strokeRoundedCheckmarkCircle02;
+  static const IconData error           = HugeIcons.strokeRoundedAlertCircle;
+  static const IconData warning         = HugeIcons.strokeRoundedAlert02;
+  static const IconData info            = HugeIcons.strokeRoundedInformationCircle;
+  static const IconData cloudOff        = HugeIcons.strokeRoundedWifiDisconnected01;
 
   // ── Notifications ────────────────────────────────────────────────────────
-  static const IconData notification       = LucideIcons.bell;
-  static const IconData notificationOff    = LucideIcons.bellOff;
-  static const IconData notificationActive = LucideIcons.bellRing;
+  static const IconData notification       = HugeIcons.strokeRoundedNotification03;
+  static const IconData notificationOff    = HugeIcons.strokeRoundedNotificationOff03;
+  static const IconData notificationActive = HugeIcons.strokeRoundedNotificationBubble;
 
   // ── UI Layout ────────────────────────────────────────────────────────────
-  static const IconData grid            = LucideIcons.layoutGrid;
-  static const IconData list            = LucideIcons.list;
-  static const IconData viewList        = LucideIcons.layoutList;
-  static const IconData calendar        = LucideIcons.calendar;
-  static const IconData clock           = LucideIcons.clock;
-  static const IconData location        = LucideIcons.mapPin;
-  static const IconData language        = LucideIcons.globe;
+  static const IconData grid            = HugeIcons.strokeRoundedGridView;
+  static const IconData list            = HugeIcons.strokeRoundedLeftToRightListBullet;
+  static const IconData viewList        = HugeIcons.strokeRoundedListView;
+  static const IconData calendar        = HugeIcons.strokeRoundedCalendar03;
+  static const IconData clock           = HugeIcons.strokeRoundedClock01;
+  static const IconData location        = HugeIcons.strokeRoundedLocation01;
+  static const IconData language        = HugeIcons.strokeRoundedGlobe02;
 
   // ── Misc ─────────────────────────────────────────────────────────────────
-  static const IconData heart           = LucideIcons.heart;
-  static const IconData heartOutline    = LucideIcons.heart;
-  static const IconData star            = LucideIcons.star;
-  static const IconData starOutline     = LucideIcons.star;
-  static const IconData fire            = LucideIcons.flame;
-  static const IconData aiSparkle       = LucideIcons.sparkles;
-  static const IconData bot             = LucideIcons.bot;
-  static const IconData lightMode       = LucideIcons.sun;
-  static const IconData darkMode        = LucideIcons.moon;
+  static const IconData heart           = HugeIcons.strokeRoundedFavourite;
+  static const IconData heartOutline    = HugeIcons.strokeRoundedFavourite;
+  static const IconData star            = HugeIcons.strokeRoundedStar;
+  static const IconData starOutline     = HugeIcons.strokeRoundedStar;
+  static const IconData fire            = HugeIcons.strokeRoundedFire;
+  static const IconData aiSparkle       = HugeIcons.strokeRoundedSparkles;
+  static const IconData bot             = HugeIcons.strokeRoundedAiChat02;
+  static const IconData lightMode       = HugeIcons.strokeRoundedSun03;
+  static const IconData darkMode        = HugeIcons.strokeRoundedMoon02;
 }
