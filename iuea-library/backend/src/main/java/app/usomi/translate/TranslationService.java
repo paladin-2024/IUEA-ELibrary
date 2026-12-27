@@ -18,7 +18,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Gemini translates the whole page at once, so names and pronouns stay consistent. Without a Gemini key,
- * or if it fails, MyMemory translates it in chunks of up to 450 characters (it allows only about a page a day for free).
+ * or if it fails, MyMemory translates it in chunks of up to 450 characters (free for 5,000 characters a day, for all readers together).
  */
 @Service
 public class TranslationService {
