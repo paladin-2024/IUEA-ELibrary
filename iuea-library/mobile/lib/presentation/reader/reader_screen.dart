@@ -45,6 +45,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Timer?     _autoSave, _slowOpen, _textDebounce;
   List<EpubChapter> _chapters = [];
   String?    _chapterTitle;
+  double?    _resumeAt; // the web reader saves a percentage, not a place inside the file
   (double, String, String, double)? _applied; // look last sent to the web view
 
   @override
@@ -70,6 +71,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _book = _reader.currentBook = book;
     await _reader.loadProgress(book.id);
     if (!mounted) return;
+    if (_reader.currentCfi == null && _reader.percentComplete > 0) _resumeAt = _reader.percentComplete;
     if (book.fileFormat == 'pdf' || (path == null && (book.fileUrl ?? '').isEmpty)) {
       return setState(() => _stage = _Stage.noFile);
     }
@@ -122,7 +124,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _applied = now;
   }
 
+  /// Percentages only work once the viewer has measured the whole book.
+  void _onMeasured() {
+    final at = _resumeAt;
+    _resumeAt = null;
+    if (at != null) _epub.toProgressPercentage((at / 100).clamp(0, 1));
+  }
+
   void _onMoved(EpubLocation at) {
+    if (_resumeAt != null) return; // still on page one, about to jump: must not overwrite the saved place
     final i = _chapters.lastIndexWhere((c) {
       final file = c.href.split('#').first;
       return (file.isNotEmpty && at.startCfi.contains(file)) || (c.id.isNotEmpty && at.startCfi.contains(c.id));
@@ -228,6 +238,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         flow: EpubFlow.paginated, snap: true, theme: epubTheme(r)),
                       onChaptersLoaded: (c) { _chapters = c; _onRendered(); },
                       onEpubLoaded:     _onRendered,
+                      onLocationLoaded: _onMeasured,
                       onRelocated:      _onMoved,
                     ),
                   ),
