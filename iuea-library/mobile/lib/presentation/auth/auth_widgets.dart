@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_art.dart';
@@ -54,6 +55,8 @@ class AuthScaffold extends StatelessWidget {
                 24, 28, 24, 20 + MediaQuery.paddingOf(context).bottom),
               child: AutofillGroup(
                 child: Column(
+                  // Tall phones: spare room is shared above and below the form.
+                  mainAxisAlignment:  MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: children,
                 ),
@@ -71,12 +74,12 @@ class AuthScaffold extends StatelessWidget {
         Positioned(
           right: -70, bottom: -50,
           child: Container(
-            width: 270, height: 270,
+            width: 300, height: 300,
             decoration: BoxDecoration(color: disc, shape: BoxShape.circle),
           ),
         ),
-        Positioned(right: 8, bottom: 16, child: ArtImage(art, size: 168, pop: true)),
-        Positioned(right: 150, bottom: 158, child: ArtImage(accent, size: 52, pop: true)),
+        Positioned(right: 8, bottom: 16, child: ArtImage(art, size: 184, pop: true)),
+        Positioned(right: 158, bottom: 172, child: ArtImage(accent, size: 52, pop: true)),
         SafeArea(
           bottom: false,
           child: Padding(
@@ -109,7 +112,8 @@ class AuthScaffold extends StatelessWidget {
                           ),
                         ),
                 ),
-                const SizedBox(height: 44),
+                // Tall phones give the scene a fuller share instead of leaving a gap below the form.
+                SizedBox(height: math.max(36, MediaQuery.sizeOf(context).height * 0.3 - 150)),
                 FractionallySizedBox(
                   widthFactor: 0.56,
                   child: Column(

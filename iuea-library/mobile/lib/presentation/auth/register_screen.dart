@@ -55,6 +55,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     title:    'Start your story',
     subtitle: 'Free books, one minute away.',
     children: [
+      const Spacer(),
       Form(
         key: _formKey,
         child: Column(children: [

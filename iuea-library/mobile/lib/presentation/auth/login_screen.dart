@@ -105,6 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
       title:    'Welcome back',
       subtitle: 'Your books kept your place.',
       children: [
+        const Spacer(),
         Form(
           key: _formKey,
           child: Column(children: [
