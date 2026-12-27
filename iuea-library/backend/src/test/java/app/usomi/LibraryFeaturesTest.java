@@ -289,4 +289,16 @@ class LibraryFeaturesTest extends IntegrationTest {
         .andExpect(status().isBadGateway())
         .andExpect(jsonPath("$.message").value("An external service did not respond. Please try again shortly."));
   }
+
+  @Test
+  void storedPodcastsDoNotWaitForSlowDiscovery() throws Exception {
+    jdbc.update("insert into \"Podcast\" (id, title, \"rssUrl\", subscribers, \"updatedAt\") values ('p1', 'Campus Talks', 'https://x/rss', '{}', now())");
+    Mockito.when(podcastService.live(Mockito.anyString(), Mockito.anyString())).thenAnswer(i -> {
+      Thread.sleep(6000);
+      return new app.usomi.podcast.PodcastService.Live(List.of(), List.of("All"));
+    });
+    long start = System.nanoTime();
+    mvc.perform(get("/api/podcasts")).andExpect(jsonPath("$.podcasts[0].title").value("Campus Talks"));
+    assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(4));
+  }
 }

@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +49,11 @@ public class PodcastController {
 
     String term = q != null && !q.isBlank() ? q
         : !cat.isEmpty() ? CATEGORY_TERMS.getOrDefault(cat, cat) : "education academic university";
-    PodcastService.Live live = service.live(term, category == null ? "All" : category);
+    // Stored shows must not wait on iTunes: after 2s answer without it; the fetch still fills the cache.
+    PodcastService.Live live = CompletableFuture
+        .supplyAsync(() -> service.live(term, category == null ? "All" : category))
+        .completeOnTimeout(new PodcastService.Live(List.of(), List.of("All")), 2, TimeUnit.SECONDS)
+        .join();
 
     Set<String> titles = new HashSet<>();
     List<Object> merged = new ArrayList<>();
