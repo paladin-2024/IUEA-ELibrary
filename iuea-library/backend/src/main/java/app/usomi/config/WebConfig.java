@@ -55,7 +55,7 @@ public class WebConfig implements WebMvcConfigurer {
         Caches.FEATURED, Duration.ofMinutes(5),
         Caches.EXTERNAL_SEARCH, Duration.ofMinutes(15),
         Caches.ARCHIVE_FILE, Duration.ofHours(24),
-        Caches.LIVE_PODCASTS, Duration.ofMinutes(30),
+        Caches.LIVE_PODCASTS, Duration.ofHours(5),
         Caches.TRANSLATIONS, Duration.ofHours(24));
     ttl.forEach((name, d) -> mgr.registerCustomCache(name,
         Caffeine.newBuilder().expireAfterWrite(d).maximumSize(2_000).build()));

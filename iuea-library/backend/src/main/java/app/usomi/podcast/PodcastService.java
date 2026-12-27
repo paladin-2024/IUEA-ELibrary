@@ -14,6 +14,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
@@ -40,6 +41,8 @@ public class PodcastService {
     GENRES.put("Health", 1512);
     GENRES.put("Arts", 1301);
   }
+
+  public static final List<String> CATEGORIES = Stream.concat(Stream.of("All"), GENRES.keySet().stream()).toList();
 
   public static final List<String[]> SEED_FEEDS = List.of(
       new String[] {"https://feeds.simplecast.com/9EE3yXkq", "General"},
@@ -114,8 +117,6 @@ public class PodcastService {
    */
   @Cacheable(cacheNames = Caches.LIVE_PODCASTS, key = "#term + '|' + #category", unless = "#result.shows().isEmpty()")
   public Live live(String term, String category) {
-    List<String> categories = new ArrayList<>(List.of("All"));
-    categories.addAll(GENRES.keySet());
     try {
       JsonNode found = term.isBlank() ? chart(GENRES.getOrDefault(category, GENRES.get("Books"))) : searchShows(term);
       List<CompletableFuture<Map<String, Object>>> jobs = new ArrayList<>();
@@ -123,10 +124,10 @@ public class PodcastService {
         jobs.add(CompletableFuture.supplyAsync(() -> toShow(show, category), pool)
             .completeOnTimeout(null, LIVE_BUDGET_MS, TimeUnit.MILLISECONDS));
       }
-      return new Live(jobs.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList(), categories);
+      return new Live(jobs.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList(), CATEGORIES);
     } catch (RuntimeException e) {
       log.warn("[podcasts] Apple Podcasts is unavailable: {}", e.getMessage());
-      return new Live(List.of(), categories);
+      return new Live(List.of(), CATEGORIES);
     }
   }
 

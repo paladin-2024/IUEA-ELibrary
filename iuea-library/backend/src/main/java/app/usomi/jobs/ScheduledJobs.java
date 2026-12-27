@@ -59,13 +59,16 @@ public class ScheduledJobs {
     Thread.ofVirtual().start(() -> {
       if (catalog.size() == 0) catalog.refresh();
       podcasts.seedIfMissing();
-      podcasts.syncAll();
+      syncPodcasts();
     });
   }
 
   @Scheduled(cron = "0 0 */6 * * *", zone = ZONE)
   public void syncPodcasts() {
-    if (props.jobs().enabled()) podcasts.syncAll();
+    if (!props.jobs().enabled()) return;
+    podcasts.syncAll();
+    // Charts take seconds to build; have them ready before anyone asks.
+    PodcastService.CATEGORIES.forEach(topic -> podcasts.live("", topic));
   }
 
   /** Gutenberg publishes a new catalogue file every weekend. */

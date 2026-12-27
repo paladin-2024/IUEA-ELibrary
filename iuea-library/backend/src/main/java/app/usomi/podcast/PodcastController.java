@@ -45,7 +45,7 @@ public class PodcastController {
     // Stored shows must not wait on Apple: after 2s answer without it; the fetch still fills the cache.
     PodcastService.Live live = CompletableFuture
         .supplyAsync(() -> service.live(q == null ? "" : q.trim(), cat.isEmpty() ? "All" : cat))
-        .completeOnTimeout(new PodcastService.Live(List.of(), List.of("All")), 2, TimeUnit.SECONDS)
+        .completeOnTimeout(new PodcastService.Live(List.of(), PodcastService.CATEGORIES), 2, TimeUnit.SECONDS)
         .join();
 
     Set<String> feeds = new HashSet<>();

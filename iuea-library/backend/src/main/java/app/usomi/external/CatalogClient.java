@@ -24,7 +24,7 @@ import tools.jackson.databind.JsonNode;
 public class CatalogClient {
   private static final Logger log = LoggerFactory.getLogger(CatalogClient.class);
   /** Gutenberg results never wait longer than this for Archive. */
-  private static final long ARCHIVE_BUDGET_MS = 3500;
+  private static final long ARCHIVE_BUDGET_MS = 2000;
 
   private final RestClient http;
   private final GutenbergCatalog gutenberg;
