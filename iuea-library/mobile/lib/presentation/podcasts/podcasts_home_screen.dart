@@ -530,7 +530,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 16, 10),
                   child: Row(children: [
-                    Text('Popular at IUEA',
+                    Text('Popular on Usomi',
                       style: AppTextStyles.h3.copyWith(fontSize: 15)),
                     const Spacer(),
                     GestureDetector(

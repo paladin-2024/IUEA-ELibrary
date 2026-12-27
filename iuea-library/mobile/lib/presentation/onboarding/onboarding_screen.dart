@@ -24,7 +24,7 @@ class _PageData {
 const _kPages = [
   _PageData(
     title:    'Welcome to your\nDigital Library',
-    subtitle: 'IUEA — International University of East Africa',
+    subtitle: 'Your library, everywhere',
     body:     'Access over 100,000 academic books, research papers, and journals — all in one place.',
     cta:      'Next',
   ),
@@ -141,7 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                       padding: const EdgeInsets.all(7),
                       child: Image.asset(
-                        'assets/images/iuea_logo.png',
+                        'assets/images/usomi_mark.png',
                         color: AppColors.white,
                         errorBuilder: (_, __, ___) => const Icon(
                           AppIcons.school,
@@ -152,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('IUEA',
+                        Text('usomi',
                           style: TextStyle(
                             fontFamily:    'DMSans',
                             fontSize:      13,
@@ -339,14 +339,14 @@ class _BottomSection extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.all(2.5),
                 child: Image.asset(
-                  'assets/images/iuea_logo.png',
+                  'assets/images/usomi_mark.png',
                   color: AppColors.white,
                   errorBuilder: (_, __, ___) =>
                       const Icon(AppIcons.school, color: AppColors.white, size: 10),
                 ),
               ),
               const SizedBox(width: 6),
-              Text('IUEA Library · ${page + 1} of 3',
+              Text('Usomi · ${page + 1} of 3',
                 style: TextStyle(
                   fontFamily:    'DMSans',
                   fontSize:      9,
@@ -473,7 +473,7 @@ class _Page1 extends StatelessWidget {
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.20), width: 1),
                           ),
-                          child: const Text('IUEA DIGITAL LIBRARY',
+                          child: const Text('USOMI',
                             style: TextStyle(
                               fontFamily:    'DMSans',
                               fontSize:      9,
@@ -485,7 +485,7 @@ class _Page1 extends StatelessWidget {
                       ),
                     ),
 
-                    // ── Central IUEA logo ──────────────────────────────────
+                    // ── Central Usomi logo ──────────────────────────────────
                     Center(child: AnimatedBuilder(
                       animation: loop,
                       builder:   (_, __) => Transform.translate(
@@ -509,7 +509,7 @@ class _Page1 extends StatelessWidget {
                               ),
                               padding: const EdgeInsets.all(16),
                               child: Image.asset(
-                                'assets/images/iuea_logo.png',
+                                'assets/images/usomi_mark.png',
                                 color: Colors.white,
                                 errorBuilder: (_, __, ___) => const Icon(
                                   AppIcons.school,
@@ -517,7 +517,7 @@ class _Page1 extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Text('IUEA',
+                            Text('usomi',
                               style: TextStyle(
                                 fontFamily:    'DMSans',
                                 fontSize:      18,
@@ -593,7 +593,7 @@ class _Page1 extends StatelessWidget {
               position: slideAnim,
               child: _PageText(
                 title:    'Welcome to your\nDigital Library',
-                subtitle: 'IUEA — International University of East Africa',
+                subtitle: 'Your library, everywhere',
                 body:     'Access over 100,000 academic books, research papers, and journals — all in one place.',
               ),
             ),
@@ -722,7 +722,7 @@ class _Page2 extends StatelessWidget {
                   ),
                 )),
 
-                // IUEA logo badge — top left
+                // Usomi logo badge — top left
                 Positioned(
                   top: 14, left: 14,
                   child: AnimatedBuilder(
@@ -740,7 +740,7 @@ class _Page2 extends StatelessWidget {
                             offset:     const Offset(0, 4))]),
                         padding: const EdgeInsets.all(7),
                         child: Image.asset(
-                          'assets/images/iuea_logo.png',
+                          'assets/images/usomi_mark.png',
                           color: AppColors.white,
                           errorBuilder: (_, __, ___) => const Icon(
                             AppIcons.school, color: AppColors.white, size: 18),
@@ -867,7 +867,7 @@ class _Page3 extends StatelessWidget {
                           ),
                         ),
 
-                        // IUEA logo — top-left corner
+                        // Usomi logo — top-left corner
                         Positioned(
                           top: 14, left: 14,
                           child: Transform.translate(
@@ -883,7 +883,7 @@ class _Page3 extends StatelessWidget {
                                   offset:     const Offset(0, 4))]),
                               padding: const EdgeInsets.all(7),
                               child: Image.asset(
-                                'assets/images/iuea_logo.png',
+                                'assets/images/usomi_mark.png',
                                 color: AppColors.white,
                                 errorBuilder: (_, __, ___) => const Icon(
                                   AppIcons.school, color: AppColors.white, size: 18),

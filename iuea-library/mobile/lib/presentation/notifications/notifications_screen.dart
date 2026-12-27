@@ -142,7 +142,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         fontSize: 26, color: AppColors.primary, height: 1.2)),
                     const SizedBox(height: 8),
                     Text(
-                      'Tailor how IUEA Library reaches out to you. Balance academic immersion with focus.',
+                      'Tailor how Usomi reaches out to you. Balance academic immersion with focus.',
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary, height: 1.5)),
                     const SizedBox(height: 20),
@@ -306,7 +306,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(children: [
-                  Text('IUEA LIBRARY DIGITAL CURATOR · 2025',
+                  Text('Usomi',
                     style: TextStyle(fontFamily: 'DMSans', fontSize: 9,
                       letterSpacing: 1.2,
                       color: AppColors.textHint.withValues(alpha: 0.6))),

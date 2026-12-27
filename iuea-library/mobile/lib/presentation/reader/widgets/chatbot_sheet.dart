@@ -237,7 +237,7 @@ class _ChatHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'IUEA AI Assistant',
+                      'Usomi AI',
                       style: TextStyle(
                         fontFamily: 'Newsreader',
                         color:      _kCream,

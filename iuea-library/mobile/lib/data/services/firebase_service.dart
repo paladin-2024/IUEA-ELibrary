@@ -89,7 +89,7 @@ class FirebaseService {
       body:  n.body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          'iuea_channel', 'IUEA Library',
+          'iuea_channel', 'Usomi',
           importance: Importance.high,
           priority:   Priority.high,
           color:      const Color(0xFF7B0D1E),

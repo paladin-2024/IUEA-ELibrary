@@ -166,7 +166,7 @@ class _SplashScreenState extends State<SplashScreen>
                               child: Padding(
                                 padding: const EdgeInsets.all(14),
                                 child: Image.asset(
-                                  'assets/images/iuea_logo.png',
+                                  'assets/images/usomi_mark.png',
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -176,7 +176,7 @@ class _SplashScreenState extends State<SplashScreen>
 
                           // App name
                           Text(
-                            'IUEA Library',
+                            'usomi',
                             style: const TextStyle(
                               fontFamily:  'Unbounded',
                               fontSize:    36,

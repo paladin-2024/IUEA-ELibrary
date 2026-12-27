@@ -47,14 +47,14 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 16, 0),
               child: Row(children: [
                 Image.asset(
-                  'assets/images/iuea_logo.png',
+                  'assets/images/usomi_mark.png',
                   width: 26, height: 26,
                   errorBuilder: (_, __, ___) =>
                     const Icon(AppIcons.school,
                       color: AppColors.primary, size: 22),
                 ),
                 const SizedBox(width: 8),
-                Text('IUEA Library',
+                Text('usomi',
                   style: AppTextStyles.h3.copyWith(
                     color: AppColors.primary, fontSize: 15,
                     fontFamily: 'Unbounded')),

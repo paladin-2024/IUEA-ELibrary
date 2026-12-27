@@ -80,7 +80,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(10),
                           child: Image.asset(
-                            'assets/images/iuea_logo.png',
+                            'assets/images/usomi_mark.png',
                             fit: BoxFit.contain),
                         ),
                       ),

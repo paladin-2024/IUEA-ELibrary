@@ -79,7 +79,7 @@ class _LanguagePrefsScreenState extends State<LanguagePrefsScreen> {
                         fontSize: 26, color: AppColors.primary)),
                     const SizedBox(height: 6),
                     Text(
-                      'Tailor your linguistic experience across the IUEA digital library.',
+                      'Tailor your linguistic experience across Usomi.',
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary, height: 1.5)),
                   ],

@@ -1,7 +1,7 @@
 class AppStrings {
   AppStrings._();
 
-  static const String appName       = 'IUEA Library';
+  static const String appName       = 'Usomi';
   static const String tagline       = 'Your Gateway to Knowledge';
 
   // Auth

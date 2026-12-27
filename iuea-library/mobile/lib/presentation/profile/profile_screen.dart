@@ -76,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
                       child: Row(children: [
-                        Text('IUEA Library',
+                        Text('Usomi',
                           style: TextStyle(fontFamily: 'Lora', 
                             color: AppColors.primaryContainer, fontSize: 16,
                             fontWeight: FontWeight.w700)),
@@ -151,7 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   color: AppColors.primary.withValues(alpha: 0.3)),
                               ),
                               child: Text(
-                                'FACULTY OF ${(user.faculty ?? 'IUEA').toUpperCase()}',
+                                'FACULTY OF ${(user.faculty ?? 'General studies').toUpperCase()}',
                                 style: AppTextStyles.label.copyWith(
                                   color:         AppColors.primary,
                                   fontWeight:    FontWeight.w600,

@@ -341,7 +341,7 @@ class _EpisodePlayerSheetState extends State<EpisodePlayerSheet>
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Text(
-                'IUEA ACADEMIC SERIES · POWERED BY GOOGLE',
+                'Usomi academic series',
                 style: const TextStyle(
                   fontSize:      8,
                   letterSpacing: 1.2,

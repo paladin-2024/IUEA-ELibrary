@@ -129,7 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Image.asset(
-                              'assets/images/iuea_logo.png',
+                              'assets/images/usomi_mark.png',
                               fit:   BoxFit.contain,
                               color: AppColors.white,
                             ),
@@ -348,7 +348,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 children: [
                                   const TextSpan(text: 'I agree to '),
                                   TextSpan(
-                                    text: 'IUEA Library Terms',
+                                    text: 'Usomi Terms',
                                     style: AppTextStyles.bodySmall.copyWith(
                                       fontSize:        12,
                                       color:           AppColors.primary,

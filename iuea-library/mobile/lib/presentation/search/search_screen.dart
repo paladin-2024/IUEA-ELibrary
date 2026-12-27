@@ -85,7 +85,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: Row(
                 children: [
                   Text(
-                    'IUEA Library',
+                    'usomi',
                     style: TextStyle(fontFamily: 'Lora', 
                       color: AppColors.primaryContainer, fontSize: 16,
                       fontWeight: FontWeight.w700),
@@ -300,7 +300,7 @@ class _SearchScreenState extends State<SearchScreen> {
               size: 40, color: Colors.white),
         ),
         const SizedBox(height: 16),
-        const Text('Explore the IUEA Collection',
+        const Text('Explore the Usomi collection',
           style: TextStyle(
             fontFamily: 'Newsreader',
             fontSize:   20,
@@ -353,7 +353,7 @@ class _SearchScreenState extends State<SearchScreen> {
           )).toList(),
         ),
         const SizedBox(height: 20),
-        Text('POWERED BY IUEA CATALOGUE & INTERNET ARCHIVE',
+        Text('From the library catalogue and Internet Archive',
           style: TextStyle(
             fontFamily:    'DMSans',
             fontSize:      9,
@@ -493,7 +493,7 @@ class _ResultsGrid extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
           sliver: SliverToBoxAdapter(
             child: Text(
-              '${internal.length} result${internal.length != 1 ? 's' : ''} from IUEA catalogue',
+              '${internal.length} result${internal.length != 1 ? 's' : ''} in the Usomi catalogue',
               style: AppTextStyles.label),
           ),
         ),

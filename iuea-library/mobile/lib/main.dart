@@ -32,7 +32,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ChatProvider()),
         ChangeNotifierProvider(create: (_) => PodcastProvider()),
       ],
-      child: const IUEALibraryApp(),
+      child: const UsomiApp(),
     ),
   );
 }

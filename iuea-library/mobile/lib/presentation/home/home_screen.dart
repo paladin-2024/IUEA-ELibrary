@@ -120,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: Image.asset(
-                  'assets/images/iuea_logo.png',
+                  'assets/images/usomi_mark.png',
                   width: 28, height: 28, fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Container(
                     width: 28, height: 28,
@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   colors: [_kGoldL, _kGold],
                 ).createShader(b),
                 child: const Text(
-                  'IUEA Library',
+                  'usomi',
                   style: TextStyle(
                     fontFamily:  'Newsreader',
                     fontSize:    17,
@@ -1182,7 +1182,7 @@ class _Footer extends StatelessWidget {
               color: _kLine.withValues(alpha: 0.6)),
           const SizedBox(width: 10),
           Text(
-            'IUEA DIGITAL LIBRARY',
+            'Your library, everywhere',
             style: TextStyle(
               fontFamily:    'DMSans',
               fontSize:      8,

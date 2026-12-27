@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Usomi mark: a reader (lake-teal head) over an open book (kente + savanna pages). -->
+  <circle cx="512" cy="318" r="92" fill="#12B5A5"/>
+  <path d="M500 486 C 420 418, 300 398, 196 414 L 196 742 C 300 728, 420 748, 500 820 Z" fill="#FF6A3D"/>
+  <path d="M524 486 C 604 418, 724 398, 828 414 L 828 742 C 724 728, 604 748, 524 820 Z" fill="#FFC145"/>
+</svg>

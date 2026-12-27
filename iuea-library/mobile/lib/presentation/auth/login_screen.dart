@@ -146,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(10),
                             child: Image.asset(
-                              'assets/images/iuea_logo.png',
+                              'assets/images/usomi_mark.png',
                               fit: BoxFit.contain,
                             ),
                           ),
@@ -156,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       // ── App name + tagline ────────────────────────────────
                       Text(
-                        'IUEA Library',
+                        'usomi',
                         style: AppTextStyles.h2.copyWith(
                           color: AppColors.textPrimary,
                           letterSpacing: 0.2,

@@ -813,7 +813,7 @@ class _NoFileState extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             'This book doesn\'t have an online readable file yet. '
-            'Visit the IUEA Library to borrow a physical copy, '
+            'Visit your campus library to borrow a physical copy, '
             'or listen to an audio summary.',
             textAlign: TextAlign.center,
             style: TextStyle(

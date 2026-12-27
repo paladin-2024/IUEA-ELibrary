@@ -503,7 +503,7 @@ class _BookDetailScreenState extends State<BookDetailScreen>
                         Expanded(child: _MetaCard(
                           icon: AppIcons.library,
                           label: 'Source',
-                          value: 'IUEA',
+                          value: 'Usomi',
                         )),
                       ]),
                       const SizedBox(height: 20),
