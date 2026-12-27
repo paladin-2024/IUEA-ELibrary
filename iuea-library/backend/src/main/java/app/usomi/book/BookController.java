@@ -2,7 +2,13 @@ package app.usomi.book;
 
 import app.usomi.common.Pages;
 import app.usomi.user.User;
+import java.time.Duration;
 import java.util.Map;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/books")
 public class BookController {
   private final BookService service;
+  private final BookFiles files;
 
-  public BookController(BookService service) {
+  public BookController(BookService service, BookFiles files) {
     this.service = service;
+    this.files = files;
   }
 
   @GetMapping
@@ -53,6 +61,13 @@ public class BookController {
   @GetMapping("/{id}")
   Map<String, Object> get(@PathVariable String id) {
     return service.getById(id);
+  }
+
+  @GetMapping("/{id}/file")
+  ResponseEntity<Resource> file(@PathVariable String id) {
+    return ResponseEntity.ok().contentType(MediaType.valueOf("application/epub+zip"))
+        .cacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePublic())
+        .body(new FileSystemResource(files.epub(id)));
   }
 
   @GetMapping("/{id}/similar")

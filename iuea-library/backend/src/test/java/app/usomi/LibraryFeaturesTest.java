@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -373,5 +374,26 @@ class LibraryFeaturesTest extends IntegrationTest {
     Mockito.when(podcastService.find("radiolab", "All")).thenThrow(new org.springframework.web.client.ResourceAccessException("timed out"));
     mvc.perform(auth(get("/api/admin/podcasts/discover").param("q", "radiolab"), user("boss@example.com", "admin")))
         .andExpect(status().isBadGateway());
+  }
+
+  @Test
+  void anyoneCanReadABookFileButOnlyFromTheLibrariesWeTrust() throws Exception {
+    Book uploaded = book("Uploaded", "Someone", "Fiction");
+    uploaded.fileFormat = "epub";
+    uploaded.fileKey = "books/web-reader-test.epub";
+    books.save(uploaded);
+    java.nio.file.Path file = java.nio.file.Path.of("target/test-uploads", uploaded.fileKey);
+    java.nio.file.Files.createDirectories(file.getParent());
+    java.nio.file.Files.writeString(file, "PK book");
+    mvc.perform(get("/api/books/" + uploaded.id + "/file")).andExpect(status().isOk())
+        .andExpect(content().contentType("application/epub+zip")).andExpect(content().string("PK book"));
+
+    Book elsewhere = book("Elsewhere", "Someone", "Fiction");
+    elsewhere.fileFormat = "epub";
+    for (String url : List.of("http://169.254.169.254/latest/meta-data", "https://gutenberg.org.example.com/1.epub", "http://www.gutenberg.org/1.epub")) {
+      elsewhere.fileUrl = url;
+      books.save(elsewhere);
+      mvc.perform(get("/api/books/" + elsewhere.id + "/file")).andExpect(status().isNotFound());
+    }
   }
 }

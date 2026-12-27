@@ -37,7 +37,7 @@ public class SecurityConfig {
                 "/api/auth/login", "/api/auth/google", "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/books/continue").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/books", "/api/books/featured", "/api/books/search",
-                "/api/books/*", "/api/books/*/similar").permitAll()
+                "/api/books/*", "/api/books/*/similar", "/api/books/*/file").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/books/resolve").permitAll()
             .requestMatchers("/api/podcasts/subscriptions", "/api/podcasts/subscribe/**").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/podcasts", "/api/podcasts/category/*", "/api/podcasts/*").permitAll()
