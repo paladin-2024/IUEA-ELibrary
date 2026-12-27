@@ -2,7 +2,7 @@ server:
   port: ${PORT:5000}
   compression:
     enabled: true
-    mime-types: application/json,text/plain,text/event-stream
+    mime-types: application/json,text/plain
     min-response-size: 1024
   forward-headers-strategy: framework
   shutdown: graceful
