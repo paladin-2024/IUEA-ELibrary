@@ -1,19 +1,31 @@
-import '../widgets/app_empty_state.dart';
 import 'package:flutter/material.dart';
-import 'package:iuea_library/presentation/widgets/book_card.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
-import 'package:go_router/go_router.dart';
-import '../../data/repositories/progress_repository.dart';
-import '../../data/models/progress_model.dart';
-import '../../data/services/api_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../data/models/progress_model.dart';
+import '../../data/repositories/progress_repository.dart';
+import '../../data/services/api_service.dart';
+import '../widgets/app_empty_state.dart';
 import '../widgets/app_error_state.dart';
-import '../widgets/loading_widget.dart';
+import '../widgets/book_card.dart';
+import '../widgets/shimmer_card.dart';
 
-const _tabs = ['All', 'Reading', 'Finished'];
+enum _Shelf {
+  all('All'), reading('Reading'), later('For later'), finished('Finished');
+
+  final String label;
+  const _Shelf(this.label);
+
+  bool holds(ProgressModel p) => switch (this) {
+    all      => true,
+    reading  => !p.isCompleted && p.percentComplete > 0,
+    later    => !p.isCompleted && p.percentComplete == 0,
+    finished => p.isCompleted,
+  };
+}
 
 class MyLibraryScreen extends StatefulWidget {
   const MyLibraryScreen({super.key});
@@ -23,11 +35,10 @@ class MyLibraryScreen extends StatefulWidget {
 }
 
 class _MyLibraryScreenState extends State<MyLibraryScreen> {
-  final _repo         = ProgressRepository(ApiService());
-  List<ProgressModel> _all       = [];
-  bool                _isLoading = true;
-  String?             _error;
-  int                 _tab       = 0;
+  final _repo = ProgressRepository(ApiService());
+  List<ProgressModel>? _books; // null while loading
+  String?              _error;
+  _Shelf               _shelf = _Shelf.all;
 
   @override
   void initState() {
@@ -36,230 +47,138 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
   }
 
   Future<void> _load() async {
-    setState(() { _isLoading = true; _error = null; });
     try {
-      final data = await _repo.getAllProgress();
-      if (mounted) setState(() { _all = data; _isLoading = false; });
+      final all = await _repo.getAllProgress();
+      if (mounted) {
+        setState(() {
+          // Un-saved books that were never opened leave a bare record behind; skip those.
+          _books = all.where((p) => p.book != null && (p.isSaved || p.percentComplete > 0)).toList();
+          _error = null;
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _isLoading = false; });
-    }
-  }
-
-  List<ProgressModel> get _filtered {
-    switch (_tab) {
-      case 1: return _all.where((p) => p.percentComplete > 0 && !p.isCompleted).toList();
-      case 2: return _all.where((p) => p.isCompleted).toList();
-      default: return _all;
+      if (mounted) setState(() => _error = e.toString());
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final books = _books;
+    final shown = books?.where(_shelf.holds).toList() ?? const [];
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // ── Header ─────────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 8, 0),
-            child: Row(children: [
-              Text('My Library',
-                style: AppTextStyles.h2.copyWith(
-                  fontSize: 22, color: AppColors.textPrimary)),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => context.push('/library/downloads'),
-                icon: const Icon(AppIcons.downloadDone, size: 16),
-                label: const Text('Downloads'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  textStyle: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              TextButton.icon(
-                onPressed: () => context.push('/library/loans'),
-                icon: const Icon(AppIcons.library, size: 16),
-                label: const Text('Loans'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  textStyle: AppTextStyles.label.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 14),
-
-          // ── Tab pills ───────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(_tabs.length, (i) {
-                final active = i == _tab;
-                return Padding(
-                  padding: EdgeInsets.only(right: i < _tabs.length - 1 ? 8 : 0),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _tab = i),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 8),
-                      decoration: BoxDecoration(
-                        color:        active ? AppColors.primary : AppColors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: active ? AppColors.primary : AppColors.border),
-                      ),
-                      child: Text(
-                        _tabs[i],
-                        style: AppTextStyles.label.copyWith(
-                          color:      active ? AppColors.white : AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
-                          fontSize:   12,
-                        ),
-                      ),
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 8, 12),
+                  child: Row(children: [
+                    Expanded(child: Text('My books', style: AppTextStyles.display)),
+                    TextButton.icon(
+                      onPressed: () => context.push('/library/downloads'),
+                      icon:  const Icon(AppIcons.downloadDone, size: 20),
+                      label: const Text('Offline'),
                     ),
-                  ),
-                );
-              }),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // ── Content ─────────────────────────────────────────────────────
-          Expanded(
-            child: _isLoading
-              ? const LoadingWidget()
-              : _error != null
-                ? AppErrorState(message: _error, onRetry: _load)
-                : RefreshIndicator(
-                  color:     AppColors.primary,
-                  onRefresh: _load,
-                  child: _filtered.isEmpty
-                    ? _emptyState()
-                    : ListView.separated(
-                        padding:          const EdgeInsets.symmetric(horizontal: 20),
-                        itemCount:        _filtered.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder:      (_, i) => _BookRow(
-                          progress: _filtered[i],
-                          onTap: () {
-                            final b = _filtered[i].book;
-                            if (b != null) context.push('/reader/${b.id}');
-                          },
-                        ),
-                      ),
+                  ]),
                 ),
-          ),
-        ]),
-      ),
-    );
-  }
-
-  Widget _emptyState() => AppEmptyState(
-    art:         Art.bookmark,
-    title:       'Your shelf is waiting',
-    subtitle:    'Books you save or start reading live here.',
-    actionLabel: 'Find a book',
-    onAction:    () => context.go('/search'),
-  );
-}
-
-String _relativeDate(DateTime date) {
-  final days = DateTime.now().difference(date).inDays;
-  if (days == 0) return 'today';
-  if (days == 1) return 'yesterday';
-  if (days < 7)  return '$days days ago';
-  if (days < 30) return '${(days / 7).floor()} week${(days / 7).floor() != 1 ? 's' : ''} ago';
-  if (days < 365) return '${(days / 30).floor()} month${(days / 30).floor() != 1 ? 's' : ''} ago';
-  return '${(days / 365).floor()} year${(days / 365).floor() != 1 ? 's' : ''} ago';
-}
-
-// ── Book row ──────────────────────────────────────────────────────────────────
-class _BookRow extends StatelessWidget {
-  final ProgressModel progress;
-  final VoidCallback  onTap;
-  const _BookRow({required this.progress, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final book = progress.book;
-    final pct  = (progress.percentComplete / 100).clamp(0.0, 1.0);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color:        AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04), blurRadius: 8,
-            offset: const Offset(0, 2))],
-        ),
-        child: Row(children: [
-          // Cover
-          if (book != null) BookCover(book: book, width: 52, height: 72, radius: AppRadius.sm),
-          const SizedBox(width: 14),
-
-          // Info
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(book?.title ?? 'Unknown',
-                style: AppTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w600, fontSize: 14),
-                maxLines: 2, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 2),
-              Text(book?.authorDisplay ?? '',
-                style: AppTextStyles.bodySmall.copyWith(
-                  fontSize: 12, color: AppColors.textSecondary),
-                maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value:           pct,
-                backgroundColor: AppColors.grey300,
-                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-                minHeight:    4,
-                borderRadius: BorderRadius.circular(2),
               ),
-              const SizedBox(height: 5),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    progress.isCompleted
-                      ? 'Finished'
-                      : '${progress.percentInt}% COMPLETE',
-                    style: AppTextStyles.label.copyWith(
-                      fontSize:   10,
-                      color:      progress.isCompleted
-                          ? AppColors.success : AppColors.textHint,
-                      fontWeight: FontWeight.w600,
-                    )),
-                  if (book?.pageCount != null)
-                    Text(
-                      '${progress.currentPage} · ${book!.pageCount} pages',
-                      style: AppTextStyles.label.copyWith(
-                        fontSize: 10, color: AppColors.textHint)),
-                  if (progress.isCompleted)
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(AppIcons.checkCircle,
-                        color: AppColors.success, size: 12),
-                      const SizedBox(width: 3),
-                      Text(
-                        progress.lastReadAt != null
-                          ? 'Finished ${_relativeDate(progress.lastReadAt!)}'
-                          : 'Finished',
-                        style: AppTextStyles.label.copyWith(
-                          fontSize: 10, color: AppColors.success)),
+              if (books == null)
+                _error != null
+                    ? SliverFillRemaining(child: AppErrorState(message: _error, onRetry: _load))
+                    : const SliverToBoxAdapter(child: ShimmerCardGrid())
+              else if (books.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppEmptyState(
+                    art:         Art.bookmark,
+                    title:       'Your shelf is waiting',
+                    subtitle:    'Books you start or save for later live here.',
+                    actionLabel: 'Find a book',
+                    onAction:    () => context.go('/search'),
+                  ),
+                )
+              else ...[
+                SliverToBoxAdapter(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 8, 20),
+                    child: Row(children: [
+                      for (final s in _Shelf.values)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label:         Text('${s.label}  ${books.where(s.holds).length}'),
+                            selected:      s == _shelf,
+                            showCheckmark: false,
+                            labelStyle: AppTextStyles.label.copyWith(
+                              fontSize: 14,
+                              color: s == _shelf ? AppColors.white : AppColors.ink900),
+                            onSelected: (_) => setState(() => _shelf = s),
+                          ),
+                        ),
                     ]),
-                ],
-              ),
+                  ),
+                ),
+                if (shown.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: AppEmptyState(
+                      art: _shelf == _Shelf.finished ? Art.trophy : Art.notebook,
+                      title: _shelf == _Shelf.finished
+                          ? 'Your first finish goes here' : 'Nothing on this shelf yet',
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
+                    sliver: _grid(context, shown),
+                  ),
+              ],
             ],
-          )),
-        ]),
+          ),
+        ),
       ),
     );
   }
+
+  Widget _grid(BuildContext context, List<ProgressModel> shown) => SliverLayoutBuilder(
+    builder: (context, box) {
+      const gap  = 18.0;
+      final cols = (box.crossAxisExtent / 120).floor().clamp(3, 8);
+      final w    = (box.crossAxisExtent - gap * (cols - 1)) / cols;
+      return SliverGrid.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount:   cols,
+          crossAxisSpacing: gap,
+          mainAxisSpacing:  AppSpacing.md,
+          mainAxisExtent:   w * 1.5 + 14 + MediaQuery.textScalerOf(context).scale(38),
+        ),
+        itemCount: shown.length,
+        itemBuilder: (context, i) {
+          final p = shown[i];
+          return InkWell(
+            onTap: () => p.percentComplete > 0 && !p.isCompleted
+                ? context.push('/reader/${p.bookId}')
+                : context.push('/books/${p.bookId}'),
+            onLongPress: () => context.push('/books/${p.bookId}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BookCover(book: p.book!, width: w, percent: p.percentComplete),
+                const SizedBox(height: 10),
+                Text(p.book!.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.label.copyWith(color: AppColors.textPrimary, height: 1.25)),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
 }

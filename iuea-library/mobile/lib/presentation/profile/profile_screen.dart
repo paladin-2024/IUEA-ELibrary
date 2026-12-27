@@ -124,7 +124,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _Entry(Art.palette,    'Reading look',        '/profile/preferences'),
                         _Entry(Art.chat,       'Languages and audio', '/profile/language'),
                         _Entry(Art.folder,     'Offline books',       '/library/downloads'),
-                        _Entry(Art.bookmark,   'My loans',            '/library/loans'),
                       ]),
                     ),
                     const SizedBox(height: 16),
@@ -351,7 +350,7 @@ class _NightstandCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          BookCover(book: progress.book!, width: 60, height: 88, radius: AppRadius.sm),
+          BookCover(book: progress.book!, width: 64, percent: progress.percentComplete),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

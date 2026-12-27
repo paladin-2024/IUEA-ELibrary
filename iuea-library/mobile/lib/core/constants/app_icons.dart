@@ -32,6 +32,8 @@ abstract class AppIcons {
   static const IconData play            = HugeIcons.strokeRoundedPlay;
   static const IconData pause           = HugeIcons.strokeRoundedPause;
   static const IconData rewind          = HugeIcons.strokeRoundedBackward01;
+  static const IconData back15          = HugeIcons.strokeRoundedGoBackward15Sec;
+  static const IconData forward30       = HugeIcons.strokeRoundedGoForward30Sec;
   static const IconData skipForward     = HugeIcons.strokeRoundedForward01;
   static const IconData volume          = HugeIcons.strokeRoundedVolumeHigh;
   static const IconData stop            = HugeIcons.strokeRoundedStop;
@@ -59,6 +61,7 @@ abstract class AppIcons {
   static const IconData download        = HugeIcons.strokeRoundedDownload04;
   static const IconData downloadDone    = HugeIcons.strokeRoundedCloudDownload;
   static const IconData share           = HugeIcons.strokeRoundedShare08;
+  static const IconData quote           = HugeIcons.strokeRoundedQuoteDown;
   static const IconData copy            = HugeIcons.strokeRoundedCopy01;
   static const IconData edit            = HugeIcons.strokeRoundedPencilEdit02;
   static const IconData delete          = HugeIcons.strokeRoundedDelete02;

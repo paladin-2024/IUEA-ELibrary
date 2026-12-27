@@ -1,17 +1,19 @@
-import '../../core/constants/app_spacing.dart';
-import '../widgets/app_empty_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../../providers/podcast_provider.dart';
-import '../../providers/auth_provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../data/models/podcast_model.dart';
+import '../../providers/podcast_provider.dart';
+import '../widgets/app_empty_state.dart';
 import '../widgets/app_error_state.dart';
+import '../widgets/book_card.dart' show TopicPill;
 import '../widgets/loading_widget.dart';
+import 'episode_player_screen.dart';
 
 class PodcastsHomeScreen extends StatefulWidget {
   const PodcastsHomeScreen({super.key});
@@ -20,775 +22,246 @@ class PodcastsHomeScreen extends StatefulWidget {
   State<PodcastsHomeScreen> createState() => _PodcastsHomeScreenState();
 }
 
-class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
-    with WidgetsBindingObserver {
-  String  _category    = 'All';
-  bool    _searching   = false;
-  String  _searchQuery = '';
-  final   _searchCtrl  = TextEditingController();
+class _PodcastsHomeScreenState extends State<PodcastsHomeScreen> {
+  String _category = 'All';
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final p = context.read<PodcastProvider>();
-      p.loadPodcasts();
-      p.loadSubscriptions();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _searchCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      context.read<PodcastProvider>().loadPodcasts();
-    }
-  }
-
-  void _toggleSearch() {
-    setState(() {
-      _searching = !_searching;
-      if (!_searching) {
-        _searchQuery = '';
-        _searchCtrl.clear();
-      }
-    });
-  }
-
-  void _applyCategory(String cat) {
-    setState(() => _category = cat);
-    context.read<PodcastProvider>().loadPodcasts(
-      category: cat == 'All' ? null : cat);
+  Future<void> _load() {
+    final p = context.read<PodcastProvider>();
+    return Future.wait([
+      p.loadPodcasts(category: _category == 'All' ? null : _category),
+      p.loadSubscriptions(),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider  = context.watch<PodcastProvider>();
-    final user      = context.watch<AuthProvider>().user;
-
-    // When searching, filter the full list; otherwise use normal layout data
-    final allPodcasts = provider.podcasts;
-    final filtered    = _searchQuery.isEmpty
-        ? allPodcasts
-        : allPodcasts.where((p) {
-            final q = _searchQuery.toLowerCase();
-            return p.title.toLowerCase().contains(q) ||
-                   p.author.toLowerCase().contains(q);
-          }).toList();
-
-    final featured       = !_searching && allPodcasts.isNotEmpty ? allPodcasts.first : null;
-    final popular        = !_searching && allPodcasts.length > 1
-        ? allPodcasts.sublist(1) : <dynamic>[];
-    final recentlyPlayed = provider.subscriptions;
+    final provider = context.watch<PodcastProvider>();
+    final playable = provider.podcasts.where((p) => p.episodes.isNotEmpty).toList();
+    // The feed mixes shows with single episodes found online.
+    final shows    = playable.where((p) => p.episodes.length > 1).toList();
+    final latest   = [for (final p in playable) (show: p, episode: p.episodes.first)];
 
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // ── App bar ─────────────────────────────────────────────────────
-            SliverToBoxAdapter(
-              child: Column(children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 16, 0),
-                  child: Row(children: [
-                    Text('Podcasts',
-                      style: AppTextStyles.h2.copyWith(
-                        fontSize: 20, color: AppColors.textPrimary)),
-                    const Spacer(),
-                    IconButton(
-                      icon: Icon(
-                        _searching ? AppIcons.close : AppIcons.search,
-                        color: _searching ? AppColors.primary : AppColors.textPrimary,
-                        size: 22),
-                      onPressed: _toggleSearch,
-                      tooltip: _searching ? 'Close search' : 'Search podcasts',
-                    ),
-                    IconButton(
-                      icon: const Icon(AppIcons.notification,
-                        color: AppColors.textPrimary, size: 22),
-                      onPressed: () => context.push('/notifications'),
-                    ),
-                    CircleAvatar(
-                      radius:          16,
-                      backgroundColor: AppColors.primaryContainer,
-                      backgroundImage: user?.avatar != null
-                          ? CachedNetworkImageProvider(user!.avatar!) : null,
-                      child: user?.avatar == null
-                          ? Text(user?.initials ?? '?',
-                              style: const TextStyle(
-                                color: AppColors.white, fontSize: 11,
-                                fontWeight: FontWeight.w700))
-                          : null,
-                    ),
-                    const SizedBox(width: 4),
-                  ]),
-                ),
-                // ── Inline search bar (slides in/out) ──────────────────────
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  curve:    Curves.easeInOut,
-                  child: _searching
-                    ? Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                        child: TextField(
-                          controller:  _searchCtrl,
-                          autofocus:   true,
-                          onChanged:   (v) => setState(() => _searchQuery = v),
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 14, color: AppColors.textPrimary),
-                          decoration: InputDecoration(
-                            hintText:  'Search podcasts & shows…',
-                            hintStyle: AppTextStyles.label.copyWith(
-                              color: AppColors.textHint),
-                            prefixIcon: const Icon(AppIcons.search,
-                              color: AppColors.textHint, size: 20),
-                            suffixIcon: _searchQuery.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(AppIcons.close,
-                                    size: 18, color: AppColors.textHint),
-                                  onPressed: () => setState(() {
-                                    _searchQuery = '';
-                                    _searchCtrl.clear();
-                                  }),
-                                )
-                              : null,
-                            filled:      true,
-                            fillColor:   AppColors.white,
-                            isDense:     true,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: AppColors.border)),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                color: AppColors.primary, width: 1.5)),
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-                ),
-              ]),
-            ),
-
-            if (provider.isLoading && provider.podcasts.isEmpty)
-              const SliverFillRemaining(child: LoadingWidget())
-            else if (provider.error != null && provider.podcasts.isEmpty)
-              SliverFillRemaining(
-                child: AppErrorState(
-                  art: Art.mic,
-                  message: provider.error,
-                  onRetry: () {
-                    context.read<PodcastProvider>().loadPodcasts();
-                    context.read<PodcastProvider>().loadSubscriptions();
-                  },
-                ),
-              )
-
-            // ── Search results ───────────────────────────────────────────
-            else if (_searching) ...[
-              if (filtered.isEmpty)
-                SliverFillRemaining(
-                  child: AppEmptyState(art: Art.zoom, title: 'No results for "$_searchQuery"'),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (_, i) {
-                        final p = filtered[i];
-                        return GestureDetector(
-                          onTap: () => context.push('/podcasts/${p.id}'),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color:        AppColors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
-                                blurRadius: 8, offset: const Offset(0, 2))],
-                            ),
-                            child: Row(children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: p.coverUrl.isNotEmpty
-                                  ? CachedNetworkImage(imageUrl: p.coverUrl,
-                                      width: 56, height: 56, fit: BoxFit.cover)
-                                  : Container(
-                                      width: 56, height: 56,
-                                      color: AppColors.primary.withValues(alpha: 0.08),
-                                      child: const Icon(AppIcons.mic,
-                                        color: AppColors.primary, size: 24)),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(p.title,
-                                    style: AppTextStyles.body.copyWith(
-                                      fontSize: 13, fontWeight: FontWeight.w600),
-                                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  const SizedBox(height: 2),
-                                  Text(p.author,
-                                    style: AppTextStyles.label.copyWith(
-                                      color: AppColors.textHint, fontSize: 11),
-                                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  if (p.category != null) ...[
-                                    const SizedBox(height: 4),
-                                    Text(p.category!,
-                                      style: AppTextStyles.label.copyWith(
-                                        fontSize: 10, color: AppColors.primary,
-                                        fontWeight: FontWeight.w600)),
-                                  ],
-                                ],
-                              )),
-                              const Icon(AppIcons.chevronRight,
-                                color: AppColors.grey300, size: 18),
-                            ]),
-                          ),
-                        );
-                      },
-                      childCount: filtered.length,
-                    ),
-                  ),
-                ),
-            ]
-
-            else ...[
-
-              // ── Featured banner ────────────────────────────────────────────
-              if (featured != null)
-                SliverToBoxAdapter(
-                  child: GestureDetector(
-                    onTap: () => context.push('/podcasts/${featured.id}'),
-                    child: Container(
-                      margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                      height: 196,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primaryDark, AppColors.primary],
-                          begin: Alignment.topLeft,
-                          end:   Alignment.bottomRight),
-                        boxShadow: [
-                          BoxShadow(
-                            color:      AppColors.primary.withValues(alpha: 0.35),
-                            blurRadius: 20,
-                            offset:     const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Stack(
-                        children: [
-                          // Background cover image
-                          if (featured.coverUrl.isNotEmpty)
-                            Positioned.fill(
-                              child: CachedNetworkImage(
-                                imageUrl:       featured.coverUrl,
-                                fit:            BoxFit.cover,
-                                color:          AppColors.primaryDark.withValues(alpha: 0.65),
-                                colorBlendMode: BlendMode.darken),
-                            ),
-                          // Bottom gradient
-                          Positioned(
-                            bottom: 0, left: 0, right: 0,
-                            child: Container(
-                              height: 120,
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.bottomCenter,
-                                  end:   Alignment.topCenter,
-                                  colors: [Color(0xE6000000), Colors.transparent],
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Decorative circle
-                          Positioned(
-                            top: -20, right: -20,
-                            child: Container(
-                              width: 100, height: 100,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                  width: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Content
-                          Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment:  MainAxisAlignment.end,
-                              children: [
-                                // Featured + category badges
-                                Row(children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color:        Colors.white.withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(
-                                          color: Colors.white.withValues(alpha: 0.3)),
-                                    ),
-                                    child: const Text('FEATURED',
-                                      style: TextStyle(
-                                        fontFamily:    'DMSans',
-                                        fontSize:      8,
-                                        fontWeight:    FontWeight.w800,
-                                        color:         Colors.white,
-                                        letterSpacing: 1.2,
-                                      )),
-                                  ),
-                                  if (featured.category != null) ...[
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color:        AppColors.accent.withValues(alpha: 0.9),
-                                        borderRadius: BorderRadius.circular(6)),
-                                      child: Text(featured.category!,
-                                        style: const TextStyle(
-                                          fontFamily: 'DMSans',
-                                          fontSize:   8,
-                                          fontWeight: FontWeight.w700,
-                                          color:      AppColors.primaryDark,
-                                          letterSpacing: 0.5,
-                                        )),
-                                    ),
-                                  ],
-                                ]),
-                                const SizedBox(height: 8),
-                                Text(featured.title,
-                                  style: const TextStyle(
-                                    fontFamily: 'Unbounded',
-                                    color:      Colors.white,
-                                    fontSize:   17,
-                                    fontWeight: FontWeight.w700,
-                                    height:     1.2,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${featured.author} · ${featured.episodes.length} episodes',
-                                  style: TextStyle(
-                                    fontFamily: 'DMSans',
-                                    color:      Colors.white.withValues(alpha: 0.7),
-                                    fontSize:   12)),
-                              ],
-                            ),
-                          ),
-                          // Play button
-                          Positioned(
-                            right: 18, bottom: 18,
-                            child: Container(
-                              width: 46, height: 46,
-                              decoration: const BoxDecoration(
-                                  color: AppColors.accent, shape: BoxShape.circle),
-                              child: const Icon(AppIcons.play,
-                                  color: AppColors.primaryDark, size: 26),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-              // ── Category chips ─────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 0, 0),
-                  child: SizedBox(
-                    height: 48,
-                    child: ListView.separated(
-                      scrollDirection:  Axis.horizontal,
-                      itemCount:        provider.categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) {
-                        final c      = provider.categories[i];
-                        final active = c == _category;
-                        return GestureDetector(
-                          onTap: () => _applyCategory(c),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
-                            decoration: BoxDecoration(
-                              color:        active
-                                  ? AppColors.primary : Art.forTopic(c).tint,
-                              borderRadius: BorderRadius.circular(AppRadius.full)),
-                            child: Row(children: [
-                              ArtImage(c == 'All' ? Art.headphone : Art.forTopic(c).art, size: 34),
-                              const SizedBox(width: 6),
-                              Text(c,
-                              style: AppTextStyles.label.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: active
-                                    ? AppColors.white : AppColors.ink900)),
-                            ]),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 104),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                child: Text('Podcasts', style: AppTextStyles.display),
               ),
-
-              // ── Your shows ─────────────────────────────────────────────────
-              if (provider.subscriptions.isNotEmpty) ...[
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 16, 10),
+              if (playable.isEmpty)
+                SizedBox(
+                  height: 460,
+                  child: provider.isLoading
+                      ? const LoadingWidget()
+                      : provider.error != null
+                          ? AppErrorState(art: Art.mic, message: provider.error, onRetry: _load)
+                          : const AppEmptyState(
+                              art: Art.headphone, title: 'No shows yet',
+                              subtitle: 'Pull down to check again.'),
+                )
+              else ...[
+                _Tonight(show: playable.first),
+                if (provider.categories.length > 1)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 20, 8, 0),
                     child: Row(children: [
-                      Text('Your shows',
-                        style: AppTextStyles.h3.copyWith(fontSize: 15)),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: () {},
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text('SEE ALL',
-                            style: AppTextStyles.label.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.8, fontSize: 10)),
-                          const Icon(AppIcons.chevronRight,
-                            size: 14, color: AppColors.primary),
-                        ]),
-                      ),
+                      for (final c in provider.categories)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: TopicPill(
+                            topic: c, art: c == 'All' ? Art.headphone : null, selected: c == _category,
+                            onTap: () { setState(() => _category = c); _load(); }),
+                        ),
                     ]),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 95,
-                    child: ListView.separated(
-                      padding:          const EdgeInsets.symmetric(horizontal: 20),
-                      scrollDirection:  Axis.horizontal,
-                      itemCount:        provider.subscriptions.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 14),
-                      itemBuilder: (_, i) {
-                        final p = provider.subscriptions[i];
-                        return GestureDetector(
-                          onTap: () => context.push('/podcasts/${p.id}'),
-                          child: SizedBox(
-                            width: 66,
-                            child: Column(children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: p.coverUrl.isNotEmpty
-                                  ? CachedNetworkImage(imageUrl: p.coverUrl,
-                                      width: 62, height: 62, fit: BoxFit.cover)
-                                  : Container(
-                                      width: 62, height: 62,
-                                      color: AppColors.primary.withValues(alpha: 0.08),
-                                      child: const Icon(AppIcons.mic,
-                                        color: AppColors.primary, size: 28)),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(p.title,
-                                style: AppTextStyles.label.copyWith(
-                                  fontSize: 10, color: AppColors.textSecondary),
-                                maxLines: 2, overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center),
-                            ]),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                if (provider.subscriptions.isNotEmpty) ...[
+                  const _Heading('You follow'),
+                  _ShowRow(shows: provider.subscriptions, size: 92),
+                ],
+                if (shows.length > 1) ...[
+                  const _Heading('Shows'),
+                  _ShowRow(shows: shows, size: 148),
+                ],
+                const _Heading('Fresh episodes'),
+                for (final e in latest.skip(1).take(12)) EpisodeTile(show: e.show, episode: e.episode, cover: true),
               ],
-
-              // ── Popular on Usomi ────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 16, 10),
-                  child: Row(children: [
-                    Text('Popular on Usomi',
-                      style: AppTextStyles.h3.copyWith(fontSize: 15)),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () => context.go('/search'),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('SEE ALL', style: AppTextStyles.label.copyWith(
-                          color: AppColors.primary, fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8, fontSize: 10)),
-                        const Icon(AppIcons.chevronRight,
-                          size: 14, color: AppColors.primary),
-                      ]),
-                    ),
-                  ]),
-                ),
-              ),
-
-              provider.podcasts.isEmpty
-                ? SliverFillRemaining(
-                    child: AppEmptyState(art: Art.headphone, title: 'No podcasts yet'),
-                  )
-                : SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate(
-                        (_, i) => GestureDetector(
-                          onTap: () =>
-                            context.push('/podcasts/${popular[i].id}'),
-                          child: _PodcastCard(podcast: popular[i]),
-                        ),
-                        childCount: popular.length,
-                      ),
-                      gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount:   2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing:  12,
-                          childAspectRatio: 0.74,
-                        ),
-                    ),
-                  ),
-
-              // ── Recently played ────────────────────────────────────────────
-              if (recentlyPlayed.isNotEmpty) ...[
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 16, 10),
-                    child: Text('Recently played',
-                      style: AppTextStyles.h3.copyWith(fontSize: 15)),
-                  ),
-                ),
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (_, i) {
-                      final p = recentlyPlayed[i];
-                      return GestureDetector(
-                        onTap: () => context.push('/podcasts/${p.id}'),
-                        child: Container(
-                          margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color:        AppColors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 8, offset: const Offset(0, 2))],
-                          ),
-                          child: Row(children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: p.coverUrl.isNotEmpty
-                                ? CachedNetworkImage(imageUrl: p.coverUrl,
-                                    width: 52, height: 52, fit: BoxFit.cover)
-                                : Container(
-                                    width: 52, height: 52,
-                                    color: AppColors.primary.withValues(alpha: 0.08),
-                                    child: const Icon(AppIcons.mic,
-                                      color: AppColors.primary, size: 24)),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(p.title,
-                                  style: AppTextStyles.body.copyWith(
-                                    fontSize: 13, fontWeight: FontWeight.w600),
-                                  maxLines: 1, overflow: TextOverflow.ellipsis),
-                                const SizedBox(height: 2),
-                                Text(p.author,
-                                  style: AppTextStyles.label.copyWith(
-                                    color: AppColors.textHint, fontSize: 11),
-                                  maxLines: 1, overflow: TextOverflow.ellipsis),
-                              ],
-                            )),
-                            IconButton(
-                              icon: Container(
-                                width: 34, height: 34,
-                                decoration: BoxDecoration(
-                                  color:  AppColors.primary.withValues(alpha: 0.08),
-                                  shape:  BoxShape.circle),
-                                child: const Icon(AppIcons.play,
-                                  color: AppColors.primary, size: 18),
-                              ),
-                              onPressed: () =>
-                                context.push('/podcasts/${p.id}'),
-                            ),
-                          ]),
-                        ),
-                      );
-                    },
-                    childCount: recentlyPlayed.length,
-                  ),
-                ),
-              ],
-
-              // ── Footer ────────────────────────────────────────────────────
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
-                  child: _Footer(),
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ── Podcast card ──────────────────────────────────────────────────────────────
-class _PodcastCard extends StatelessWidget {
-  final dynamic podcast;
-  const _PodcastCard({required this.podcast});
+class _Heading extends StatelessWidget {
+  final String text;
+  const _Heading(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+    child: Text(text, style: AppTextStyles.h2),
+  );
+}
+
+/// The lead episode, ready to play.
+class _Tonight extends StatelessWidget {
+  final PodcastModel show;
+  const _Tonight({required this.show});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color:        AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color:     Colors.black.withValues(alpha: 0.07),
-            blurRadius: 12,
-            offset:    const Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Cover with play overlay
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ColoredBox(
-                color: Art.forTopic(podcast.category ?? '').tint,
-                child: const Center(child: ArtImage(Art.headphone, size: 72)),
-              ),
-              if (podcast.coverUrl.isNotEmpty)
-                CachedNetworkImage(
-                  imageUrl:    podcast.coverUrl,
-                  fit:         BoxFit.cover,
-                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
-                ),
-              // Bottom gradient
-              Positioned(
-                bottom: 0, left: 0, right: 0,
-                child: Container(
-                  height: 60,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end:   Alignment.topCenter,
-                      colors: [Color(0xCC000000), Colors.transparent],
-                    ),
+    final episode = show.episodes.first;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: AppColors.gold500,
+        borderRadius: BorderRadius.circular(AppRadius.xxxl),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => openEpisode(context, show, episode),
+          child: Stack(children: [
+            const Positioned(right: -22, bottom: -18, child: ArtImage(Art.headphone, size: 176, pop: true)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(episode.title, maxLines: 3, overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.h1.copyWith(fontSize: 20, height: 1.2)),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 130),
+                    child: Text(show.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.body),
                   ),
-                ),
-              ),
-              // Play button
-              Positioned(
-                bottom: 8, right: 8,
-                child: Container(
-                  width: 32, height: 32,
-                  decoration: const BoxDecoration(
-                    color: AppColors.accent,
-                    shape: BoxShape.circle,
+                  const SizedBox(height: 22),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 22, 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.ink900, borderRadius: BorderRadius.circular(AppRadius.full)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(AppIcons.play, size: 20, color: AppColors.white),
+                      const SizedBox(width: 8),
+                      Text(episode.duration > 0 ? 'Play ${episode.length}' : 'Play', style: AppTextStyles.button),
+                    ]),
                   ),
-                  child: const Icon(AppIcons.play,
-                      color: AppColors.primaryDark, size: 18),
-                ),
+                ],
               ),
-              // Episode count badge
-              Positioned(
-                top: 8, left: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color:        Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${podcast.episodes?.length ?? 0} eps',
-                    style: const TextStyle(
-                      fontFamily: 'DMSans',
-                      color:      Colors.white,
-                      fontSize:   9,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        // Info
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(podcast.title,
-              style: AppTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w700, fontSize: 12),
-              maxLines: 1, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 2),
-            Text(podcast.author,
-              style: AppTextStyles.label.copyWith(
-                  color: AppColors.textHint, fontSize: 10),
-              maxLines: 1, overflow: TextOverflow.ellipsis),
-            if (podcast.category != null) ...[
-              const SizedBox(height: 5),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color:        AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(6)),
-                child: Text(podcast.category!,
-                  style: AppTextStyles.label.copyWith(
-                    fontSize: 9, color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3)),
-              ),
-            ],
+            ),
           ]),
         ),
-      ]),
+      ),
     );
   }
 }
 
-class _Footer extends StatelessWidget {
-  const _Footer();
+class _ShowRow extends StatelessWidget {
+  final List<PodcastModel> shows;
+  final double             size;
+  const _ShowRow({required this.shows, required this.size});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: size + 12 + MediaQuery.textScalerOf(context).scale(38),
+    child: ListView.separated(
+      scrollDirection:  Axis.horizontal,
+      padding:          const EdgeInsets.symmetric(horizontal: 16),
+      itemCount:        shows.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 14),
+      itemBuilder: (context, i) => InkWell(
+        onTap: () => context.push('/podcasts/${shows[i].id}'),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: SizedBox(
+          width: size,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ShowCover(show: shows[i], size: size),
+            const SizedBox(height: 8),
+            Text(shows[i].title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.label.copyWith(fontSize: 14, height: 1.25, color: AppColors.textPrimary)),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
+class ShowCover extends StatelessWidget {
+  final PodcastModel show;
+  final double       size;
+  const ShowCover({super.key, required this.show, required this.size});
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular((size * 0.14).clamp(8, 24)),
+    child: Container(
+      width: size, height: size,
+      color: Art.forTopic(show.category ?? '').tint,
+      child: Stack(fit: StackFit.expand, children: [
+        Center(child: ArtImage(Art.mic, size: size * 0.55)),
+        if (show.coverUrl.isNotEmpty)
+          CachedNetworkImage(
+            imageUrl: show.coverUrl, fit: BoxFit.cover,
+            memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+            errorWidget: (_, __, ___) => const SizedBox.shrink()),
+      ]),
+    ),
+  );
+}
+
+class EpisodeTile extends StatelessWidget {
+  final PodcastModel show;
+  final EpisodeModel episode;
+  final bool         cover;
+  const EpisodeTile({super.key, required this.show, required this.episode, this.cover = false});
+
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      const SizedBox(height: 4),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        _t('Privacy'), _d(), _t('Terms'), _d(), _t('Books API'),
-      ]),
-    ]);
+    final playing = context.select<PodcastProvider, bool>((p) => p.currentEpisode?.audioUrl == episode.audioUrl);
+    final facts = [
+      if (cover) show.title else if (episode.publishedAt != null)
+        MaterialLocalizations.of(context).formatMediumDate(episode.publishedAt!.toLocal()),
+      if (episode.duration > 0) episode.length,
+    ];
+    return InkWell(
+      onTap: () => openEpisode(context, show, episode),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        child: Row(children: [
+          if (cover) ...[ShowCover(show: show, size: 60), const SizedBox(width: 14)],
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(episode.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.h3.copyWith(
+                  fontSize: 15, color: playing ? AppColors.primary : AppColors.textPrimary)),
+              if (facts.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(facts.join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
+              ],
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 42, height: 42,
+            decoration: BoxDecoration(
+              color: playing ? AppColors.primary : AppColors.violet100, shape: BoxShape.circle),
+            child: Icon(playing ? AppIcons.volume : AppIcons.play, size: 20,
+              color: playing ? AppColors.white : AppColors.primary),
+          ),
+        ]),
+      ),
+    );
   }
-  Widget _t(String s) => Text(s, style: TextStyle(
-    fontSize: 10, color: AppColors.textHint.withValues(alpha: 0.6),
-    decoration: TextDecoration.underline,
-    decorationColor: AppColors.textHint.withValues(alpha: 0.3)));
-  Widget _d() => Padding(padding: const EdgeInsets.symmetric(horizontal: 5),
-    child: Text('·', style: TextStyle(fontSize: 10,
-      color: AppColors.textHint.withValues(alpha: 0.5))));
 }

@@ -89,14 +89,15 @@ class BookProvider extends ChangeNotifier {
   // ── searchBooks ───────────────────────────────────────────────────────────────
   Future<void> searchBooks(String query, {String? category, String? language}) async {
     _searchLoading = true;
+    _error = null;
     _searchResults   = [];
     _externalResults = [];
     notifyListeners();
     try {
       final result = await _repo.searchBooks(query,
         category: category, language: language);
-      _searchResults   = result['books']    as List<BookModel>;
-      _externalResults = result['external'] as List<BookModel>;
+      _searchResults   = result.books;
+      _externalResults = result.external;
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -113,26 +114,19 @@ class BookProvider extends ChangeNotifier {
 
     _setLoading(true);
     try {
-      _current = await _repo.getBookById(id);
-      notifyListeners();
+      final outside = _externalResults.where((b) => b.id == id).firstOrNull;
+      _current = outside == null
+          ? await _repo.getBookById(id)
+          : await _repo.resolve(outside);
       return _current;
     } catch (e) {
-      // Fall back to cached external search result (Internet Archive / Gutenberg).
-      // These books may not be in the DB yet, but we already have their metadata.
-      final cached = [
-        ..._externalResults,
-        ..._searchResults,
-      ].where((b) => b.id == id).firstOrNull;
-      if (cached != null) {
-        _current = cached;
-        notifyListeners();
-        return _current;
-      }
-      _error = e.toString();
-      notifyListeners();
+      final message = e.toString();
+      _setLoading(false); // clears the error, so set it after
+      _error = message;
       return null;
     } finally {
-      _setLoading(false);
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

@@ -14,6 +14,7 @@ class ProgressModel {
   final String       readingLanguage;
   final int          totalReadingMinutes;
   final bool         isCompleted;
+  final bool         isSaved;
   final DateTime?    lastReadAt;
   final String       lastDevice;       // mobile | web
 
@@ -31,6 +32,7 @@ class ProgressModel {
     this.readingLanguage      = 'English',
     this.totalReadingMinutes  = 0,
     this.isCompleted          = false,
+    this.isSaved              = false,
     this.lastReadAt,
     this.lastDevice           = 'mobile',
   });
@@ -65,6 +67,7 @@ class ProgressModel {
       readingLanguage:     json['readingLanguage']    as String? ?? 'English',
       totalReadingMinutes: (json['totalReadingMinutes'] as num?)?.toInt() ?? 0,
       isCompleted:          json['isCompleted']        as bool?   ?? false,
+      isSaved:              json['isSaved']            as bool?   ?? false,
       lastReadAt: json['lastReadAt'] != null
           ? DateTime.tryParse(json['lastReadAt'] as String)
           : null,

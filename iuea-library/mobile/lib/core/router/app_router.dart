@@ -24,7 +24,6 @@ import '../../presentation/podcasts/podcast_detail_screen.dart';
 import '../../presentation/profile/profile_screen.dart';
 import '../../presentation/profile/preferences_screen.dart';
 import '../../presentation/profile/streaks_screen.dart';
-import '../../presentation/library/my_loans_screen.dart';
 import '../../presentation/notifications/notifications_screen.dart';
 import '../../presentation/profile/language_prefs_screen.dart';
 import '../../presentation/book/author_screen.dart';
@@ -98,10 +97,6 @@ class AppRouter {
               GoRoute(
                 path:    'downloads',
                 builder: (_, __) => const DownloadsScreen(),
-              ),
-              GoRoute(
-                path:    'loans',
-                builder: (_, __) => const MyLoansScreen(),
               ),
             ],
           ),

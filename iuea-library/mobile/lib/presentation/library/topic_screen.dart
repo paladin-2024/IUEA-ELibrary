@@ -276,7 +276,7 @@ class _ListBookRow extends StatelessWidget {
         ),
         child: Row(children: [
           // Cover
-          BookCover(book: book, width: 56, height: 80, radius: AppRadius.sm),
+          BookCover(book: book, width: 56),
           const SizedBox(width: AppSpacing.md),
           // Info
           Expanded(

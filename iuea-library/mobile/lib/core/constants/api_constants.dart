@@ -22,8 +22,11 @@ class ApiConstants {
   static String get bookSearch     => '$baseUrl/books/search';
   static String get bookFeatured   => '$baseUrl/books/featured';
   static String get bookContinue   => '$baseUrl/books/continue';
+  static String get bookResolve    => '$baseUrl/books/resolve';
   static String bookDetail(String id)  => '$baseUrl/books/$id';
   static String bookSimilar(String id) => '$baseUrl/books/$id/similar';
+
+  static String librarySave(String id) => '$baseUrl/library/save/$id';
 
   // ── Progress ───────────────────────────────────────────────────────────────
   static String get allProgress         => '$baseUrl/progress';
@@ -47,12 +50,6 @@ class ApiConstants {
   static String podcastDetail(String id)        => '$baseUrl/podcasts/$id';
   static String podcastSubscribe(String id)     => '$baseUrl/podcasts/subscribe/$id';
   static String podcastPlay(String id)          => '$baseUrl/podcasts/$id/play';
-
-  // ── Borrowing ──────────────────────────────────────────────────────────────
-  static String get borrowing              => '$baseUrl/borrowing';
-  static String get myLoans               => '$baseUrl/borrowing/my';
-  static String cancelLoan(String id)     => '$baseUrl/borrowing/$id';
-  static String renewLoan(String id)      => '$baseUrl/borrowing/$id/renew';
 
   // ── Reviews ────────────────────────────────────────────────────────────────
   static String reviews(String bookId)    => '$baseUrl/reviews/$bookId';

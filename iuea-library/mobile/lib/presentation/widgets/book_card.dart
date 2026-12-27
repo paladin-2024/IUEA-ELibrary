@@ -1,182 +1,271 @@
-import 'package:flutter/material.dart';
-import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../data/models/book_model.dart';
+import '../../core/constants/app_art.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_icons.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../data/models/book_model.dart';
 
+/// Cover with title and author. Fills its grid cell when [width] is null.
 class BookCard extends StatelessWidget {
   final BookModel book;
-  final double    width;
-  final bool      showProgress;
-  final double    progress; // 0.0 – 1.0
+  final double?   width;
+  const BookCard({super.key, required this.book, this.width});
 
-  const BookCard({
-    super.key,
-    required this.book,
-    this.width        = 130,
-    this.showProgress = false,
-    this.progress     = 0,
-  });
+  /// Height of the text under a cover, for sizing grids and rows.
+  static double captionHeight(BuildContext context) =>
+      14 + MediaQuery.textScalerOf(context).scale(54);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = width ?? box.maxWidth;
+      return InkWell(
+        onTap:        () => context.push('/books/${Uri.encodeComponent(book.id)}'),
+        borderRadius: BorderRadius.circular(BookCover.edge),
+        child: SizedBox(
+          width: w,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BookCover(book: book, width: w),
+              const SizedBox(height: 10),
+              Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.label.copyWith(
+                  fontSize: 14, height: 1.25, color: AppColors.textPrimary)),
+              Text(book.author, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodySmall.copyWith(height: 1.35)),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A cover drawn as a physical book: square spine side, soft fore-edge, a crease,
+/// and the Usomi ribbon marking how far the reader got.
+class BookCover extends StatelessWidget {
+  static const edge = 8.0;
+
+  final BookModel book;
+  final double    width;
+  final double?   percent; // defaults to the progress the API embeds
+  const BookCover({super.key, required this.book, required this.width, this.percent});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/books/${book.id}'),
-      child: SizedBox(
-        width: width,
+    final pct = percent ?? (book.progress?['percentComplete'] as num?)?.toDouble() ?? 0;
+    const shape = BorderRadius.horizontal(left: Radius.circular(3), right: Radius.circular(edge));
+
+    return Container(
+      width:  width,
+      height: width * 1.5,
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        boxShadow: [BoxShadow(
+          color:      AppColors.ink900.withValues(alpha: 0.18),
+          blurRadius: width * 0.1,
+          offset:     Offset(0, width * 0.045),
+        )],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: shape,
+              child: book.hasCover
+                  ? CachedNetworkImage(
+                      imageUrl:      book.coverUrl!,
+                      fit:           BoxFit.cover,
+                      memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+                      placeholder:   (_, __) => _loading(),
+                      errorWidget:   (_, __, ___) => _plain(),
+                    )
+                  : _plain(),
+            ),
+          ),
+          // Spine crease
+          Positioned(
+            left: width * 0.045, top: 0, bottom: 0,
+            child: Container(width: 1.5, color: Colors.black.withValues(alpha: 0.16)),
+          ),
+          if (pct > 0)
+            Positioned(right: width * 0.1, top: -4, child: Ribbon(percent: pct, coverWidth: width)),
+        ],
+      ),
+    );
+  }
+
+  /// No artwork: the title set on the topic's colour.
+  Widget _plain() {
+    final topic = Art.forTopic(book.category);
+    return ColoredBox(
+      color: topic.tint,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(width * 0.12, width * 0.12, width * 0.08, width * 0.08),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Cover ───────────────────────────────────────────────────────
-            Stack(
-              children: [
-                BookCover(
-                  book:   book,
-                  width:  width,
-                  height: (width * 1.5).clamp(0.0, 210.0),
-                ),
-                // Availability badge — top-right overlay
-                if (book.availability != null)
-                  Positioned(
-                    top:   8,
-                    right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color:        _isAvailable
-                            ? Colors.green.withValues(alpha: 0.90)
-                            : Colors.amber.withValues(alpha: 0.90),
-                        borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
-                      ),
-                      child: Text(
-                        _isAvailable
-                            ? '${book.availability!['available']} avail.'
-                            : 'Out',
-                        style: const TextStyle(
-                          color:      AppColors.white,
-                          fontSize:   10,
-                          fontWeight: FontWeight.w500,
-                          height:     1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                // Progress bar overlay
-                if (showProgress && progress > 0)
-                  Positioned(
-                    bottom: 0,
-                    left:   0,
-                    right:  0,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.vertical(
-                          bottom: Radius.circular(AppSpacing.cardRadius),
-                        ),
-                        color: Colors.black.withValues(alpha: 0.35),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          LinearProgressIndicator(
-                            value:            progress,
-                            color:            AppColors.primary,
-                            backgroundColor:  AppColors.white.withValues(alpha: 0.3),
-                            minHeight:        3,
-                            borderRadius:     BorderRadius.circular(2),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${(progress * 100).round()}% complete',
-                            style: AppTextStyles.label.copyWith(
-                              color: AppColors.white, fontSize: 9),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+            Expanded(
+              child: Text(book.title, overflow: TextOverflow.fade,
+                style: AppTextStyles.h3.copyWith(
+                  fontSize: (width * 0.115).clamp(8, 20), height: 1.15)),
             ),
-
-            const SizedBox(height: 6),
-
-            // ── Title ────────────────────────────────────────────────────────
-            Text(
-              book.title,
-              style:    AppTextStyles.body.copyWith(
-                fontSize: 14, height: 1.25, fontWeight: FontWeight.w600),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            Align(
+              alignment: Alignment.bottomRight,
+              child: ArtImage(topic.art, size: width * 0.5),
             ),
-
-            // ── Author ───────────────────────────────────────────────────────
-            if (book.author.isNotEmpty)
-              Text(
-                book.author,
-                style:    AppTextStyles.bodySmall.copyWith(height: 1.3),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-
           ],
         ),
       ),
     );
   }
 
-  bool get _isAvailable =>
-      (book.availability?['available'] as int? ?? 0) > 0;
+  Widget _loading() => Shimmer.fromColors(
+    baseColor:      AppColors.grey300,
+    highlightColor: AppColors.grey100,
+    child: const ColoredBox(color: AppColors.grey300),
+  );
 }
 
-/// Cached cover, or the topic's 3D illustration when a book has none.
-class BookCover extends StatelessWidget {
-  final BookModel book;
-  final double    width;
-  final double    height;
-  final double    radius;
+/// The bookmark from the Usomi logo. Shows the percentage when there is room.
+class Ribbon extends StatelessWidget {
+  final double percent;
+  final double coverWidth;
+  const Ribbon({super.key, required this.percent, required this.coverWidth});
 
-  const BookCover({
+  @override
+  Widget build(BuildContext context) {
+    final done  = percent >= 100;
+    final w     = (coverWidth * 0.24).clamp(12.0, 40.0);
+    final label = w >= 26;
+    return Semantics(
+      label: done ? 'Finished' : '${percent.round()} percent read',
+      child: ClipPath(
+        clipper: const _RibbonShape(),
+        child: Container(
+          width:     w,
+          height:    w * 1.6,
+          color:     done ? AppColors.teal500 : AppColors.orange500,
+          alignment: const Alignment(0, -0.35),
+          child: label
+              ? ExcludeSemantics(
+                  child: done
+                      ? Icon(AppIcons.check, size: w * 0.6, color: AppColors.ink900)
+                      : Text('${percent.round()}',
+                          textScaler: TextScaler.noScaling,
+                          style: AppTextStyles.label.copyWith(
+                            color: AppColors.ink900, fontSize: w * 0.42, height: 1,
+                            fontWeight: FontWeight.w700)),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+class _RibbonShape extends CustomClipper<Path> {
+  const _RibbonShape();
+
+  @override
+  Path getClip(Size s) => Path()
+    ..lineTo(s.width, 0)
+    ..lineTo(s.width, s.height)
+    ..lineTo(s.width / 2, s.height - s.width * 0.38)
+    ..lineTo(0, s.height)
+    ..close();
+
+  @override
+  bool shouldReclip(_RibbonShape old) => false;
+}
+
+/// Books standing on a ledge; they slide along it as the reader scrolls.
+class BookShelf extends StatelessWidget {
+  final List<BookModel> books;
+  final Color           ledge;
+  final double          coverWidth;
+  const BookShelf({
     super.key,
-    required this.book,
-    required this.width,
-    required this.height,
-    this.radius = AppSpacing.cardRadius,
+    required this.books,
+    this.ledge      = AppColors.violet100,
+    this.coverWidth = 124,
   });
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(radius),
-    child: SizedBox(
-      width:  width,
-      height: height,
-      child: book.hasCover
-          ? CachedNetworkImage(
-              imageUrl:      book.coverUrl!,
-              fit:           BoxFit.cover,
-              memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
-              placeholder:   (_, __) => _shimmer(),
-              errorWidget:   (_, __, ___) => _placeholder(),
-            )
-          : _placeholder(),
-    ),
-  );
-
-  Widget _placeholder() {
-    final topic = Art.forTopic(book.category);
-    return ColoredBox(
-      color: topic.tint,
-      child: Center(child: ArtImage(topic.art, size: width * 0.6)),
+  Widget build(BuildContext context) {
+    final coverHeight = coverWidth * 1.5;
+    return SizedBox(
+      height: coverHeight + 16 + BookCard.captionHeight(context),
+      child: Stack(children: [
+        Positioned(
+          left: 0, right: 0, top: 6 + coverHeight - 6, height: 14,
+          child: ColoredBox(color: ledge),
+        ),
+        ListView.separated(
+          scrollDirection:  Axis.horizontal,
+          padding:          const EdgeInsets.fromLTRB(AppSpacing.pagePadding, 6, AppSpacing.pagePadding, 0),
+          itemCount:        books.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 16),
+          itemBuilder: (context, i) => InkWell(
+            onTap: () => context.push('/books/${Uri.encodeComponent(books[i].id)}'),
+            child: SizedBox(
+              width: coverWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BookCover(book: books[i], width: coverWidth),
+                  const SizedBox(height: 18),
+                  Text(books[i].title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.label.copyWith(
+                      fontSize: 14, height: 1.25, color: AppColors.textPrimary)),
+                  Text(books[i].author, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmall.copyWith(height: 1.35)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
+}
 
-  Widget _shimmer() => Shimmer.fromColors(
-    baseColor:      AppColors.grey300,
-    highlightColor: AppColors.grey100,
-    child: Container(color: AppColors.grey300),
-  );
+/// Pill with a topic's 3D icon; opens the topic unless [onTap] says otherwise.
+class TopicPill extends StatelessWidget {
+  final String        topic;
+  final Art?          art;
+  final bool          selected;
+  final VoidCallback? onTap;
+  const TopicPill({super.key, required this.topic, this.art, this.selected = false, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Art.forTopic(topic);
+    return Semantics(
+      button: true, selected: selected,
+      child: Material(
+        color: selected ? AppColors.primary : look.tint,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap ?? () => context.push('/topic/$topic'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 18, 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              ArtImage(art ?? look.art, size: 36),
+              const SizedBox(width: 8),
+              Text(topic, style: AppTextStyles.label.copyWith(
+                fontSize: 15, color: selected ? AppColors.white : AppColors.ink900)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
