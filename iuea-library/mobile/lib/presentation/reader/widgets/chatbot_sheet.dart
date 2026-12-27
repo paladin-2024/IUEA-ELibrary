@@ -210,7 +210,7 @@ class _ChatHeader extends StatelessWidget {
                     const Text(
                       'Usomi AI',
                       style: TextStyle(
-                        fontFamily: 'Newsreader',
+                        fontFamily: 'Unbounded',
                         color:      AppColors.paper,
                         fontSize:   16,
                         fontWeight: FontWeight.w700,
@@ -815,7 +815,7 @@ class _SimpleMarkdown extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8, bottom: 2),
             child: Text(h3.group(1)!,
               style: const TextStyle(
-                fontFamily: 'Newsreader', fontSize: 14,
+                fontFamily: 'DMSans', fontSize: 14,
                 fontWeight: FontWeight.w700, color: AppColors.violet700, height: 1.3)),
           ));
         } else if (h2 != null) {
@@ -823,7 +823,7 @@ class _SimpleMarkdown extends StatelessWidget {
             padding: const EdgeInsets.only(top: 10, bottom: 2),
             child: Text(h2.group(1)!,
               style: const TextStyle(
-                fontFamily: 'Newsreader', fontSize: 15,
+                fontFamily: 'DMSans', fontSize: 15,
                 fontWeight: FontWeight.w700, color: AppColors.violet900, height: 1.3)),
           ));
         } else if (h1 != null) {
@@ -831,7 +831,7 @@ class _SimpleMarkdown extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12, bottom: 4),
             child: Text(h1.group(1)!,
               style: const TextStyle(
-                fontFamily: 'Newsreader', fontSize: 16,
+                fontFamily: 'DMSans', fontSize: 16,
                 fontWeight: FontWeight.w700, color: AppColors.violet900, height: 1.3)),
           ));
         } else if (line.trim().isEmpty) {

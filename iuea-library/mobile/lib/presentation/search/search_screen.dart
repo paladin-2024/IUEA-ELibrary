@@ -87,7 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 children: [
                   Text(
                     'usomi',
-                    style: TextStyle(fontFamily: 'Lora', 
+                    style: TextStyle(fontFamily: 'Unbounded',
                       color: AppColors.primaryContainer, fontSize: 16,
                       fontWeight: FontWeight.w700),
                   ),

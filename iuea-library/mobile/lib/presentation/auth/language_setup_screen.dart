@@ -95,13 +95,6 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                         height: 1.25),
                       textAlign: TextAlign.center),
                     const SizedBox(height: 6),
-                    Text(
-                      'POWERED BY GOOGLE TRANSLATE',
-                      style: TextStyle(
-                        fontSize:      9,
-                        letterSpacing: 1.6,
-                        color:         AppColors.textHint),
-                    ),
                     const SizedBox(height: 28),
 
                     // ── Language grid ──────────────────────────────────────

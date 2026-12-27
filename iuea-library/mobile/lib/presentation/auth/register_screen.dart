@@ -432,14 +432,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    'POWERED BY GOOGLE',
-                    style: TextStyle(
-                      fontSize:      9,
-                      letterSpacing: 1.4,
-                      color: AppColors.textHint.withValues(alpha: 0.6),
-                    ),
-                  ),
                 ],
               ),
             ),

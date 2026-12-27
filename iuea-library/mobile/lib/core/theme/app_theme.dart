@@ -67,7 +67,9 @@ class AppTheme {
           foregroundColor:         AppColors.onPrimary,
           disabledBackgroundColor: AppColors.primaryFixed,
           shape: const StadiumBorder(),
-          padding:   const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+          // Height from minimumSize, not padding: fixed-height buttons would clip their label.
+          minimumSize: const Size(64, 50),
+          padding:   const EdgeInsets.symmetric(horizontal: 26),
           textStyle: AppTextStyles.button,
           elevation: 0,
         ),
@@ -81,7 +83,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.btnRadius),
           ),
-          padding:   const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const Size(64, 50),
+          padding:   const EdgeInsets.symmetric(horizontal: 24),
           textStyle: AppTextStyles.button.copyWith(color: AppColors.primary),
         ),
       ),
@@ -213,7 +216,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.btnRadius),
           ),
-          padding:   const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const Size(64, 50),
+          padding:   const EdgeInsets.symmetric(horizontal: 24),
           textStyle: AppTextStyles.button,
           elevation: 0,
         ),

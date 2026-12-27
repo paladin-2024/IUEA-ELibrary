@@ -120,7 +120,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                       radius:          16,
                       backgroundColor: AppColors.primaryContainer,
                       backgroundImage: user?.avatar != null
-                          ? NetworkImage(user!.avatar!) : null,
+                          ? CachedNetworkImageProvider(user!.avatar!) : null,
                       child: user?.avatar == null
                           ? Text(user?.initials ?? '?',
                               style: const TextStyle(
@@ -181,7 +181,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
               ]),
             ),
 
-            if (provider.isLoading)
+            if (provider.isLoading && provider.podcasts.isEmpty)
               const SliverFillRemaining(child: LoadingWidget())
             else if (provider.error != null && provider.podcasts.isEmpty)
               SliverFillRemaining(
@@ -379,9 +379,9 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                                 const SizedBox(height: 8),
                                 Text(featured.title,
                                   style: const TextStyle(
-                                    fontFamily: 'Newsreader',
+                                    fontFamily: 'Unbounded',
                                     color:      Colors.white,
-                                    fontSize:   20,
+                                    fontSize:   17,
                                     fontWeight: FontWeight.w700,
                                     height:     1.2,
                                   ),
@@ -679,14 +679,16 @@ class _PodcastCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              podcast.coverUrl.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: podcast.coverUrl,
-                      fit: BoxFit.cover, width: double.infinity)
-                  : Container(
-                      color: AppColors.primary.withValues(alpha: 0.07),
-                      child: const Center(child: Icon(AppIcons.mic,
-                          color: AppColors.primary, size: 40))),
+              ColoredBox(
+                color: Art.forTopic(podcast.category ?? '').tint,
+                child: const Center(child: ArtImage(Art.headphone, size: 72)),
+              ),
+              if (podcast.coverUrl.isNotEmpty)
+                CachedNetworkImage(
+                  imageUrl:    podcast.coverUrl,
+                  fit:         BoxFit.cover,
+                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                ),
               // Bottom gradient
               Positioned(
                 bottom: 0, left: 0, right: 0,
@@ -776,9 +778,6 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      Text('POWERED BY GOOGLE',
-        style: TextStyle(fontFamily: 'DMSans', fontSize: 9,
-          letterSpacing: 1.4, color: AppColors.textHint.withValues(alpha: 0.6))),
       const SizedBox(height: 4),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         _t('Privacy'), _d(), _t('Terms'), _d(), _t('Books API'),

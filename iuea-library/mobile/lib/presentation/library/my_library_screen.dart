@@ -1,13 +1,14 @@
 import '../widgets/app_empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:iuea_library/presentation/widgets/book_card.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../data/models/progress_model.dart';
 import '../../data/services/api_service.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/loading_widget.dart';
@@ -198,19 +199,7 @@ class _BookRow extends StatelessWidget {
         ),
         child: Row(children: [
           // Cover
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: 52, height: 72,
-              child: (book?.coverUrl?.isNotEmpty ?? false)
-                ? CachedNetworkImage(
-                    imageUrl: book!.coverUrl!, fit: BoxFit.cover)
-                : Container(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    child: const Icon(AppIcons.book,
-                      color: AppColors.primary, size: 24)),
-            ),
-          ),
+          if (book != null) BookCover(book: book, width: 52, height: 72, radius: AppRadius.sm),
           const SizedBox(width: 14),
 
           // Info

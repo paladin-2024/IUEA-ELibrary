@@ -1,7 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-/// Interface icons: Hugeicons (stroke rounded). For illustration use `Art` (3dicons).
+/// Interface icons: Hugeicons (stroke rounded; the free set has no filled style, so "on"
+/// states for star, heart and bookmark use Material's rounded fills).
+/// For illustration use `Art` (3dicons).
 abstract class AppIcons {
   // ── Navigation ──────────────────────────────────────────────────────────
   static const IconData home            = HugeIcons.strokeRoundedHome03;
@@ -17,7 +19,7 @@ abstract class AppIcons {
   static const IconData book            = HugeIcons.strokeRoundedBook02;
   static const IconData bookpen         = HugeIcons.strokeRoundedBookOpen01;
   static const IconData bookark         = HugeIcons.strokeRoundedBookmark02;
-  static const IconData bookarkFilled   = HugeIcons.strokeRoundedBookmarkCheck02;
+  static const IconData bookarkFilled   = Icons.bookmark_rounded;
   // ignore: constant_identifier_names
   static const IconData bookark_added_outlined = HugeIcons.strokeRoundedBookmarkAdd02;
   static const IconData library         = HugeIcons.strokeRoundedBooks02;
@@ -90,9 +92,9 @@ abstract class AppIcons {
   static const IconData language        = HugeIcons.strokeRoundedGlobe02;
 
   // ── Misc ─────────────────────────────────────────────────────────────────
-  static const IconData heart           = HugeIcons.strokeRoundedFavourite;
+  static const IconData heart           = Icons.favorite_rounded;
   static const IconData heartOutline    = HugeIcons.strokeRoundedFavourite;
-  static const IconData star            = HugeIcons.strokeRoundedStar;
+  static const IconData star            = Icons.star_rounded;
   static const IconData starOutline     = HugeIcons.strokeRoundedStar;
   static const IconData fire            = HugeIcons.strokeRoundedFire;
   static const IconData aiSparkle       = HugeIcons.strokeRoundedSparkles;

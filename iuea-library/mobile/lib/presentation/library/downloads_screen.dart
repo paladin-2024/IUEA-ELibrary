@@ -181,18 +181,6 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                 },
               ),
             ),
-
-            // ── Footer ──────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Column(children: [
-                Text('POWERED BY GOOGLE',
-                  style: TextStyle(
-                    fontFamily: 'DMSans',
-                    fontSize: 9, letterSpacing: 1.4,
-                    color: AppColors.textHint.withValues(alpha: 0.6))),
-              ]),
-            ),
           ],
         ),
       ),

@@ -105,7 +105,7 @@ class _StreakHero extends StatelessWidget {
           Text('${data.currentStreak}',
             style: AppTextStyles.h1.copyWith(
               fontSize: 56, color: Colors.white, fontWeight: FontWeight.w800)),
-          Text('day streak${data.currentStreak != 1 ? "s" : ""}',
+          Text('day streak',
             style: AppTextStyles.body.copyWith(color: Colors.white)),
           if (data.lastReadDate != null) ...[
             const SizedBox(height: 4),

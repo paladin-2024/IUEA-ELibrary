@@ -712,9 +712,9 @@ class _HeroBackground extends StatelessWidget {
                 maxLines:  2,
                 overflow:  TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Newsreader',
+                  fontFamily: 'Unbounded',
                   color:      Colors.white,
-                  fontSize:   22,
+                  fontSize:   19,
                   fontWeight: FontWeight.w700,
                   height:     1.2,
                   shadows: [Shadow(blurRadius: 8, color: Color(0x88000000))],
@@ -760,7 +760,7 @@ class _HeroBackground extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   // Availability badge
-                  Container(
+                  if (book.availability != null) Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(

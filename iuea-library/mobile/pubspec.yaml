@@ -73,6 +73,3 @@ flutter:
         - asset: assets/fonts/Lora-Regular.ttf
         - asset: assets/fonts/Lora-Bold.ttf
           weight: 700
-    - family: Newsreader
-      fonts:
-        - asset: assets/fonts/Newsreader-Regular.ttf

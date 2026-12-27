@@ -130,8 +130,8 @@ class _EpisodePlayerSheetState extends State<EpisodePlayerSheet>
               child: Column(children: [
                 Text(widget.episode.title,
                   style: const TextStyle(
-                    fontFamily:  'Lora',
-                    fontSize:    18,
+                    fontFamily:  'Unbounded',
+                    fontSize:    17,
                     fontWeight:  FontWeight.w700,
                     color:       AppColors.white),
                   textAlign: TextAlign.center,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/presentation/widgets/book_card.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import '../../data/repositories/progress_repository.dart';
 import '../../data/models/progress_model.dart';
 import '../../data/services/api_service.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../widgets/app_error_state.dart';
 
@@ -49,7 +51,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final hours    = _progresses.fold<int>(
       0, (s, p) => s + p.totalReadingMinutes) ~/ 60;
     final days     = _progresses
-        .where((p) => p.lastReadAt != null).length;
+        .map((p) => p.lastReadAt).nonNulls
+        .map((d) => DateUtils.dateOnly(d.toLocal())).toSet().length;
     final goal     = user?.readingGoal ?? 20;
     final goalPct  = (finished / goal).clamp(0.0, 1.0);
 
@@ -77,8 +80,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
                       child: Row(children: [
-                        Text('Usomi',
-                          style: TextStyle(fontFamily: 'Lora', 
+                        Text('usomi',
+                          style: TextStyle(fontFamily: 'Unbounded', 
                             color: AppColors.primaryContainer, fontSize: 16,
                             fontWeight: FontWeight.w700)),
                         const Spacer(),
@@ -91,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           radius:          16,
                           backgroundColor: AppColors.primaryContainer,
                           backgroundImage: user.avatar != null
-                              ? NetworkImage(user.avatar!) : null,
+                              ? CachedNetworkImageProvider(user.avatar!) : null,
                           child: user.avatar == null
                               ? Text(user.initials,
                                   style: const TextStyle(
@@ -115,10 +118,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             radius:          44,
                             backgroundColor: AppColors.primaryContainer,
                             backgroundImage: user.avatar != null
-                                ? NetworkImage(user.avatar!) : null,
+                                ? CachedNetworkImageProvider(user.avatar!) : null,
                             child: user.avatar == null
                                 ? Text(user.initials,
-                                    style: TextStyle(fontFamily: 'Lora', 
+                                    style: TextStyle(fontFamily: 'Unbounded', 
                                       color:      AppColors.white,
                                       fontSize:   28,
                                       fontWeight: FontWeight.w700))
@@ -152,12 +155,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   color: AppColors.primary.withValues(alpha: 0.3)),
                               ),
                               child: Text(
-                                'FACULTY OF ${(user.faculty ?? 'General studies').toUpperCase()}',
+                                user.faculty ?? 'General studies',
                                 style: AppTextStyles.label.copyWith(
                                   color:         AppColors.primary,
                                   fontWeight:    FontWeight.w600,
-                                  letterSpacing: 0.8,
-                                  fontSize:      10,
                                 ),
                               ),
                             ),
@@ -269,20 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             const SizedBox(height: 8),
                             _Card(
                               child: Row(children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: SizedBox(
-                                    width: 44, height: 62,
-                                    child: (current.book!.coverUrl?.isNotEmpty ?? false)
-                                        ? CachedNetworkImage(
-                                            imageUrl: current.book?.coverUrl ?? '',
-                                            fit: BoxFit.cover)
-                                        : Container(
-                                            color: AppColors.primary.withValues(alpha: 0.1),
-                                            child: const Icon(AppIcons.book,
-                                              color: AppColors.primary, size: 22)),
-                                  ),
-                                ),
+                                BookCover(book: current.book!, width: 44, height: 62, radius: AppRadius.sm),
                                 const SizedBox(width: 12),
                                 Expanded(child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,10 +375,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Column(children: [
-                        Text('POWERED BY GOOGLE',
-                          style: TextStyle(fontFamily: 'DMSans', 
-                            fontSize: 9, letterSpacing: 1.4,
-                            color: AppColors.textHint.withValues(alpha: 0.6))),
                         const SizedBox(height: 4),
                         Row(mainAxisAlignment: MainAxisAlignment.center,
                           children: [

@@ -276,17 +276,7 @@ class _ListBookRow extends StatelessWidget {
         ),
         child: Row(children: [
           // Cover
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppSpacing.sm),
-            child: SizedBox(
-              width: 56, height: 80,
-              child: book.hasCover
-                  ? Image.network(book.coverUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _placeholder())
-                  : _placeholder(),
-            ),
-          ),
+          BookCover(book: book, width: 56, height: 80, radius: AppRadius.sm),
           const SizedBox(width: AppSpacing.md),
           // Info
           Expanded(
@@ -318,10 +308,4 @@ class _ListBookRow extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() => Container(
-    color: AppColors.primary.withAlpha(20),
-    child: const Center(
-        child: Icon(AppIcons.book,
-            color: AppColors.primary, size: 24)),
-  );
 }

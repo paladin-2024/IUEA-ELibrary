@@ -743,8 +743,8 @@ class _PdfNotSupportedState extends StatelessWidget {
             'PDF format',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Newsreader',
-              fontSize:   20,
+              fontFamily: 'Unbounded',
+              fontSize:   18,
               fontWeight: FontWeight.w700,
               color:      fg,
             ),

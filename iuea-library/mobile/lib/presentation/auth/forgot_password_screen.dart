@@ -83,10 +83,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     fontFamily: 'DMSans', fontSize: 9, letterSpacing: 1.4,
                     color: AppColors.textHint.withValues(alpha: 0.6))),
                 const SizedBox(height: 3),
-                Text('POWERED BY GOOGLE',
-                  style: TextStyle(
-                    fontFamily: 'DMSans', fontSize: 9, letterSpacing: 1.4,
-                    color: AppColors.textHint.withValues(alpha: 0.5))),
               ]),
             ),
           ],

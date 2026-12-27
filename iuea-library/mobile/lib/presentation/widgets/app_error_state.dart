@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
@@ -28,14 +29,17 @@ class AppErrorState extends StatelessWidget {
             ArtImage(art, size: 104, pop: true),
             const SizedBox(height: 14),
             Text(
-              'Something went wrong',
+              'That didn\'t load',
               style: AppTextStyles.h3,
               textAlign: TextAlign.center,
             ),
-            if (message != null && message!.isNotEmpty) ...[
+            ...[
               const SizedBox(height: 6),
               Text(
-                message!,
+                // Callers pass the raw exception: useful to us, noise to a reader.
+                kDebugMode && message != null
+                    ? message!
+                    : 'Check your connection and try again.',
                 style: AppTextStyles.bodySmall
                     .copyWith(color: AppColors.textSecondary),
                 textAlign: TextAlign.center,

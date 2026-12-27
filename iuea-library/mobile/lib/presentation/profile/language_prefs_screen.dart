@@ -229,10 +229,6 @@ class _LanguagePrefsScreenState extends State<LanguagePrefsScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(children: [
-                  Text('POWERED BY GOOGLE · TRANSLATE',
-                    style: TextStyle(fontFamily: 'DMSans', fontSize: 9,
-                      letterSpacing: 1.4,
-                      color: AppColors.textHint.withValues(alpha: 0.6))),
                   const SizedBox(height: 4),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     _fl('Privacy'), _fd(), _fl('Terms'),

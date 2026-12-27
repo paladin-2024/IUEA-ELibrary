@@ -293,11 +293,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     _Lnk('Terms'),
                   ]),
                   const SizedBox(height: 6),
-                  Text('POWERED BY GOOGLE',
-                    style: TextStyle(
-                      fontSize:      9,
-                      letterSpacing: 1.4,
-                      color:         AppColors.textHint.withValues(alpha: 0.6))),
                 ]),
               ),
             ),

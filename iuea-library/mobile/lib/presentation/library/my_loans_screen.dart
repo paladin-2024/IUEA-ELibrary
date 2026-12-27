@@ -1,4 +1,5 @@
 import '../widgets/app_empty_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -208,8 +209,10 @@ class _LoanCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: loan.bookCoverUrl != null
-              ? Image.network(loan.bookCoverUrl!, width: 48, height: 68, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _placeholder())
+              ? CachedNetworkImage(
+                  imageUrl: loan.bookCoverUrl!, width: 48, height: 68, fit: BoxFit.cover,
+                  placeholder: (_, __) => _placeholder(),
+                  errorWidget: (_, __, ___) => _placeholder())
               : _placeholder(),
           ),
           const SizedBox(width: 12),

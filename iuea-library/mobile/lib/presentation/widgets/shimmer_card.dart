@@ -86,7 +86,7 @@ class ShimmerCardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 220,
+      height: 258, // ShimmerCard: 210 cover + text lines
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),

@@ -164,14 +164,12 @@ class _PodcastDetailScreenState extends State<PodcastDetailScreen> {
                             : AppIcons.notification,
                           size: 18),
                         label: Text(
-                          isSubscribed ? 'Subscribed' : '▶  Subscribe'),
+                          isSubscribed ? 'Subscribed' : 'Subscribe'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: isSubscribed
                               ? AppColors.primaryDark : AppColors.primary,
                           foregroundColor: AppColors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10))),
+                          padding: const EdgeInsets.symmetric(horizontal: 24)),
                       ),
                     ),
                   const SizedBox(height: 20),

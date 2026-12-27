@@ -366,15 +366,6 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: EdgeInsets.only(bottom: bottom + 12, top: 8),
               child: Column(
                 children: [
-                  Text(
-                    'POWERED BY GOOGLE',
-                    style: TextStyle(
-                      fontFamily:    'DMSans',
-                      fontSize:      9,
-                      letterSpacing: 1.4,
-                      color: AppColors.textHint.withAlpha(153),
-                    ),
-                  ),
                   const SizedBox(height: 4),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
