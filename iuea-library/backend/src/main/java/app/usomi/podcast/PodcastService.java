@@ -21,6 +21,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** RSS sync for stored podcasts, plus discovery from Apple's podcast charts and search. */
 @Service
@@ -57,12 +58,14 @@ public class PodcastService {
   private final PodcastRepository podcasts;
   private final FeedParser feeds;
   private final RestClient http;
+  private final JsonMapper json;
   private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
 
-  public PodcastService(PodcastRepository podcasts, FeedParser feeds, RestClient http) {
+  public PodcastService(PodcastRepository podcasts, FeedParser feeds, RestClient http, JsonMapper json) {
     this.podcasts = podcasts;
     this.feeds = feeds;
     this.http = http;
+    this.json = json;
   }
 
   /** Parse + upsert one feed. Returns the stored podcast, or null if the feed failed. */
@@ -154,8 +157,7 @@ public class PodcastService {
   }
 
   private JsonNode chart(int genre) {
-    JsonNode chart = http.get().uri("https://itunes.apple.com/us/rss/toppodcasts/limit=10/genre={g}/json", genre)
-        .retrieve().body(JsonNode.class);
+    JsonNode chart = apple("https://itunes.apple.com/us/rss/toppodcasts/limit=10/genre={g}/json", genre);
     List<String> ids = new ArrayList<>();
     for (JsonNode e : chart.path("feed").path("entry")) {
       ids.add(e.path("id").path("attributes").path("im:id").asString());
@@ -164,12 +166,16 @@ public class PodcastService {
   }
 
   private JsonNode lookup(String ids) {
-    return http.get().uri("https://itunes.apple.com/lookup?id={ids}", ids).retrieve().body(JsonNode.class);
+    return apple("https://itunes.apple.com/lookup?id={ids}", ids);
   }
 
   private JsonNode searchShows(String term) {
-    return http.get().uri("https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&term={t}", term)
-        .retrieve().body(JsonNode.class);
+    return apple("https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&term={t}", term);
+  }
+
+  /** Apple labels its JSON text/javascript, which Spring will not convert by itself. */
+  private JsonNode apple(String url, Object arg) {
+    return json.readTree(http.get().uri(url, arg).retrieve().body(String.class));
   }
 
   /** Apple's genres on the show itself, as one of our topics. */
