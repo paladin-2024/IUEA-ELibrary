@@ -54,7 +54,6 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -148,16 +147,6 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
               ),
             ),
 
-            // ── Footer ──────────────────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.only(bottom: bottom + 12, top: 4),
-              child: Text(
-                'INTERNATIONAL UNIVERSITY OF EAST AFRICA',
-                style: TextStyle(
-                  fontFamily: 'DMSans', fontSize: 9, letterSpacing: 1.2,
-                  color: AppColors.textHint.withValues(alpha: 0.6)),
-              ),
-            ),
           ],
         ),
       ),

@@ -28,7 +28,7 @@ import '../../presentation/library/my_loans_screen.dart';
 import '../../presentation/notifications/notifications_screen.dart';
 import '../../presentation/profile/language_prefs_screen.dart';
 import '../../presentation/book/author_screen.dart';
-import '../../presentation/library/faculty_screen.dart';
+import '../../presentation/library/topic_screen.dart';
 import '../../presentation/reader/widgets/chatbot_sheet.dart';
 import '../../presentation/widgets/mini_player.dart';
 import 'package:provider/provider.dart';
@@ -79,7 +79,6 @@ class AppRouter {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           return OtpVerificationScreen(
             email:           extra['email'] as String? ?? '',
-            isPasswordReset: extra['isPasswordReset'] == true,
           );
         },
       ),
@@ -156,9 +155,9 @@ class AppRouter {
         ),
       ),
       GoRoute(
-        path:    '/faculty/:name',
-        builder: (_, state) => FacultyScreen(
-          facultyName: state.pathParameters['name']!,
+        path:    '/topic/:name',
+        builder: (_, state) => TopicScreen(
+          topic: state.pathParameters['name']!,
         ),
       ),
     ],

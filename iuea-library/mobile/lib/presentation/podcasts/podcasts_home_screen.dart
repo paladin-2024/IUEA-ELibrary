@@ -518,7 +518,7 @@ class _PodcastsHomeScreenState extends State<PodcastsHomeScreen>
                 ),
               ],
 
-              // ── Popular at IUEA ────────────────────────────────────────────
+              // ── Popular on Usomi ────────────────────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 16, 10),

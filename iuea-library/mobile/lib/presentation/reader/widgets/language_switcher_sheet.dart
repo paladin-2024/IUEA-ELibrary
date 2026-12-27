@@ -221,7 +221,7 @@ class LanguageSwitcherSheet extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Machine translation — verify critical content. Academic terminology may vary during automated conversion.',
+                        'Machine translation — verify critical content. Some terms may vary during automated conversion.',
                         style: AppTextStyles.label.copyWith(
                           fontSize: 11,
                           color:    AppColors.textSecondary,

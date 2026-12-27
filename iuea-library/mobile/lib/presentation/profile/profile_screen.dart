@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iuea_library/presentation/widgets/book_card.dart';
 import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
@@ -64,332 +65,85 @@ class _ProfileScreenState extends State<ProfileScreen> {
           .compareTo(a.lastReadAt ?? DateTime(0)));
     final current = currentlyReading.isNotEmpty ? currentlyReading.first : null;
 
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: SafeArea(
-        child: user == null
-          ? const Center(child: CircularProgressIndicator(
-              color: AppColors.primary))
-          : RefreshIndicator(
-              color:     AppColors.primary,
-              onRefresh: _loadStats,
-              child: CustomScrollView(
-                slivers: [
-                  // ── Top bar ─────────────────────────────────────────────
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
-                      child: Row(children: [
-                        Text('usomi',
-                          style: TextStyle(fontFamily: 'Unbounded', 
-                            color: AppColors.primaryContainer, fontSize: 16,
-                            fontWeight: FontWeight.w700)),
-                        const Spacer(),
-                        IconButton(
-                          icon: const Icon(AppIcons.notification,
-                            color: AppColors.textPrimary, size: 22),
-                          onPressed: () => context.push('/notifications'),
-                        ),
-                        CircleAvatar(
-                          radius:          16,
-                          backgroundColor: AppColors.primaryContainer,
-                          backgroundImage: user.avatar != null
-                              ? CachedNetworkImageProvider(user.avatar!) : null,
-                          child: user.avatar == null
-                              ? Text(user.initials,
-                                  style: const TextStyle(
-                                    color: AppColors.white, fontSize: 11,
-                                    fontWeight: FontWeight.w700))
-                              : null,
-                        ),
-                        const SizedBox(width: 4),
+    if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: RefreshIndicator(
+          onRefresh: _loadStats,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 96),
+            children: [
+              _ProfileHeader(
+                name:   user.name,
+                email:  user.email,
+                avatar: user.avatar,
+                initials: user.initials,
+                onEdit: () => _showEditProfile(context),
+              ),
+              if (_statsError != null)
+                AppErrorState(message: _statsError, onRetry: _loadStats)
+              else
+                Transform.translate(
+                  offset: const Offset(0, -34),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(children: [
+                      _StatTile(Art.notebook, _statsLoading ? '–' : '$finished', 'finished'),
+                      const SizedBox(width: 10),
+                      _StatTile(Art.clock,    _statsLoading ? '–' : '$hours',    'hours'),
+                      const SizedBox(width: 10),
+                      _StatTile(Art.calendar, _statsLoading ? '–' : '$days',     'days read'),
+                    ]),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _GoalCard(done: finished, goal: goal, progress: goalPct.toDouble()),
+                    if (current?.book != null) ...[
+                      const SizedBox(height: 24),
+                      Text('On your nightstand', style: AppTextStyles.h2),
+                      const SizedBox(height: 12),
+                      _NightstandCard(progress: current!),
+                    ],
+                    const SizedBox(height: 24),
+                    Text('Make it yours', style: AppTextStyles.h2),
+                    const SizedBox(height: 12),
+                    Material(
+                      color: AppColors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.xxl),
+                        side: const BorderSide(color: AppColors.border)),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(children: [
+                        _Entry(Art.fire,       'Streaks and badges',  '/profile/streaks'),
+                        _Entry(Art.palette,    'Reading look',        '/profile/preferences'),
+                        _Entry(Art.chat,       'Languages and audio', '/profile/language'),
+                        _Entry(Art.folder,     'Offline books',       '/library/downloads'),
+                        _Entry(Art.bookmark,   'My loans',            '/library/loans'),
                       ]),
                     ),
-                  ),
-
-                  // ── Avatar + identity ─────────────────────────────────
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                      child: Column(
-                        children: [
-                          // Avatar
-                          CircleAvatar(
-                            radius:          44,
-                            backgroundColor: AppColors.primaryContainer,
-                            backgroundImage: user.avatar != null
-                                ? CachedNetworkImageProvider(user.avatar!) : null,
-                            child: user.avatar == null
-                                ? Text(user.initials,
-                                    style: TextStyle(fontFamily: 'Unbounded', 
-                                      color:      AppColors.white,
-                                      fontSize:   28,
-                                      fontWeight: FontWeight.w700))
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Name
-                          Text(user.name,
-                            style: AppTextStyles.h2.copyWith(
-                              fontSize: 20, color: AppColors.textPrimary),
-                            textAlign: TextAlign.center),
-                          const SizedBox(height: 4),
-
-                          // Student ID
-                          if (user.studentId != null)
-                            Text('ID: ${user.studentId}',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary)),
-                          const SizedBox(height: 8),
-
-                          // Faculty badge
-                          if (user.faculty != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: AppColors.primary.withValues(alpha: 0.3)),
-                              ),
-                              child: Text(
-                                user.faculty ?? 'General studies',
-                                style: AppTextStyles.label.copyWith(
-                                  color:         AppColors.primary,
-                                  fontWeight:    FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: 14),
-
-                          // Edit profile button
-                          OutlinedButton.icon(
-                            onPressed: () => _showEditProfile(context),
-                            icon:  const Icon(AppIcons.edit,
-                              size: 14, color: AppColors.primary),
-                            label: const Text('Edit profile'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              side: const BorderSide(color: AppColors.border),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                              textStyle: AppTextStyles.label.copyWith(
-                                fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // ── Stats row ─────────────────────────────────────────
-                  if (!_statsLoading)
-                    SliverToBoxAdapter(
-                      child: _statsError != null
-                        ? AppErrorState(
-                            art: Art.wifi,
-                            message: _statsError,
-                            onRetry: _loadStats,
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(children: [
-                              _StatCell(value: '$finished', label: 'Books'),
-                              _divider(),
-                              _StatCell(value: '$hours',    label: 'Hours'),
-                              _divider(),
-                              _StatCell(value: '$days',     label: 'Days'),
-                            ]),
-                          ),
-                    ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-                  // ── Reading goal ──────────────────────────────────────
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: _Card(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Reading Goal',
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  '$goal books a year',
-                                  style: AppTextStyles.body.copyWith(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500)),
-                                Text(
-                                  '${(goalPct * 100).toInt()}%',
-                                  style: AppTextStyles.body.copyWith(
-                                    color:      AppColors.primary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize:   13)),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value:           goalPct,
-                              backgroundColor: AppColors.grey300,
-                              valueColor: const AlwaysStoppedAnimation(
-                                AppColors.primary),
-                              minHeight:    5,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // ── Currently reading ────────────────────────────────
-                  if (current != null && current.book != null) ...[
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('CURRENTLY READING',
-                              style: AppTextStyles.label.copyWith(
-                                color:         AppColors.textHint,
-                                letterSpacing: 1.2,
-                                fontSize:      10)),
-                            const SizedBox(height: 8),
-                            _Card(
-                              child: Row(children: [
-                                BookCover(book: current.book!, width: 44, height: 62, radius: AppRadius.sm),
-                                const SizedBox(width: 12),
-                                Expanded(child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(current.book!.title,
-                                      style: AppTextStyles.body.copyWith(
-                                        fontWeight: FontWeight.w600, fontSize: 13),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis),
-                                    const SizedBox(height: 2),
-                                    Text('Page ${current.currentPage}',
-                                      style: AppTextStyles.bodySmall.copyWith(
-                                        fontSize: 11, color: AppColors.textHint)),
-                                    const SizedBox(height: 6),
-                                    LinearProgressIndicator(
-                                      value: (current.percentComplete / 100)
-                                          .clamp(0.0, 1.0),
-                                      backgroundColor: AppColors.grey300,
-                                      valueColor: const AlwaysStoppedAnimation(
-                                        AppColors.primary),
-                                      minHeight:    3,
-                                      borderRadius: BorderRadius.circular(2),
-                                    ),
-                                  ],
-                                )),
-                              ]),
-                            ),
-                          ],
-                        ),
-                      ),
+                    const SizedBox(height: 16),
+                    TextButton.icon(
+                      onPressed: () async {
+                        await auth.logout();
+                        if (context.mounted) context.go('/login');
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.error, minimumSize: const Size.fromHeight(50)),
+                      icon:  const Icon(AppIcons.logout, size: 20),
+                      label: const Text('Sign out'),
                     ),
                   ],
-                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-                  // ── Settings tiles ───────────────────────────────────
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(children: [
-                        _SettingsTile(
-                          icon:  AppIcons.library,
-                          label: 'My Loans',
-                          onTap: () => context.push('/library/loans'),
-                        ),
-                        _SettingsTile(
-                          icon:  AppIcons.fire,
-                          label: 'Streaks & Badges',
-                          onTap: () => context.push('/profile/streaks'),
-                        ),
-                        _SettingsTile(
-                          icon:  AppIcons.settings,
-                          label: 'Reading Preferences',
-                          onTap: () => context.push('/profile/preferences'),
-                        ),
-                        _SettingsTile(
-                          icon:  AppIcons.translate,
-                          label: 'Language & Audio',
-                          onTap: () => context.push('/profile/language'),
-                        ),
-                        _SettingsTile(
-                          icon:  AppIcons.supportAgent,
-                          label: 'Library Support',
-                          onTap: () => _showSupportDialog(context),
-                        ),
-                        const SizedBox(height: 20),
-                        // Sign out
-                        GestureDetector(
-                          onTap: () async {
-                            await auth.logout();
-                            if (mounted) context.go('/login');
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            decoration: BoxDecoration(
-                              color:        AppColors.error.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(12),
-                              border:       Border.all(
-                                color: AppColors.error.withValues(alpha: 0.2)),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(AppIcons.logout,
-                                  size: 16, color: AppColors.error),
-                                const SizedBox(width: 8),
-                                Text('Sign Out',
-                                  style: AppTextStyles.body.copyWith(
-                                    color:      AppColors.error,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize:   14)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ),
-
-                  // Footer
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Column(children: [
-                        const SizedBox(height: 4),
-                        Row(mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _footerLink('Privacy'),
-                            _footerDot(),
-                            _footerLink('Terms'),
-                          ],
-                        ),
-                      ]),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                ],
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -467,7 +221,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.white,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    ),
                   child: const Text('Save Changes'),
                 ),
               ),
@@ -477,144 +231,162 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+}
 
-  void _showSupportDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Library Support',
-          style: AppTextStyles.h2.copyWith(fontSize: 18)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
+class _ProfileHeader extends StatelessWidget {
+  final String       name;
+  final String       email;
+  final String?      avatar;
+  final String       initials;
+  final VoidCallback onEdit;
+  const _ProfileHeader({
+    required this.name, required this.email, required this.avatar,
+    required this.initials, required this.onEdit,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: AppColors.violet700,
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+    ),
+    padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 20, 12, 58),
+    child: Row(children: [
+      CircleAvatar(
+        radius:          38,
+        backgroundColor: AppColors.gold500,
+        foregroundImage: avatar != null ? CachedNetworkImageProvider(avatar!) : null,
+        child: Text(initials, style: AppTextStyles.h1.copyWith(color: AppColors.ink900)),
+      ),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SupportRow(AppIcons.location, 'Kampala, Uganda — IUEA Campus'),
-            const SizedBox(height: 10),
-            _SupportRow(AppIcons.email, 'library@iuea.ac.ug'),
-            const SizedBox(height: 10),
-            _SupportRow(AppIcons.clock, 'Mon – Fri, 8 AM – 6 PM'),
-            const SizedBox(height: 10),
-            _SupportRow(AppIcons.phone, '+256 700 000 000'),
+            Text(name, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.h2.copyWith(color: AppColors.white, fontSize: 20)),
+            const SizedBox(height: 4),
+            Text(email, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.white)),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Close',
-              style: AppTextStyles.label.copyWith(color: AppColors.primary)),
-          ),
-        ],
       ),
-    );
-  }
-
-  Widget _divider() => Container(
-    width: 1, height: 36,
-    color: AppColors.border,
-    margin: const EdgeInsets.symmetric(horizontal: 16));
-
-  Widget _footerLink(String t) => Text(t, style: TextStyle(fontFamily: 'DMSans', 
-    fontSize: 10,
-    color: AppColors.textHint.withValues(alpha: 0.6),
-    decoration: TextDecoration.underline,
-    decorationColor: AppColors.textHint.withValues(alpha: 0.3)));
-
-  Widget _footerDot() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 6),
-    child: Text('·', style: TextStyle(
-      fontSize: 10, color: AppColors.textHint.withValues(alpha: 0.5))));
+      IconButton(
+        tooltip:   'Edit profile',
+        onPressed: onEdit,
+        icon:      const Icon(AppIcons.edit, color: AppColors.white),
+      ),
+    ]),
+  );
 }
 
-// ── Sub-widgets ───────────────────────────────────────────────────────────────
-class _StatCell extends StatelessWidget {
+class _StatTile extends StatelessWidget {
+  final Art    art;
   final String value;
   final String label;
-  const _StatCell({required this.value, required this.label});
+  const _StatTile(this.art, this.value, this.label);
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+      decoration: BoxDecoration(
+        color:        AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.xxl),
+        border:       Border.all(color: AppColors.border),
+      ),
       child: Column(children: [
-        Text(value, style: AppTextStyles.h2.copyWith(
-          color: AppColors.textPrimary, fontSize: 22)),
-        const SizedBox(height: 2),
-        Text(label, style: AppTextStyles.label.copyWith(
-          color: AppColors.textSecondary)),
+        ArtImage(art, size: 44),
+        const SizedBox(height: 6),
+        Text(value, style: AppTextStyles.h1.copyWith(fontSize: 22)),
+        Text(label, style: AppTextStyles.bodySmall),
       ]),
-    );
-  }
+    ),
+  );
 }
 
-class _Card extends StatelessWidget {
-  final Widget child;
-  const _Card({required this.child});
+class _GoalCard extends StatelessWidget {
+  final int    done;
+  final int    goal;
+  final double progress;
+  const _GoalCard({required this.done, required this.goal, required this.progress});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color:        AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(
-          color:      Colors.black.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset:     const Offset(0, 2))],
-      ),
-      child: child,
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final String   label;
-  final VoidCallback onTap;
-  const _SettingsTile({required this.icon, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color:        AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04), blurRadius: 8,
-          offset: const Offset(0, 2))],
-      ),
-      child: ListTile(
-        onTap:       onTap,
-        leading: Container(
-          width: 36, height: 36,
-          decoration: BoxDecoration(
-            color:        AppColors.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(10)),
-          child: Icon(icon, color: AppColors.primary, size: 18),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
+    decoration: BoxDecoration(
+      color: AppColors.gold100, borderRadius: BorderRadius.circular(AppRadius.xxl)),
+    child: Row(children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$done of $goal books this year', style: AppTextStyles.h3),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: progress, minHeight: 10,
+              color: AppColors.orange500, backgroundColor: AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.full),
+            ),
+          ],
         ),
-        title: Text(label, style: AppTextStyles.body.copyWith(
-          fontSize: 14, fontWeight: FontWeight.w500)),
-        trailing: const Icon(AppIcons.chevronRight,
-          color: AppColors.grey500, size: 20),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-    );
-  }
+      const SizedBox(width: 10),
+      const ArtImage(Art.target, size: 72),
+    ]),
+  );
 }
 
-class _SupportRow extends StatelessWidget {
-  final IconData icon;
-  final String   text;
-  const _SupportRow(this.icon, this.text);
+class _NightstandCard extends StatelessWidget {
+  final ProgressModel progress;
+  const _NightstandCard({required this.progress});
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-    Icon(icon, size: 16, color: AppColors.primary),
-    const SizedBox(width: 10),
-    Expanded(child: Text(text,
-      style: AppTextStyles.body.copyWith(fontSize: 13, color: AppColors.textPrimary))),
-  ]);
+  Widget build(BuildContext context) => Material(
+    color:        AppColors.violet100,
+    borderRadius: BorderRadius.circular(AppRadius.xxl),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => context.push('/reader/${progress.bookId}'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          BookCover(book: progress.book!, width: 60, height: 88, radius: AppRadius.sm),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(progress.book!.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.h3),
+                Text(progress.book!.author, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall),
+                const SizedBox(height: 8),
+                Text('${progress.percentComplete.round()}% read',
+                  style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+              ],
+            ),
+          ),
+          const Icon(AppIcons.chevronRight, color: AppColors.primary),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _Entry extends StatelessWidget {
+  final Art    art;
+  final String label;
+  final String route;
+  const _Entry(this.art, this.label, this.route);
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    onTap:          () => context.push(route),
+    minTileHeight:  64,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+    leading:        ArtImage(art, size: 40),
+    title:          Text(label, style: AppTextStyles.body.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
+    trailing:       const Icon(AppIcons.chevronRight, size: 20, color: AppColors.textHint),
+  );
 }

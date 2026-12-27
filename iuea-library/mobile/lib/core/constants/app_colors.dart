@@ -28,10 +28,10 @@ class AppColors {
   static const Color ink700 = Color(0xFF3A3558);
   static const Color ink500 = Color(0xFF6B6785);
   static const Color ink300 = Color(0xFFA9A5BF);
-  static const Color line   = Color(0xFFEDE6DA);
+  static const Color line   = Color(0xFFE8E6F0);
 
-  static const Color paper  = Color(0xFFFFF8EE); // warm page background
-  static const Color paper2 = Color(0xFFFBEFDD);
+  static const Color paper  = Color(0xFFFBFAFE); // near-white page background
+  static const Color paper2 = Color(0xFFF3F1FA);
 
   // ── Semantic / Material 3 tokens ──────────────────────────────────────────
   static const Color primary              = violet700;
@@ -63,9 +63,9 @@ class AppColors {
   static const Color surfaceVariant           = paper2;
   static const Color onSurfaceVariant         = ink700;
   static const Color surfaceContainerLowest   = Color(0xFFFFFFFF); // cards
-  static const Color surfaceContainerLow      = Color(0xFFFFFCF6);
+  static const Color surfaceContainerLow      = Color(0xFFFFFFFF);
   static const Color surfaceContainer         = paper2;
-  static const Color surfaceContainerHigh     = Color(0xFFF5E6CF);
+  static const Color surfaceContainerHigh     = Color(0xFFEBE8F6);
   static const Color surfaceContainerHighest  = line;
 
   static const Color background     = paper;
@@ -88,8 +88,8 @@ class AppColors {
   // ── Neutrals ──────────────────────────────────────────────────────────────
   static const Color white   = Color(0xFFFFFFFF);
   static const Color black   = ink900;
-  static const Color grey100 = Color(0xFFF6F1E8);
-  static const Color grey300 = Color(0xFFE3DCCF);
+  static const Color grey100 = Color(0xFFF4F3F8);
+  static const Color grey300 = Color(0xFFE0DEE9);
   static const Color grey500 = Color(0xFF9A96AE);
   static const Color grey700 = Color(0xFF5A5672);
 

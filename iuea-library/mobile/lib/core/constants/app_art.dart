@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 /// 3D illustrations from 3dicons.co (CC0). For moments worth noticing: heroes,
-/// faculties, badges, empty states. Tappable UI uses `AppIcons`.
+/// topics, badges, empty states. Tappable UI uses `AppIcons`.
 enum Art {
   bookmark, bulb, calculator, calendar, chart, chat, clock, computer, explorer,
   fire, flash, folder, headphone, heart, lab, lock, mail, medal, megaphone, mic,
@@ -11,9 +11,8 @@ enum Art {
 
   String get asset => 'assets/art/$name.webp';
 
-  /// Illustration and tint for a faculty, category or podcast topic.
+  /// Illustration and tint for a book category or podcast topic.
   static ({Art art, Color tint}) forTopic(String topic) {
-    if (topic == 'IT') return forTopic('Computing');
     final t = topic.toLowerCase();
     for (final (keys, art, tint) in _topics) {
       if (keys.any(t.contains)) return (art: art, tint: tint);
@@ -28,7 +27,8 @@ enum Art {
     (['comput', 'technolog', 'information'],   Art.computer,   AppColors.teal100),
     (['engineer'],                             Art.setting,    AppColors.gold100),
     (['business', 'econom', 'financ'],         Art.money,      AppColors.violet100),
-    (['education', 'literature', 'fiction'],   Art.notebook,   AppColors.gold100),
+    (['fiction', 'literature', 'poet'],        Art.notebook,   AppColors.gold100),
+    (['education'],                            Art.target,     AppColors.teal100),
     (['math'],                                 Art.calculator, AppColors.orange100),
     (['philosoph'],                            Art.bulb,       AppColors.violet100),
     (['psycholog'],                            Art.puzzle,     AppColors.gold100),

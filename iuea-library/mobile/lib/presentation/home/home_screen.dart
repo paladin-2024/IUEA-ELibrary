@@ -6,6 +6,7 @@ import '../../core/constants/app_art.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../data/models/book_model.dart';
 import '../../providers/auth_provider.dart';
@@ -13,10 +14,6 @@ import '../../providers/book_provider.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/book_card.dart';
 import '../widgets/shimmer_card.dart';
-
-const _faculties = [
-  'Law', 'Medicine', 'Engineering', 'Business', 'IT', 'Education', 'Arts', 'Science',
-];
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -77,8 +74,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 AppErrorState(message: bp.error, onRetry: _reload)
               else ...[
                 const _QuickTiles(),
-                const _SectionTitle('Pick a faculty'),
-                const _FacultyRow(),
+                const _SectionTitle('Browse by topic'),
+                const _TopicRow(),
                 if (reading.length > 1) ...[
                   _SectionTitle('Also reading', onSeeAll: () => context.go('/library')),
                   for (final b in reading.skip(1).take(3)) _ReadingTile(book: b),
@@ -194,7 +191,7 @@ class _Hero extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      book?.title ?? 'Search the catalogue or start from your faculty.',
+                      book?.title ?? 'Search the catalogue or start from a topic you love.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.body.copyWith(color: AppColors.white),
@@ -274,15 +271,15 @@ class _QuickTiles extends StatelessWidget {
   );
 }
 
-class _FacultyRow extends StatelessWidget {
-  const _FacultyRow();
+class _TopicRow extends StatelessWidget {
+  const _TopicRow();
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),
     child: Row(children: [
-      for (final f in _faculties)
+      for (final f in AppStrings.topics)
         Padding(
           padding: const EdgeInsets.only(right: 10),
           child: SizedBox(
@@ -291,7 +288,7 @@ class _FacultyRow extends StatelessWidget {
               art:   Art.forTopic(f).art,
               tint:  Art.forTopic(f).tint,
               label: f,
-              onTap: () => context.push('/faculty/$f'),
+              onTap: () => context.push('/topic/$f'),
             ),
           ),
         ),

@@ -14,15 +14,15 @@ import '../widgets/book_card.dart';
 
 enum _SortOption { recent, popular, titleAZ }
 
-class FacultyScreen extends StatefulWidget {
-  final String facultyName;
-  const FacultyScreen({super.key, required this.facultyName});
+class TopicScreen extends StatefulWidget {
+  final String topic;
+  const TopicScreen({super.key, required this.topic});
 
   @override
-  State<FacultyScreen> createState() => _FacultyScreenState();
+  State<TopicScreen> createState() => _TopicScreenState();
 }
 
-class _FacultyScreenState extends State<FacultyScreen> {
+class _TopicScreenState extends State<TopicScreen> {
   final _repo = BookRepository(ApiService());
 
   List<BookModel> _books      = [];
@@ -40,7 +40,7 @@ class _FacultyScreenState extends State<FacultyScreen> {
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final books = await _repo.getBooksByFaculty(widget.facultyName);
+      final books = await _repo.getBooks(filters: {'category': widget.topic, 'limit': 40});
       if (mounted) setState(() { _books = books; _loading = false; });
     } catch (e) {
       if (mounted) setState(() { _error = e.toString(); _loading = false; });
@@ -61,7 +61,7 @@ class _FacultyScreenState extends State<FacultyScreen> {
     return list;
   }
 
-  ({Art art, Color tint}) get _topic => Art.forTopic(widget.facultyName);
+  ({Art art, Color tint}) get _look => Art.forTopic(widget.topic);
 
   String get _sortLabel {
     switch (_sort) {
@@ -76,19 +76,19 @@ class _FacultyScreenState extends State<FacultyScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: _topic.tint,
+        backgroundColor: _look.tint,
         elevation:       0,
         toolbarHeight:   76,
         actions: [Padding(
           padding: const EdgeInsets.only(right: 12),
-          child: ArtImage(_topic.art, size: 60, pop: true),
+          child: ArtImage(_look.art, size: 60, pop: true),
         )],
         leading: IconButton(
           icon: const Icon(AppIcons.arrowBack, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Faculty of ${widget.facultyName}',
+          widget.topic,
           style: AppTextStyles.h2,
           maxLines: 2,
         ),
@@ -108,7 +108,7 @@ class _FacultyScreenState extends State<FacultyScreen> {
 
   Widget _buildSubheader() {
     return Container(
-      color: _topic.tint,
+      color: _look.tint,
       padding: const EdgeInsets.fromLTRB(
           AppSpacing.md, 0, AppSpacing.sm, AppSpacing.sm),
       child: Row(
@@ -166,9 +166,9 @@ class _FacultyScreenState extends State<FacultyScreen> {
 
     if (books.isEmpty) {
       return AppEmptyState(
-        art:      Art.forTopic(widget.facultyName).art,
+        art:      Art.forTopic(widget.topic).art,
         title:    'Nothing here yet',
-        subtitle: 'New ${widget.facultyName} titles will show up on this shelf.',
+        subtitle: 'New ${widget.topic} titles will show up on this shelf.',
       );
     }
 

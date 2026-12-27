@@ -15,7 +15,7 @@ const _pages = <_PageData>[
     ground: AppColors.violet700, disc: AppColors.violet500, ink: AppColors.white,
     main: Art.notebook, left: Art.star, right: Art.explorer,
     title: 'Your library, everywhere',
-    body:  'Textbooks, research and stories in one place, on the bus or on campus.',
+    body:  'Novels, classics and big ideas in one place, on the bus or on the sofa.',
   ),
   (
     ground: AppColors.gold500, disc: AppColors.gold300, ink: AppColors.ink900,
@@ -26,7 +26,7 @@ const _pages = <_PageData>[
   (
     ground: AppColors.teal500, disc: AppColors.teal100, ink: AppColors.ink900,
     main: Art.bulb, left: Art.chat, right: Art.trophy,
-    title: 'Study with a partner',
+    title: 'Never read alone',
     body:  'Ask Usomi AI about the page you are on, and earn badges as you go.',
   ),
 ];

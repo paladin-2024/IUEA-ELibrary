@@ -527,33 +527,6 @@ class _BookDetailScreenState extends State<BookDetailScreen>
                                 .copyWith(color: AppColors.primary)),
                         ),
 
-                      // Faculty tags
-                      if (book.faculty.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Text('FACULTIES',
-                          style: AppTextStyles.label.copyWith(
-                              letterSpacing: 1.1, fontSize: 10,
-                              color: AppColors.textHint)),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6, runSpacing: 6,
-                          children: book.faculty
-                              .map((f) => Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color:        AppColors.tertiaryFixed,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                          color: AppColors.tertiaryFixedDim)),
-                                    child: Text(f,
-                                      style: AppTextStyles.label.copyWith(
-                                          color: AppColors.tertiary,
-                                          fontWeight: FontWeight.w600)),
-                                  ))
-                              .toList(),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -1064,10 +1037,6 @@ class _ReviewCard extends StatelessWidget {
                         ),
                       ],
                     ]),
-                    if (review.userFaculty != null)
-                      Text(review.userFaculty!,
-                        style: AppTextStyles.label.copyWith(
-                            color: AppColors.textHint, fontSize: 11)),
                   ]),
             ),
             Row(

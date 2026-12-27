@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,6 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
 import 'auth_widgets.dart';
 
@@ -28,7 +28,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl  = TextEditingController();
 
-  bool _showPw        = false;
   bool _googleLoading = false;
 
   @override
@@ -49,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final email = result.substring(7);
       context.push('/verify-email', extra: {'email': email});
     } else {
-      _showError(result);
+      showAuthMessage(context, result);
     }
   }
 
@@ -73,314 +72,91 @@ class _LoginScreenState extends State<LoginScreen> {
       if (result.success) {
         context.go(result.isNewUser ? '/onboarding' : '/home');
       } else {
-        _showError(auth.error ?? 'Google sign-in failed.');
+        showAuthMessage(context, auth.error ?? 'Google sign-in failed.');
       }
     } catch (e) {
       if (!mounted) return;
       final msg = e.toString();
       if (msg.contains('ApiException: 10') || msg.contains('DEVELOPER_ERROR')) {
-        _showError(
+        showAuthMessage(context,
           'Google sign-in not configured for this device. '
           'Add the SHA-1 fingerprint of this phone to Firebase Console, '
           'or sign in with email and password.');
       } else if (msg.contains('network_error') || msg.contains('SocketException')) {
-        _showError('No internet connection. Please check your network and try again.');
+        showAuthMessage(context, 'No internet connection. Please check your network and try again.');
       } else {
-        _showError('Google sign-in failed. Please try email sign-in instead.');
+        showAuthMessage(context, 'Google sign-in failed. Please try email sign-in instead.');
       }
     } finally {
       if (mounted) setState(() => _googleLoading = false);
     }
   }
 
-  void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content:         Text(msg),
-        backgroundColor: AppColors.error,
-        behavior:        SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.btnRadius)),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isLoading = context.watch<AuthProvider>().isLoading;
-    final bottom    = MediaQuery.of(context).padding.bottom;
+    final loading = context.watch<AuthProvider>().isLoading;
 
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical:   AppSpacing.lg,
-                ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // ── Logo ──────────────────────────────────────────────
-                      Container(
-                        width: 76, height: 76,
-                        decoration: const BoxDecoration(
-                          color: AppColors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color:  Color(0x1A14112B),
-                              blurRadius: 16,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Image.asset(
-                              'assets/images/usomi_mark.png',
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // ── App name + tagline ────────────────────────────────
-                      Text(
-                        'usomi',
-                        style: AppTextStyles.h2.copyWith(
-                          color: AppColors.textPrimary,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-
-                      // ── Welcome heading ───────────────────────────────────
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Welcome back',
-                          style: AppTextStyles.h1.copyWith(
-                            fontSize: 26,
-                            color:    AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Access your academic resources.',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // ── Email ─────────────────────────────────────────────
-                      const AuthFieldLabel('UNIVERSITY EMAIL'),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller:      _emailCtrl,
-                        keyboardType:    TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autocorrect:     false,
-                        style: AppTextStyles.body.copyWith(
-                          color: AppColors.textPrimary, height: 1),
-                        decoration: authInputDeco(
-                          hint:   'student.name@iuea.ac.ug',
-                          prefix: AppIcons.email,
-                        ),
-                        validator: (v) =>
-                          (v == null || !v.contains('@'))
-                            ? 'Enter a valid email'
-                            : null,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // ── Password label row ────────────────────────────────
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const AuthFieldLabel('PASSWORD'),
-                          TextButton(
-                            onPressed: () => context.push('/forgot-password'),
-                            style: TextButton.styleFrom(
-                              padding:      EdgeInsets.zero,
-                              minimumSize:  Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: Text(
-                              'Forgot password?',
-                              style: AppTextStyles.label.copyWith(
-                                color:      AppColors.primary,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller:      _passCtrl,
-                        obscureText:     !_showPw,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _submit(),
-                        style: AppTextStyles.body.copyWith(
-                          color: AppColors.textPrimary, height: 1),
-                        decoration: authInputDeco(
-                          hint:   '••••••••',
-                          prefix: AppIcons.lock,
-                          suffix: IconButton(
-                            icon: Icon(
-                              _showPw
-                                ? AppIcons.eyeOff
-                                : AppIcons.eyeOn,
-                              size: 18,
-                              color: AppColors.textHint,
-                            ),
-                            onPressed: () => setState(() => _showPw = !_showPw),
-                          ),
-                        ),
-                        validator: (v) =>
-                          (v == null || v.length < 6)
-                            ? 'Minimum 6 characters'
-                            : null,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // ── Sign In button ────────────────────────────────────
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryContainer,
-                            foregroundColor: AppColors.onPrimary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: isLoading
-                            ? const SizedBox(
-                                width: 20, height: 20,
-                                child: CircularProgressIndicator(
-                                  color: AppColors.white, strokeWidth: 2))
-                            : Text('Sign In', style: AppTextStyles.button),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // ── OR divider ────────────────────────────────────────
-                      Row(children: [
-                        const Expanded(child: Divider(color: AppColors.border)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('or', style: AppTextStyles.label),
-                        ),
-                        const Expanded(child: Divider(color: AppColors.border)),
-                      ]),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // ── Google button ─────────────────────────────────────
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: OutlinedButton(
-                          onPressed: _googleLoading ? null : _googleSignInTap,
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.border),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: _googleLoading
-                            ? const SizedBox(
-                                width: 18, height: 18,
-                                child: CircularProgressIndicator(
-                                  color: AppColors.primary, strokeWidth: 2))
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/images/google_logo.png',
-                                    width: 18, height: 18,
-                                    errorBuilder: (_, __, ___) => const Icon(
-                                      AppIcons.language,
-                                      size: 18,
-                                      color: Color(0xFF4285F4),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    'Continue with Google',
-                                    style: AppTextStyles.body.copyWith(
-                                      color:    AppColors.textPrimary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-
-                      // ── Register link ─────────────────────────────────────
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text('New student? ',
-                            style: AppTextStyles.bodySmall),
-                          GestureDetector(
-                            onTap: () => context.go('/register'),
-                            child: Text(
-                              'Register here',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color:           AppColors.primary,
-                                fontWeight:      FontWeight.w600,
-                                decoration:      TextDecoration.underline,
-                                decorationColor: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+    return AuthScaffold(
+      ground:   AppColors.violet700,
+      disc:     AppColors.violet500,
+      ink:      AppColors.white,
+      art:      Art.notebook,
+      accent:   Art.star,
+      title:    'Welcome back',
+      subtitle: 'Your books kept your place.',
+      children: [
+        Form(
+          key: _formKey,
+          child: Column(children: [
+            AuthField(
+              controller:    _emailCtrl,
+              label:         'Email',
+              icon:          AppIcons.email,
+              keyboardType:  TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              validator:     validateEmail,
             ),
-
-            // ── Footer ──────────────────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.only(bottom: bottom + 12, top: 8),
-              child: Column(
-                children: [
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const AuthFooterLink('Privacy'),
-                      authFooterDot(),
-                      const AuthFooterLink('Terms'),
-                    ],
-                  ),
-                ],
-              ),
+            AuthField(
+              controller:    _passCtrl,
+              label:         'Password',
+              icon:          AppIcons.lock,
+              password:      true,
+              autofillHints: const [AutofillHints.password],
+              validator:     (v) => (v ?? '').isEmpty ? 'Enter your password' : null,
+              onSubmitted:   _submit,
             ),
-          ],
+          ]),
         ),
-      ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => context.push('/forgot-password'),
+            child:     const Text('Forgot password?'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        AuthButton(label: 'Sign in', loading: loading, onPressed: _submit),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _googleLoading ? null : _googleSignInTap,
+          style: OutlinedButton.styleFrom(
+            minimumSize:     const Size.fromHeight(58),
+            backgroundColor: AppColors.white,
+            foregroundColor: AppColors.ink900,
+            side:            const BorderSide(color: AppColors.border, width: 1.5),
+          ),
+          icon:  Image.asset('assets/images/google_logo.png', width: 20, height: 20),
+          label: Text('Continue with Google',
+            style: AppTextStyles.button.copyWith(fontSize: 16, color: AppColors.ink900)),
+        ),
+        const Spacer(),
+        const SizedBox(height: 16),
+        AuthSwitch(
+          question: 'New here?',
+          action:   'Create an account',
+          onTap:    () => context.push('/register'),
+        ),
+      ],
     );
   }
 }

@@ -71,13 +71,12 @@ class BookProvider extends ChangeNotifier {
   }
 
   // ── loadBooks (general browse/search) ────────────────────────────────────────
-  Future<void> loadBooks({String? category, String? language, String? faculty, int page = 1}) async {
+  Future<void> loadBooks({String? category, String? language, int page = 1}) async {
     _setLoading(true);
     try {
       _newestBooks = await _repo.getBooks(filters: {
         if (category != null) 'category': category,
         if (language != null) 'language': language,
-        if (faculty  != null) 'faculty':  faculty,
         'page': page,
       });
     } catch (e) {
@@ -88,14 +87,14 @@ class BookProvider extends ChangeNotifier {
   }
 
   // ── searchBooks ───────────────────────────────────────────────────────────────
-  Future<void> searchBooks(String query, {String? category, String? language, String? faculty}) async {
+  Future<void> searchBooks(String query, {String? category, String? language}) async {
     _searchLoading = true;
     _searchResults   = [];
     _externalResults = [];
     notifyListeners();
     try {
       final result = await _repo.searchBooks(query,
-        category: category, language: language, faculty: faculty);
+        category: category, language: language);
       _searchResults   = result['books']    as List<BookModel>;
       _externalResults = result['external'] as List<BookModel>;
     } catch (e) {

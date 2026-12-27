@@ -142,7 +142,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         fontSize: 26, color: AppColors.primary, height: 1.2)),
                     const SizedBox(height: 8),
                     Text(
-                      'Tailor how Usomi reaches out to you. Balance academic immersion with focus.',
+                      'Tailor how Usomi reaches out to you. Pick what is worth a ping.',
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary, height: 1.5)),
                     const SizedBox(height: 20),
@@ -238,7 +238,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   _AlertTile(
                     icon:     AppIcons.podcasts,
                     title:    'New podcasts',
-                    subtitle: 'Faculty discussions & lecture notes.',
+                    subtitle: 'New episodes from shows you follow.',
                     value:    _newPodcasts,
                     onChanged: (v) { setState(() => _newPodcasts = v); _scheduleSave(); },
                   ),

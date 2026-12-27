@@ -37,12 +37,11 @@ class BookRepository {
     String query, {
     String? category,
     String? language,
-    String? faculty,
     int page = 1,
   }) async {
     // Run server search and Google Books in parallel
     final results = await Future.wait([
-      _searchServer(query, category: category, language: language, faculty: faculty, page: page),
+      _searchServer(query, category: category, language: language, page: page),
       _searchGoogleBooks(query, category: category),
     ]);
 
@@ -71,7 +70,6 @@ class BookRepository {
     String query, {
     String? category,
     String? language,
-    String? faculty,
     int page = 1,
   }) async {
     try {
@@ -80,7 +78,6 @@ class BookRepository {
         'page': page,
         if (category != null) 'category': category,
         if (language != null) 'language': language,
-        if (faculty  != null) 'faculty':  faculty,
       });
       final books = (response.data['books'] as List<dynamic>)
           .map((b) => BookModel.fromJson(b as Map<String, dynamic>))
@@ -154,19 +151,12 @@ class BookRepository {
 
   // ── getBooksByAuthor ────────────────────────────────────────────────────────
   Future<List<BookModel>> getBooksByAuthor(String authorName) async {
-    final response = await _api.get(ApiConstants.books,
+    // /books ignores q; search matches titles too, so keep only this author's.
+    final response = await _api.get(ApiConstants.bookSearch,
         params: {'q': authorName, 'limit': 40});
     return (response.data['books'] as List<dynamic>)
         .map((b) => BookModel.fromJson(b as Map<String, dynamic>))
-        .toList();
-  }
-
-  // ── getBooksByFaculty ───────────────────────────────────────────────────────
-  Future<List<BookModel>> getBooksByFaculty(String facultyName) async {
-    final response = await _api.get(ApiConstants.books,
-        params: {'faculty': facultyName, 'limit': 40});
-    return (response.data['books'] as List<dynamic>)
-        .map((b) => BookModel.fromJson(b as Map<String, dynamic>))
+        .where((b) => b.author.toLowerCase().contains(authorName.toLowerCase()))
         .toList();
   }
 }

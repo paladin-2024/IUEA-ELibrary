@@ -592,11 +592,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen>
     // Tags / topics
     if (b.tags.isNotEmpty) {
       parts.add('Key topics covered in this book include: ${b.tags.take(8).join('; ')}.');
-    }
 
-    // Faculty relevance
-    if (b.faculty.isNotEmpty) {
-      parts.add('This book is relevant to the following fields: ${b.faculty.take(4).join(', ')}.');
     }
 
     // Rating

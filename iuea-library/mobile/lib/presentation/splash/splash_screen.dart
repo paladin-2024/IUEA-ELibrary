@@ -143,32 +143,9 @@ class _SplashScreenState extends State<SplashScreen>
                         children: [
                           const SizedBox(height: 48),
 
-                          // Logo badge
-                          Container(
-                            width:  120,
-                            height: 120,
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color:     Colors.black.withValues(alpha: 0.22),
-                                  blurRadius: 32,
-                                  offset:    const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Image.asset(
-                                  'assets/images/usomi_mark.png',
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 32),
+                          Image.asset('assets/images/usomi_mark_light.png',
+                            width: 148, height: 148, excludeFromSemantics: true),
+                          const SizedBox(height: 20),
 
                           // App name
                           Text(
@@ -218,7 +195,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     width:  double.infinity,
                                     height: 54,
                                     child: ElevatedButton(
-                                      onPressed: () => context.go('/login'),
+                                      onPressed: () => context.go('/register'),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: AppColors.white,
                                         foregroundColor: AppColors.primary,

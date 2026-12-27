@@ -9,14 +9,12 @@ import '../../providers/book_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../widgets/app_error_state.dart';
 import '../widgets/book_card.dart';
 
-const _categories = [
-  'All', 'Law', 'Medicine', 'Engineering', 'Business',
-  'IT', 'Education', 'Arts', 'Science',
-];
+const _categories = ['All', ...AppStrings.topics];
 const _languages = ['All', 'English', 'French', 'Arabic', 'Swahili', 'Luganda'];
 
 class SearchScreen extends StatefulWidget {
@@ -274,8 +272,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _emptyState() {
     const suggestions = [
-      'International Law', 'Clinical Medicine', 'Business Ethics',
-      'Computer Science', 'African Literature',
+      'Sherlock Holmes', 'African history', 'Philosophy',
+      'Love stories', 'Science',
     ];
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),

@@ -337,16 +337,6 @@ class _EpisodePlayerSheetState extends State<EpisodePlayerSheet>
                 ),
               ),
 
-            // ── Footer ───────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                'Usomi academic series',
-                style: const TextStyle(
-                  fontSize:      8,
-                  letterSpacing: 1.2,
-                  color:         AppColors.grey700)),
-            ),
           ],
         ),
       ),
