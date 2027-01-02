@@ -38,6 +38,6 @@ export function useOpenBook() {
   const show = (book, cover) => { qc.setQueryData(['book', book.id], (old) => old ?? { ...book, partial: true }); go(`/books/${book.id}`, cover); };
   return {
     opening: add.isPending ? add.variables.book.id : null,
-    open: (book, cover) => (book.isExternal && !book.gutenbergId ? add.mutate({ book }, { onSuccess: (saved) => show(saved, cover) }) : show(book, cover)),
+    open: (book, cover) => (book.source === 'archive' ? add.mutate({ book }, { onSuccess: (saved) => show(saved, cover) }) : show(book, cover)),
   };
 }

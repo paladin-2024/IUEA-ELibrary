@@ -81,7 +81,7 @@ export default function SiteLayout() {
       <Header />
       <main id="main" tabIndex={-1} className="outline-none"><Outlet /></main>
       <footer className="mx-auto mt-24 flex max-w-[1520px] flex-wrap items-center justify-between gap-4 px-4 pb-10 text-ink-500 sm:px-8">
-        <p className="text-balance">Books come from Project Gutenberg and public libraries. They are free to read and always will be.</p>
+        <p className="text-balance">Books come from Standard Ebooks, Project Gutenberg and public libraries. They are free to read and always will be.</p>
       </footer>
       <Player />
       <TabBar />

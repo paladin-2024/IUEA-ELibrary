@@ -112,7 +112,7 @@ export default function AdminPodcastsPage() {
         <button className="btn btn-quiet" disabled={sync.isPending} onClick={() => sync.mutate()}><Icon icon={RefreshIcon} /> {sync.isPending ? 'Checking' : 'Check for new episodes'}</button>
         <button className="btn btn-primary" onClick={() => setAdding(true)}>Add a podcast</button>
       </PageHeader>
-      <p className="mb-5 max-w-[65ch] text-ink-700">These shows come first in the app. Below them, readers also see what is popular on Apple Podcasts for each topic.</p>
+      <p className="mb-5 max-w-[65ch] text-ink-700">These shows come first in the app. Below them, readers also see what is popular on Apple Podcasts and Podcast Index for each topic.</p>
       <div className="mb-10 flex"><SearchBox label="Search shows" value={text} onChange={(v) => { setText(v); setPage(1); }} /></div>
       <section aria-label="Podcasts">
         <ListState query={shows} count={shows.data?.podcasts.length} empty={q ? <Empty art="zoom" title="No shows match" /> : <Empty art="headphone" title="No shows picked yet">Readers still see popular shows. Add the ones you want to put first.</Empty>}>
