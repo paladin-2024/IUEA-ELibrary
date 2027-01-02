@@ -19,6 +19,3 @@ jobs:
           curl -s -o /dev/null -w "%{http_code}" \
             --request POST \
             "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
-
-  # Vercel handles web deployment automatically via its GitHub integration.
-  # No action needed here — every push to main auto-deploys iuea-library/web.

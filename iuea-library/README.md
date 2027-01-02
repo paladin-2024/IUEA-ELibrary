@@ -137,7 +137,6 @@ Reading progress syncs across devices via the same API.
 | Cloudflare R2     | File storage          | 10 GB free              |
 | Gmail SMTP        | Email                 | Free                    |
 | Neon PostgreSQL   | Database              | Free tier (0.5 GB)      |
-| Vercel            | Web hosting           | Free hobby plan         |
 | Railway           | Backend hosting       | Free tier               |
 
 ## Tech Stack
