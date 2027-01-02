@@ -234,7 +234,7 @@ function startOf(book, epub, percent) {
     const item = epub.chapters.findIndex((c) => find(c.body));
     if (item >= 0) return { item, frac: 0, find };
   }
-  const first = epub.toc.find((c) => epub.chapters.some((ch) => ch.path === c.path));
+  const first = epub.toc.find((c) => !/^(title ?page|imprint|half ?title)/i.test(c.title) && epub.chapters.some((ch) => ch.path === c.path));
   if (!first) return { item: 0, frac: 0 };
   return { item: epub.chapters.findIndex((c) => c.path === first.path), frac: 0, find: (flow) => first.id && flow.querySelector(`[data-id="${CSS.escape(first.id)}"]`) };
 }
