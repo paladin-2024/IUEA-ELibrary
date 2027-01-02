@@ -73,6 +73,11 @@ public class StorageService {
         .getObjectRequest(g -> g.bucket(r2.bucket()).key(key))).url().toString();
   }
 
+  /** Where an upload sits on this machine, or null when uploads live in R2. */
+  public Path localFile(String key) {
+    return s3 == null ? Path.of(props.uploadsDir(), key).normalize() : null;
+  }
+
   public static String ext(String filename, String fallback) {
     if (filename == null || !filename.contains(".")) return fallback;
     return filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();

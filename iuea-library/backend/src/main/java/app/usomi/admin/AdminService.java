@@ -88,9 +88,10 @@ public class AdminService {
 
   public static final String TOP_BOOKS = """
       select up."bookId", count(*)::integer as sessions,
-             coalesce(b.title, 'Unknown') as title, coalesce(b.author, 'Unknown') as author
+             coalesce(b.title, 'Unknown') as title, coalesce(b.author, 'Unknown') as author,
+             b."coverUrl", b.category, b."gutenbergId"
       from "UserProgress" up left join "Book" b on b.id = up."bookId"
-      group by up."bookId", b.title, b.author order by sessions desc limit 10""";
+      group by up."bookId", b.id order by sessions desc limit 10""";
 
   public static final String LANG_DIST = """
       select lang as name, count(*)::integer as value

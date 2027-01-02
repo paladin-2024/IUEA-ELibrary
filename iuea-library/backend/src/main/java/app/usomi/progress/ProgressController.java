@@ -44,7 +44,7 @@ public class ProgressController {
     for (UserProgress p : rows) {
       Map<String, Object> m = toMap(p);
       Book b = byId.get(p.bookId);
-      m.put("book", b == null ? null : b.pick("id", "title", "author", "coverUrl", "category", "fileFormat", "fileUrl"));
+      m.put("book", b == null ? null : b.pick("id", "title", "author", "coverUrl", "category", "fileFormat", "fileUrl", "gutenbergId"));
       out.add(m);
     }
     return Map.of("progress", out);
