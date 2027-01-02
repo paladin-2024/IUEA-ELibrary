@@ -23,7 +23,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** RSS sync for stored podcasts, plus discovery from Apple's podcast charts and search. */
+/** RSS sync for stored podcasts, plus discovery from Apple's charts and search and Podcast Index's trending shows. */
 @Service
 public class PodcastService {
   private static final Logger log = LoggerFactory.getLogger(PodcastService.class);
@@ -58,13 +58,15 @@ public class PodcastService {
   private final FeedParser feeds;
   private final RestClient http;
   private final JsonMapper json;
+  private final PodcastIndex index;
   private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
 
-  public PodcastService(PodcastRepository podcasts, FeedParser feeds, RestClient http, JsonMapper json) {
+  public PodcastService(PodcastRepository podcasts, FeedParser feeds, RestClient http, JsonMapper json, PodcastIndex index) {
     this.podcasts = podcasts;
     this.feeds = feeds;
     this.http = http;
     this.json = json;
+    this.index = index;
   }
 
   /** Parse + upsert one feed. Returns the stored podcast, or null if the feed failed. */
@@ -114,7 +116,7 @@ public class PodcastService {
   public record Live(List<Map<String, Object>> shows, List<String> categories) {}
 
   /**
-   * Shows people actually listen to: Apple's chart for a topic, or a search when there is a term.
+   * Shows people actually listen to: Apple's chart and what is trending for a topic, or a search when there is a term.
    * shortcut: US chart only, add a country setting when readers ask for local shows.
    */
   @Cacheable(cacheNames = Caches.LIVE_PODCASTS, key = "#term + '|' + #category", unless = "#result.shows().isEmpty()")
@@ -122,16 +124,18 @@ public class PodcastService {
     try {
       return new Live(find(term, category), CATEGORIES);
     } catch (RuntimeException e) {
-      log.warn("[podcasts] Apple Podcasts is unavailable: {}", e.getMessage());
+      log.warn("[podcasts] no charts right now: {}", e.getMessage());
       return new Live(List.of(), CATEGORIES);
     }
   }
 
   /** Like {@link #live}, but an outage throws, so the admin is not told that nothing matched. */
   public List<Map<String, Object>> find(String term, String category) {
-    JsonNode found = term.isBlank() ? chart(GENRES.getOrDefault(category, GENRES.get("Books"))) : searchShows(term);
+    List<JsonNode> found = new ArrayList<>();
+    if (term.isBlank()) found.addAll(popular(GENRES.containsKey(category) ? category : "Books"));
+    else searchShows(term).path("results").forEach(found::add);
     List<CompletableFuture<Map<String, Object>>> jobs = new ArrayList<>();
-    for (JsonNode show : found.path("results")) {
+    for (JsonNode show : found) {
       jobs.add(CompletableFuture.supplyAsync(() -> toShow(show, category), pool)
           .completeOnTimeout(null, LIVE_BUDGET_MS, TimeUnit.MILLISECONDS));
     }
@@ -158,6 +162,21 @@ public class PodcastService {
 
   private static String appleId(String id) {
     return id.substring("itunes".length());
+  }
+
+  /** Apple's chart, then shows only Podcast Index has. Either one can be down without emptying the page. */
+  private List<JsonNode> popular(String topic) {
+    var trending = CompletableFuture.supplyAsync(() -> index.trending(topic), pool);
+    Map<Long, JsonNode> shows = new LinkedHashMap<>();
+    RuntimeException outage = null;
+    try {
+      chart(GENRES.get(topic)).path("results").forEach(s -> shows.put(s.path("collectionId").asLong(), s));
+    } catch (RuntimeException e) {
+      outage = e;
+    }
+    trending.join().forEach(s -> shows.putIfAbsent(s.path("collectionId").asLong(), s));
+    if (shows.isEmpty() && outage != null) throw outage;
+    return List.copyOf(shows.values());
   }
 
   private JsonNode chart(int genre) {
