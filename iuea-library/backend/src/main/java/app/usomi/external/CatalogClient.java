@@ -19,7 +19,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriUtils;
 import tools.jackson.databind.JsonNode;
 
-/** Free books from Project Gutenberg and Internet Archive's library scans, shaped like our Book model. */
+/** Free books from Project Gutenberg, Standard Ebooks and Internet Archive's library scans, shaped like our Book model. */
 @Component
 public class CatalogClient {
   private static final Logger log = LoggerFactory.getLogger(CatalogClient.class);
@@ -28,11 +28,13 @@ public class CatalogClient {
 
   private final RestClient http;
   private final GutenbergCatalog gutenberg;
+  private final StandardCatalog standard;
   private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
 
-  public CatalogClient(RestClient http, GutenbergCatalog gutenberg) {
+  public CatalogClient(RestClient http, GutenbergCatalog gutenberg, StandardCatalog standard) {
     this.http = http;
     this.gutenberg = gutenberg;
+    this.standard = standard;
   }
 
   /** Every result opens in the app: Gutenberg from our own catalogue first, then Archive. Cached per query. */
@@ -41,6 +43,7 @@ public class CatalogClient {
     var archive = CompletableFuture.supplyAsync(() -> safe(() -> searchArchive(query)), pool)
         .completeOnTimeout(List.of(), ARCHIVE_BUDGET_MS, TimeUnit.MILLISECONDS);
     List<Map<String, Object>> merged = new ArrayList<>(searchGutenberg(query));
+    merged.addAll(standard.searchOthers(query, 10));
     merged.addAll(archive.join());
     return dedupByTitleAndAuthor(merged);
   }
@@ -57,8 +60,20 @@ public class CatalogClient {
     return gutenberg.size();
   }
 
+  public int standardSize() {
+    return standard.size();
+  }
+
   public Map<String, Object> gutenbergBook(int id) {
     return gutenberg.byId(id);
+  }
+
+  public Map<String, Object> standardBook(String id) {
+    return standard.byId(id);
+  }
+
+  public Map<String, Object> standardBookByFile(String fileUrl) {
+    return standard.byFile(fileUrl);
   }
 
   /**

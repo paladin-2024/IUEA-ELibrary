@@ -58,9 +58,11 @@ public abstract class IntegrationTest {
   @BeforeEach
   void cleanDatabase() {
     jdbc.execute("truncate \"Review\", \"BorrowRequest\", \"Collection\", \"ChatSession\", \"UserProgress\", "
-        + "\"AudioCache\", \"CatalogBook\", \"Podcast\", \"Book\", \"User\" cascade");
+        + "\"AudioCache\", \"CatalogBook\", \"StandardBook\", \"Podcast\", \"Book\", \"User\" cascade");
     Mockito.when(catalog.searchAll(Mockito.anyString())).thenReturn(List.of());
     Mockito.when(catalog.gutenbergBook(Mockito.anyInt())).thenReturn(null);
+    Mockito.when(catalog.standardBook(Mockito.any())).thenReturn(null);
+    Mockito.when(catalog.standardBookByFile(Mockito.any())).thenReturn(null);
     Mockito.when(catalog.classics()).thenReturn(List.of());
     Mockito.when(podcastService.live(Mockito.anyString(), Mockito.anyString()))
         .thenReturn(new PodcastService.Live(List.of(), List.of("All")));

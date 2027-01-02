@@ -12,6 +12,8 @@ public interface BookRepository extends JpaRepository<Book, String> {
 
   Optional<Book> findFirstByArchiveId(String archiveId);
 
+  Optional<Book> findFirstByFileUrl(String fileUrl);
+
   Optional<Book> findFirstByIsbn(String isbn);
 
   long countByIsActiveTrue();
