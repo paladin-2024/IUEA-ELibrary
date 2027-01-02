@@ -2,8 +2,6 @@ class UserModel {
   final String       id;
   final String       name;
   final String       email;
-  final String?      studentId;
-  final String?      faculty;
   final String       role;                   // student | staff | admin
   final List<String> preferredLanguages;
   final String?      avatar;                 // R2 URL
@@ -14,8 +12,6 @@ class UserModel {
     required this.id,
     required this.name,
     required this.email,
-    this.studentId,
-    this.faculty,
     this.role                = 'student',
     this.preferredLanguages  = const ['English'],
     this.avatar,
@@ -28,8 +24,6 @@ class UserModel {
       id:   json['_id']   as String? ?? json['id'] as String,
       name:  json['name']  as String,
       email: json['email'] as String,
-      studentId: json['studentId'] as String?,
-      faculty:   json['faculty']   as String?,
       role: json['role'] as String? ?? 'student',
       preferredLanguages: (json['preferredLanguages'] as List<dynamic>?)
               ?.cast<String>() ??
@@ -44,8 +38,6 @@ class UserModel {
     '_id':               id,
     'name':              name,
     'email':             email,
-    if (studentId != null)    'studentId':    studentId,
-    if (faculty   != null)    'faculty':      faculty,
     'role':              role,
     'preferredLanguages': preferredLanguages,
     if (avatar       != null) 'avatar':       avatar,

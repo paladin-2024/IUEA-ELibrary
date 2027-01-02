@@ -1,9 +1,10 @@
+import '../../core/constants/app_spacing.dart';
 import 'package:flutter/material.dart';
-import 'package:iuea_library/core/constants/app_icons.dart';
-import 'package:go_router/go_router.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../widgets/app_error_state.dart';
+import '../widgets/loading_widget.dart';
 import '../../data/models/streak_model.dart';
 import '../../data/repositories/streak_repository.dart';
 import '../../data/services/api_service.dart';
@@ -36,47 +37,43 @@ class _StreaksScreenState extends State<StreaksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final data = _data;
     return Scaffold(
-      backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation:       0,
-        leading: IconButton(
-          icon: const Icon(AppIcons.arrowBack, size: 18, color: AppColors.textPrimary),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('Streaks & Badges', style: AppTextStyles.h2.copyWith(fontSize: 18)),
-      ),
+      appBar: AppBar(title: const Text('Streaks and badges')),
       body: _loading
-        ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-        : _error != null || _data == null
-          ? AppErrorState(
-              icon: AppIcons.fire,
-              message: _error,
-              onRetry: _load,
-            )
-          : RefreshIndicator(
-              color:     AppColors.primary,
-              onRefresh: _load,
-              child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          ? const LoadingWidget()
+          : data == null
+              ? AppErrorState(art: Art.fire, message: _error, onRetry: _load)
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
                     children: [
-                      _StreakHero(data: _data!),
-                      const SizedBox(height: 16),
-                      _XpCard(data: _data!),
-                      const SizedBox(height: 12),
-                      _GoalCard(data: _data!),
-                      const SizedBox(height: 20),
-                      Text('Badges',
-                        style: AppTextStyles.h2.copyWith(fontSize: 18)),
-                      const SizedBox(height: 12),
-                      _BadgeGrid(badges: _data!.allBadges),
+                      _StreakHero(data: data),
+                      const SizedBox(height: 24),
+                      Row(children: [
+                        Expanded(child: Text('Level ${data.level}', style: AppTextStyles.h2)),
+                        Text('${100 - data.xpProgress} points to level ${data.level + 1}', style: AppTextStyles.body),
+                      ]),
+                      const SizedBox(height: 10),
+                      LinearProgressIndicator(
+                        value: data.xpProgress / 100, minHeight: 12, borderRadius: BorderRadius.circular(6)),
+                      const SizedBox(height: 32),
+                      if (data.allBadges.any((b) => b.earned)) ...[
+                        Text('Earned', style: AppTextStyles.h2),
+                        const SizedBox(height: 14),
+                        Wrap(spacing: 12, runSpacing: 16, children: [
+                          for (final b in data.allBadges.where((b) => b.earned)) _Earned(badge: b)]),
+                        const SizedBox(height: 32),
+                      ],
+                      if (data.allBadges.any((b) => !b.earned)) ...[
+                        Text('Still to earn', style: AppTextStyles.h2),
+                        const SizedBox(height: 6),
+                        for (final b in data.allBadges.where((b) => !b.earned)) _ToEarn(badge: b),
+                      ],
                     ],
                   ),
                 ),
-          ),
     );
   }
 }
@@ -87,201 +84,65 @@ class _StreakHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hours = data.totalReadingMinutes ~/ 60, days = data.currentStreak;
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 24, 12, 24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF8A1228), Color(0xFF1E3A5F)],
-          begin: Alignment.topLeft,
-          end:   Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          Text(data.currentStreak >= 30 ? '🔥' : data.currentStreak >= 7 ? '⚡' : '🔥',
-            style: const TextStyle(fontSize: 48)),
-          const SizedBox(height: 8),
-          Text('${data.currentStreak}',
-            style: AppTextStyles.h1.copyWith(
-              fontSize: 56, color: Colors.white, fontWeight: FontWeight.w800)),
-          Text('day streak${data.currentStreak != 1 ? "s" : ""}',
-            style: AppTextStyles.body.copyWith(color: Colors.white70)),
-          if (data.lastReadDate != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Last read ${_formatDate(data.lastReadDate!)}',
-              style: AppTextStyles.label.copyWith(color: Colors.white54, fontSize: 12),
-            ),
-          ],
-          const SizedBox(height: 20),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _StatCol('${data.longestStreak}', 'Longest'),
-            _StatCol('${data.totalXp}', 'Total XP'),
-            _StatCol(
-              '${data.totalReadingMinutes ~/ 60}h ${data.totalReadingMinutes % 60}m',
-              'Time Read',
-            ),
+        color: AppColors.violet700, borderRadius: BorderRadius.circular(AppRadius.xxxl)),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$days', style: AppTextStyles.display.copyWith(fontSize: 72, height: 1, color: AppColors.white)),
+            Text(days == 1 ? 'day in a row' : 'days in a row',
+              style: AppTextStyles.h3.copyWith(color: AppColors.white)),
+            const SizedBox(height: 14),
+            Text('Best run: ${data.longestStreak} ${data.longestStreak == 1 ? 'day' : 'days'}\n${hours > 0 ? '$hours ${hours == 1 ? 'hour' : 'hours'}'
+                : '${data.totalReadingMinutes} minutes'} read so far.',
+              style: AppTextStyles.body.copyWith(color: AppColors.white)),
           ]),
-        ],
-      ),
-    );
-  }
-
-  String _formatDate(DateTime d) =>
-    '${d.day}/${d.month}/${d.year}';
-}
-
-class _StatCol extends StatelessWidget {
-  final String value;
-  final String label;
-  const _StatCol(this.value, this.label);
-
-  @override
-  Widget build(BuildContext context) => Column(children: [
-    Text(value, style: AppTextStyles.h2.copyWith(
-      fontSize: 20, color: Colors.white, fontWeight: FontWeight.w700)),
-    Text(label,  style: AppTextStyles.label.copyWith(color: Colors.white60, fontSize: 12)),
-  ]);
-}
-
-class _XpCard extends StatelessWidget {
-  final StreakModel data;
-  const _XpCard({required this.data});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color:        AppColors.white,
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0,2))],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('Level ${data.level}',
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-          Text('${data.xpProgress}/100 XP to Level ${data.level + 1}',
-            style: AppTextStyles.label.copyWith(color: AppColors.textSecondary)),
-        ]),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value:           data.xpProgress / 100,
-            minHeight:       10,
-            backgroundColor: AppColors.grey100,
-            valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-          ),
         ),
-      ],
-    ),
-  );
-}
-
-class _GoalCard extends StatelessWidget {
-  final StreakModel data;
-  const _GoalCard({required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    final goalMinutes = data.readingGoal * 60;
-    final progress    = (data.totalReadingMinutes / goalMinutes).clamp(0.0, 1.0);
-    final pct         = (progress * 100).round();
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color:        AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0,2))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('Monthly Reading Goal',
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-            Text('$pct%',
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.primary, fontWeight: FontWeight.w700)),
-          ]),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value:           progress,
-              minHeight:       10,
-              backgroundColor: AppColors.grey100,
-              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${data.totalReadingMinutes ~/ 60}h ${data.totalReadingMinutes % 60}m read · Goal: ${data.readingGoal} hours',
-            style: AppTextStyles.label.copyWith(color: AppColors.textSecondary),
-          ),
-        ],
-      ),
+        ArtImage(days >= 30 ? Art.trophy : days >= 7 ? Art.flash : Art.fire, size: 136, pop: true),
+      ]),
     );
   }
 }
 
-class _BadgeGrid extends StatelessWidget {
-  final List<BadgeModel> badges;
-  const _BadgeGrid({required this.badges});
-
-  @override
-  Widget build(BuildContext context) => GridView.builder(
-    shrinkWrap:  true,
-    physics:     const NeverScrollableScrollPhysics(),
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount:   3,
-      crossAxisSpacing: 10,
-      mainAxisSpacing:  10,
-      childAspectRatio: 0.9,
-    ),
-    itemCount: badges.length,
-    itemBuilder: (_, i) => _BadgeTile(badge: badges[i]),
-  );
-}
-
-class _BadgeTile extends StatelessWidget {
+class _Earned extends StatelessWidget {
   final BadgeModel badge;
-  const _BadgeTile({required this.badge});
+  const _Earned({required this.badge});
 
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: badge.earned ? 1.0 : 0.4,
-    child: Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color:        badge.earned ? AppColors.white : AppColors.grey100,
-        border:       Border.all(
-          color: badge.earned ? AppColors.primary.withValues(alpha: 0.3) : AppColors.grey300),
-        borderRadius: BorderRadius.circular(14),
+  Widget build(BuildContext context) => SizedBox(
+    width: 104,
+    child: Column(children: [
+      Container(
+        width: 96, height: 96, alignment: Alignment.center,
+        decoration: const BoxDecoration(color: AppColors.gold100, shape: BoxShape.circle),
+        child: ArtImage(Art.forBadge(badge.id), size: 68)),
+      const SizedBox(height: 8),
+      Text(badge.label, textAlign: TextAlign.center, style: AppTextStyles.label.copyWith(color: AppColors.ink900)),
+    ]),
+  );
+}
+
+class _ToEarn extends StatelessWidget {
+  final BadgeModel badge;
+  const _ToEarn({required this.badge});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Row(children: [
+      Opacity(opacity: 0.55, child: ArtImage(Art.forBadge(badge.id), size: 48)),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(badge.label, style: AppTextStyles.h3.copyWith(fontSize: 16)),
+          Text(badge.desc, style: AppTextStyles.bodySmall),
+        ]),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(badge.emoji, style: const TextStyle(fontSize: 28)),
-          const SizedBox(height: 6),
-          Text(badge.label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(
-              fontWeight: FontWeight.w700, fontSize: 11, color: AppColors.textPrimary),
-            maxLines: 2, overflow: TextOverflow.ellipsis),
-          if (badge.earned) ...[
-            const SizedBox(height: 4),
-            Text('+${badge.xp} XP',
-              style: AppTextStyles.label.copyWith(
-                color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w700)),
-          ],
-        ],
-      ),
-    ),
+      const SizedBox(width: 12),
+      Text('${badge.xp} points', style: AppTextStyles.label),
+    ]),
   );
 }

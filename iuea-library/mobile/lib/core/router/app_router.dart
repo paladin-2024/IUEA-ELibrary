@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iuea_library/core/constants/app_art.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +10,6 @@ import '../../presentation/auth/login_screen.dart';
 import '../../presentation/auth/register_screen.dart';
 import '../../presentation/auth/forgot_password_screen.dart';
 import '../../presentation/auth/otp_verification_screen.dart';
-import '../../presentation/auth/language_setup_screen.dart';
 import '../../presentation/onboarding/onboarding_screen.dart';
 import '../../presentation/home/home_screen.dart';
 import '../../presentation/search/search_screen.dart';
@@ -23,20 +23,17 @@ import '../../presentation/podcasts/podcast_detail_screen.dart';
 import '../../presentation/profile/profile_screen.dart';
 import '../../presentation/profile/preferences_screen.dart';
 import '../../presentation/profile/streaks_screen.dart';
-import '../../presentation/library/my_loans_screen.dart';
 import '../../presentation/notifications/notifications_screen.dart';
-import '../../presentation/profile/language_prefs_screen.dart';
 import '../../presentation/book/author_screen.dart';
-import '../../presentation/library/faculty_screen.dart';
+import '../../presentation/library/topic_screen.dart';
 import '../../presentation/reader/widgets/chatbot_sheet.dart';
 import '../../presentation/widgets/mini_player.dart';
 import 'package:provider/provider.dart';
-import '../../providers/chat_provider.dart';
 import '../../providers/reader_provider.dart';
 import '../../providers/podcast_provider.dart';
 
 // ── Auth routes (no shell) ────────────────────────────────────────────────────
-const _authRoutes = {'/login', '/register', '/forgot-password', '/verify-email', '/onboarding', '/language-setup', '/splash'};
+const _authRoutes = {'/login', '/register', '/forgot-password', '/verify-email', '/onboarding', '/splash'};
 
 bool _isAuthRoute(String loc) => _authRoutes.any(loc.startsWith);
 
@@ -78,12 +75,10 @@ class AppRouter {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           return OtpVerificationScreen(
             email:           extra['email'] as String? ?? '',
-            isPasswordReset: extra['isPasswordReset'] == true,
           );
         },
       ),
       GoRoute(path: '/onboarding',      builder: (_, __) => const OnboardingScreen()),
-      GoRoute(path: '/language-setup',  builder: (_, __) => const LanguageSetupScreen()),
 
       // ── Main shell (5-tab bottom nav) ────────────────────────────────────
       ShellRoute(
@@ -99,10 +94,6 @@ class AppRouter {
                 path:    'downloads',
                 builder: (_, __) => const DownloadsScreen(),
               ),
-              GoRoute(
-                path:    'loans',
-                builder: (_, __) => const MyLoansScreen(),
-              ),
             ],
           ),
           GoRoute(path: '/podcasts', builder: (_, __) => const PodcastsHomeScreen()),
@@ -117,10 +108,6 @@ class AppRouter {
               GoRoute(
                 path:    'streaks',
                 builder: (_, __) => const StreaksScreen(),
-              ),
-              GoRoute(
-                path:    'language',
-                builder: (_, __) => const LanguagePrefsScreen(),
               ),
             ],
           ),
@@ -155,9 +142,9 @@ class AppRouter {
         ),
       ),
       GoRoute(
-        path:    '/faculty/:name',
-        builder: (_, state) => FacultyScreen(
-          facultyName: state.pathParameters['name']!,
+        path:    '/topic/:name',
+        builder: (_, state) => TopicScreen(
+          topic: state.pathParameters['name']!,
         ),
       ),
     ],
@@ -191,7 +178,16 @@ class _MainShellState extends State<_MainShell> {
     return Scaffold(
       body: Column(
         children: [
-          Expanded(child: widget.child),
+          Expanded(child: Stack(fit: StackFit.expand, children: [
+            widget.child,
+            // The bar has no edge of its own, so the page fades out above it.
+            Positioned(
+              left: 0, right: 0, bottom: 0, height: 28,
+              child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                stops: const [0, 0.9], colors: [AppColors.surface.withValues(alpha: 0), AppColors.surface])))),
+            ),
+          ])),
           const MiniPlayer(),
         ],
       ),
@@ -202,58 +198,24 @@ class _MainShellState extends State<_MainShell> {
           return Padding(
             padding: EdgeInsets.only(bottom: miniVisible ? 68.0 : 0.0),
             child: FloatingActionButton(
-              onPressed: () {
-                final chat = context.read<ChatProvider>();
-                showModalBottomSheet(
-                  context:            context,
-                  isScrollControlled: true,
-                  backgroundColor:    Colors.transparent,
-                  builder: (_) => MultiProvider(
-                    providers: [
-                      ChangeNotifierProvider.value(value: chat),
-                      ChangeNotifierProvider.value(value: reader),
-                    ],
-                    child: const ChatbotSheet(bookId: '__general__'),
-                  ),
-                );
-              },
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              tooltip: 'Ask AI',
-              child: const Icon(AppIcons.aiSparkle),
+              onPressed: () => showUsomiChat(context, '__general__'),
+              backgroundColor: AppColors.white,
+              shape:   const CircleBorder(side: BorderSide(color: AppColors.border)),
+              tooltip: 'Ask Usomi AI',
+              child: const ArtImage(Art.chat, size: 44),
             ),
           );
         },
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: (i) => context.go(_tabs[i]),
-        items: const [
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.home),
-            activeIcon: Icon(AppIcons.home),
-            label:      'Home',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.search),
-            activeIcon: Icon(AppIcons.search),
-            label:      'Search',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.library),
-            activeIcon: Icon(AppIcons.library),
-            label:      'My Books',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.headphones),
-            activeIcon: Icon(AppIcons.headphones),
-            label:      'Podcasts',
-          ),
-          BottomNavigationBarItem(
-            icon:       Icon(AppIcons.personOutline),
-            activeIcon: Icon(AppIcons.person),
-            label:      'Profile',
-          ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: currentIndex,
+        onDestinationSelected: (i) => context.go(_tabs[i]),
+        destinations: const [
+          NavigationDestination(icon: Icon(AppIcons.home),       label: 'Home'),
+          NavigationDestination(icon: Icon(AppIcons.search),     label: 'Search'),
+          NavigationDestination(icon: Icon(AppIcons.library),    label: 'My Books'),
+          NavigationDestination(icon: Icon(AppIcons.headphones), label: 'Podcasts'),
+          NavigationDestination(icon: Icon(AppIcons.person),     label: 'Profile'),
         ],
       ),
     );

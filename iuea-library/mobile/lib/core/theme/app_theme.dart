@@ -11,17 +11,17 @@ class AppTheme {
     return ThemeData(
       useMaterial3:            true,
       scaffoldBackgroundColor: AppColors.surface,
-      textTheme: ThemeData.light().textTheme.apply(fontFamily: 'Inter').copyWith(
-        displayLarge:  const TextStyle(fontFamily: 'PlayfairDisplay', fontWeight: FontWeight.w700),
-        displayMedium: const TextStyle(fontFamily: 'PlayfairDisplay', fontWeight: FontWeight.w700),
-        displaySmall:  const TextStyle(fontFamily: 'PlayfairDisplay', fontWeight: FontWeight.w700),
-        headlineLarge: const TextStyle(fontFamily: 'PlayfairDisplay', fontWeight: FontWeight.w700),
-        headlineMedium:const TextStyle(fontFamily: 'PlayfairDisplay', fontWeight: FontWeight.w700),
-        headlineSmall: const TextStyle(fontFamily: 'PlayfairDisplay', fontWeight: FontWeight.w700),
+      textTheme: ThemeData.light().textTheme.apply(fontFamily: 'DMSans').copyWith(
+        displayLarge:  const TextStyle(fontFamily: 'Unbounded', fontWeight: FontWeight.w700),
+        displayMedium: const TextStyle(fontFamily: 'Unbounded', fontWeight: FontWeight.w700),
+        displaySmall:  const TextStyle(fontFamily: 'Unbounded', fontWeight: FontWeight.w700),
+        headlineLarge: const TextStyle(fontFamily: 'Unbounded', fontWeight: FontWeight.w700),
+        headlineMedium:const TextStyle(fontFamily: 'Unbounded', fontWeight: FontWeight.w700),
+        headlineSmall: const TextStyle(fontFamily: 'Unbounded', fontWeight: FontWeight.w700),
       ),
       colorScheme: ColorScheme(
         brightness:        Brightness.light,
-        primary:           AppColors.primary,  // #8A1228 — IUEA brand maroon
+        primary:           AppColors.primary,
         onPrimary:         AppColors.onPrimary,
         primaryContainer:  AppColors.primaryContainer,
         onPrimaryContainer: AppColors.onPrimaryContainer,
@@ -46,29 +46,30 @@ class AppTheme {
 
       // AppBar
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surfaceContainerLow,
+        backgroundColor: AppColors.surface,
         foregroundColor: AppColors.onSurface,
+        surfaceTintColor: Colors.transparent,
         elevation:       0,
         centerTitle:     false,
         titleTextStyle: const TextStyle(
-          fontFamily:  'Inter',
+          fontFamily:  'Unbounded',
           fontSize:    17,
-          fontWeight:  FontWeight.w600,
+          fontWeight:  FontWeight.w700,
           color:       AppColors.onSurface,
         ),
-        iconTheme: const IconThemeData(color: AppColors.primaryContainer),
+        iconTheme: const IconThemeData(color: AppColors.ink900),
       ),
 
-      // ElevatedButton — #7B0D1E maroon fill
+      // ElevatedButton — violet pill
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor:         AppColors.primaryContainer,
           foregroundColor:         AppColors.onPrimary,
           disabledBackgroundColor: AppColors.primaryFixed,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          padding:   const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: const StadiumBorder(),
+          // Height from minimumSize, not padding: fixed-height buttons would clip their label.
+          minimumSize: const Size(64, 50),
+          padding:   const EdgeInsets.symmetric(horizontal: 26),
           textStyle: AppTextStyles.button,
           elevation: 0,
         ),
@@ -78,11 +79,12 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
-          side:  const BorderSide(color: AppColors.primary),
+          side:  const BorderSide(color: AppColors.primary, width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.btnRadius),
           ),
-          padding:   const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const Size(64, 50),
+          padding:   const EdgeInsets.symmetric(horizontal: 24),
           textStyle: AppTextStyles.button.copyWith(color: AppColors.primary),
         ),
       ),
@@ -98,10 +100,10 @@ class AppTheme {
         ),
       ),
 
-      // Input fields — maroon focus border
+      // Input fields — white, violet focus ring
       inputDecorationTheme: InputDecorationTheme(
         filled:    true,
-        fillColor: AppColors.background,
+        fillColor: AppColors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
           borderSide:   const BorderSide(color: AppColors.border),
@@ -123,31 +125,39 @@ class AppTheme {
         labelStyle:     AppTextStyles.body.copyWith(color: AppColors.textSecondary),
       ),
 
-      // Card — 12px radius, white
+      // Card — 20px radius, white, flat
       cardTheme: CardThemeData(
-        elevation:        2,
-        color:            AppColors.background,
+        elevation:        0,
+        color:            AppColors.white,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         ),
       ),
 
-      // BottomNavigationBar — maroon selected
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        selectedItemColor:    AppColors.primary,
-        unselectedItemColor:  AppColors.textSecondary,
-        backgroundColor:      AppColors.background,
-        type:                 BottomNavigationBarType.fixed,
-        elevation:            8,
-        selectedLabelStyle:   TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: TextStyle(fontSize: 11),
+      // NavigationBar — no band and no pill: icons sit on the page, the active one turns violet and bold
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor:  Colors.transparent,
+        elevation:        0,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor:   Colors.transparent,
+        height:           68,
+        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+          size:  24,
+          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.ink500,
+        )),
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => AppTextStyles.label.copyWith(
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.ink500,
+        )),
       ),
 
       // Chips
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surfaceContainerLow,
+        backgroundColor: AppColors.white,
         selectedColor:   AppColors.primary,
+        side:            const BorderSide(color: AppColors.border),
         labelStyle:      AppTextStyles.label.copyWith(color: AppColors.primary),
         padding:         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         shape: RoundedRectangleBorder(
@@ -165,7 +175,7 @@ class AppTheme {
       // ProgressIndicator
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color:            AppColors.primary,
-        linearTrackColor: AppColors.border,
+        linearTrackColor: AppColors.violet100,
       ),
     );
   }
@@ -175,7 +185,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3:            true,
       scaffoldBackgroundColor: AppColors.backgroundDark,
-      textTheme:               ThemeData.dark().textTheme.apply(fontFamily: 'Inter'),
+      textTheme:               ThemeData.dark().textTheme.apply(fontFamily: 'DMSans'),
       colorScheme: ColorScheme.fromSeed(
         seedColor:  AppColors.primaryLight,
         primary:    AppColors.primaryLight,
@@ -194,7 +204,7 @@ class AppTheme {
         elevation:       0,
         centerTitle:     false,
         titleTextStyle: const TextStyle(
-          fontFamily:  'Inter',
+          fontFamily:  'DMSans',
           fontSize:    18,
           fontWeight:  FontWeight.w600,
           color:       AppColors.white,
@@ -208,7 +218,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.btnRadius),
           ),
-          padding:   const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const Size(64, 50),
+          padding:   const EdgeInsets.symmetric(horizontal: 24),
           textStyle: AppTextStyles.button,
           elevation: 0,
         ),

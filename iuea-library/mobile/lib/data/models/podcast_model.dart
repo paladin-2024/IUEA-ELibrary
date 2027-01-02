@@ -22,16 +22,14 @@ class EpisodeModel {
       description: json['description'] as String? ?? '',
       audioUrl:    json['audioUrl']    as String,
       duration:    (json['duration']   as num?)?.toInt() ?? 0,
-      publishedAt: json['publishedAt'] != null
-          ? DateTime.parse(json['publishedAt'] as String)
-          : null,
+      publishedAt: DateTime.tryParse('${json['publishedAt'] ?? json['publishDate'] ?? ''}'),
     );
   }
 
-  String get durationFormatted {
-    final m = duration ~/ 60;
-    final s = duration  % 60;
-    return '$m:${s.toString().padLeft(2, '0')}';
+  /// "48 min" or "1 h 12 min".
+  String get length {
+    final m = (duration / 60).ceil();
+    return m < 60 ? '$m min' : '${m ~/ 60} h ${m % 60} min';
   }
 }
 

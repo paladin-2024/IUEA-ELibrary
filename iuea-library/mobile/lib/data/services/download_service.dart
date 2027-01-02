@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/book_model.dart';
@@ -50,6 +49,10 @@ class DownloadedBook {
     fileSizeBytes: j['fileSizeBytes'] as int,
     downloadedAt:  DateTime.parse(j['downloadedAt'] as String),
   );
+
+  /// Enough of the book to open it without a connection.
+  BookModel toBook() => BookModel(
+    id: id, title: title, author: author, coverUrl: coverUrl, fileFormat: fileFormat);
 
   String get sizeLabel {
     if (fileSizeBytes < 1024 * 1024) {
@@ -118,13 +121,11 @@ class DownloadService {
     _progress[book.id] = 0.0;
     onProgress?.call(0.0);
 
-    final token = await const FlutterSecureStorage().read(key: 'jwt_token');
+    // No auth header: files live on public third-party hosts, which must never see the user's token.
+    // Written aside first, so an interrupted download never looks like a finished book.
     await _dio.download(
       url,
-      filePath,
-      options: Options(
-        headers: token != null ? {'Authorization': 'Bearer $token'} : null,
-      ),
+      '$filePath.part',
       onReceiveProgress: (received, total) {
         if (total > 0) {
           final pct = received / total;
@@ -136,6 +137,7 @@ class DownloadService {
 
     _progress.remove(book.id);
 
+    await File('$filePath.part').rename(filePath);
     final fileSize = await File(filePath).length();
     final entry    = DownloadedBook(
       id:            book.id,

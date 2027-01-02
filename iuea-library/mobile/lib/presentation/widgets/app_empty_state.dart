@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/constants/app_icons.dart';
+import '../../core/constants/app_art.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_text_styles.dart';
@@ -7,7 +7,7 @@ import '../../core/constants/app_text_styles.dart';
 class AppEmptyState extends StatelessWidget {
   final String       title;
   final String?      subtitle;
-  final IconData     icon;
+  final Art          art;
   final String?      actionLabel;
   final VoidCallback? onAction;
 
@@ -15,7 +15,7 @@ class AppEmptyState extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.icon = AppIcons.notification,
+    this.art = Art.notebook,
     this.actionLabel,
     this.onAction,
   });
@@ -28,7 +28,7 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 52, color: AppColors.primary.withAlpha(77)),
+            ArtImage(art, size: 120, pop: true),
             const SizedBox(height: 14),
             Text(
               title,

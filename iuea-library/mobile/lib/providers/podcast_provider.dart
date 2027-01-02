@@ -11,7 +11,7 @@ class PodcastProvider extends ChangeNotifier {
   List<PodcastModel>  _podcasts       = [];
   List<PodcastModel>  _subscriptions  = [];
   List<String>        _categories     = const ['All'];
-  PodcastModel?       _current;
+  PodcastModel?       _playingShow;
   EpisodeModel?       _currentEpisode;
   bool                _isLoading      = false;
   bool                _isPlaying      = false;
@@ -23,7 +23,7 @@ class PodcastProvider extends ChangeNotifier {
   List<PodcastModel>  get podcasts       => _podcasts;
   List<PodcastModel>  get subscriptions  => _subscriptions;
   List<String>        get categories     => _categories;
-  PodcastModel?       get current        => _current;
+  PodcastModel?       get playingShow    => _playingShow;
   EpisodeModel?       get currentEpisode => _currentEpisode;
   bool                get isLoading      => _isLoading;
   bool                get isPlaying      => _isPlaying;
@@ -68,27 +68,14 @@ class PodcastProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> getPodcast(String id) async {
-    // Use cached podcast if available (avoids 404 for external/live episodes)
-    final cached = _podcasts.firstWhere(
-      (p) => p.id == id,
-      orElse: () => _subscriptions.firstWhere(
-        (p) => p.id == id,
-        orElse: () => const PodcastModel(id: '', title: ''),
-      ),
-    );
-    if (cached.id.isNotEmpty) {
-      _current = cached;
-      notifyListeners();
-      return;
-    }
-    _setLoading(true);
+  /// From memory when possible: episodes found online have no server record.
+  Future<PodcastModel?> getPodcast(String id) async {
+    final known = [..._podcasts, ..._subscriptions].where((p) => p.id == id).firstOrNull;
+    if (known != null) return known;
     try {
-      _current = await _repo.getPodcast(id);
-    } catch (e) {
-      _error = e.toString();
-    } finally {
-      _setLoading(false);
+      return await _repo.getPodcast(id);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -116,20 +103,20 @@ class PodcastProvider extends ChangeNotifier {
   bool isSubscribed(String podcastId) =>
       _subscriptions.any((p) => p.id == podcastId);
 
-  Future<void> playEpisode(EpisodeModel episode) async {
+  /// Starts [episode]; if it is already loaded, playback just carries on.
+  Future<void> playEpisode(EpisodeModel episode, {required PodcastModel show}) async {
+    if (_currentEpisode?.audioUrl == episode.audioUrl) return;
     _currentEpisode = episode;
+    _playingShow    = show;
     _position       = Duration.zero;
     _duration       = Duration.zero;
     notifyListeners();
     try {
       await _player.setUrl(episode.audioUrl);
       await _player.setSpeed(_speed);
+      _trackPlay(show.id);
       await _player.play();
     } catch (_) {}
-    // Fire-and-forget: increment play count for the parent podcast
-    if (_current != null && _current!.id.isNotEmpty) {
-      _trackPlay(_current!.id);
-    }
   }
 
   Future<void> _trackPlay(String podcastId) async {
@@ -166,6 +153,7 @@ class PodcastProvider extends ChangeNotifier {
   Future<void> stopAndClear() async {
     await _player.stop();
     _currentEpisode = null;
+    _playingShow    = null;
     _position       = Duration.zero;
     _duration       = Duration.zero;
     notifyListeners();
