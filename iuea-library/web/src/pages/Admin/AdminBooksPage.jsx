@@ -9,7 +9,7 @@ import { CoverArt } from '../../components/site/Book3D';
 import { TOPICS, errorText } from '../../lib/format';
 
 const sourceOf = (b) =>
-  b.fileKey ? 'Uploaded' : b.gutenbergId ? 'Project Gutenberg' : b.archiveId ? 'Internet Archive' : b.fileUrl ? 'Web link' : 'No book file';
+  b.fileKey ? 'Uploaded' : b.fileUrl?.startsWith('https://standardebooks.org/') ? 'Standard Ebooks' : b.gutenbergId ? 'Project Gutenberg' : b.archiveId ? 'Internet Archive' : b.fileUrl ? 'Web link' : 'No book file';
 
 function FindOnline() {
   const qc = useQueryClient();
@@ -35,7 +35,7 @@ function FindOnline() {
     <div className="space-y-5">
       <Field label="Library">
         <select className="input" value={source} onChange={(e) => setSource(e.target.value)}>
-          <option value="gutenberg">Project Gutenberg: 78,000 free classics</option>
+          <option value="gutenberg">Project Gutenberg and Standard Ebooks: 78,000 free classics</option>
           <option value="archive">Internet Archive: scans from public libraries</option>
         </select>
       </Field>
