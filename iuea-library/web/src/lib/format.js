@@ -4,6 +4,9 @@ export const number = (n) => (n ?? 0).toLocaleString('en');
 export const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : many}`;
 export const shortDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Never');
 
+export const clock = (s) => { const t = Math.floor(s || 0), h = Math.floor(t / 3600), p = (n) => String(n).padStart(2, '0'); return h ? `${h}:${p(Math.floor(t / 60) % 60)}:${p(t % 60)}` : `${Math.floor(t / 60)}:${p(t % 60)}`; };
+export const minutes = (s) => (s ? `${Math.max(1, Math.round(s / 60))} min` : '');
+
 /** The server skips days with nobody; a chart must show them as zero. Days are UTC, like the server's. */
 export function fillDays(rows = [], days = 30, now = new Date()) {
   const counts = new Map(rows.map((r) => [r.date, r.count]));

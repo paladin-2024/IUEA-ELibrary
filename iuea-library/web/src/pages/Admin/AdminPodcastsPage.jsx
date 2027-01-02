@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { PencilEdit02Icon, RefreshIcon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
+import { RefreshIcon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
+import { ShowArt } from '../../components/site/Book3D';
 import api from '../../services/api';
 import { Cover, Empty, Field, FormError, Icon, ListState, PageHeader, Pager, SearchBox, Sheet, Status, TopicSelect, useDebounced } from '../../components/ui';
 import { errorText, plural, shortDate } from '../../lib/format';
@@ -112,33 +113,25 @@ export default function AdminPodcastsPage() {
         <button className="btn btn-primary" onClick={() => setAdding(true)}>Add a podcast</button>
       </PageHeader>
       <p className="mb-5 max-w-[65ch] text-ink-700">These shows come first in the app. Below them, readers also see what is popular on Apple Podcasts for each topic.</p>
-      <div className="mb-4 flex"><SearchBox label="Search shows" value={text} onChange={(v) => { setText(v); setPage(1); }} /></div>
-      <section className="panel overflow-hidden" aria-label="Podcasts">
+      <div className="mb-10 flex"><SearchBox label="Search shows" value={text} onChange={(v) => { setText(v); setPage(1); }} /></div>
+      <section aria-label="Podcasts">
         <ListState query={shows} count={shows.data?.podcasts.length} empty={q ? <Empty art="zoom" title="No shows match" /> : <Empty art="headphone" title="No shows picked yet">Readers still see popular shows. Add the ones you want to put first.</Empty>}>
-          <table className={`data-table ${shows.isPlaceholderData ? 'opacity-60' : ''}`}>
-            <thead><tr><th>Show</th><th className="hidden md:table-cell">Topic</th><th className="hidden lg:table-cell">Last checked</th><th className="hidden sm:table-cell">Readers can see it</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {shows.data?.podcasts.map((p) => (
-                <tr key={p.id}>
-                  <td className="w-full max-w-0">
-                    <div className="flex items-center gap-4">
-                      <Cover src={p.coverUrl} square />
-                      <div className="min-w-0"><p className="truncate font-semibold">{p.title}</p><p className="truncate text-sm text-ink-500">{plural(p.episodes?.length ?? 0, 'episode')}</p></div>
-                    </div>
-                  </td>
-                  <td className="hidden whitespace-nowrap md:table-cell">{p.category}</td>
-                  <td className="hidden whitespace-nowrap lg:table-cell">{shortDate(p.lastFetched)}</td>
-                  <td className="hidden sm:table-cell"><Status on={p.isActive}>{p.isActive ? 'Yes' : 'Hidden'}</Status></td>
-                  <td className="whitespace-nowrap !pl-0">
-                    <button className="icon-btn" title="Edit" aria-label={`Edit ${p.title}`} onClick={() => setEditing(p)}><Icon icon={PencilEdit02Icon} /></button>
-                    <button className="icon-btn" title={p.isActive ? 'Hide from readers' : 'Show to readers'} aria-label={`${p.isActive ? 'Hide' : 'Show'} ${p.title}`} disabled={toggle.isPending} onClick={() => toggle.mutate(p)}>
-                      <Icon icon={p.isActive ? ViewIcon : ViewOffSlashIcon} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className={`grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] sm:gap-x-8 ${shows.isPlaceholderData ? 'opacity-60' : ''}`}>
+            {shows.data?.podcasts.map((p) => (
+              <li key={p.id} className="flex flex-col">
+                <button className={`block w-full ${p.isActive ? '' : 'opacity-45 grayscale'}`} aria-label={`Edit ${p.title}`} onClick={() => setEditing(p)}><ShowArt show={p} className="w-full rounded-3xl" /></button>
+                <p className="mt-3 line-clamp-2 font-semibold leading-snug">{p.title}</p>
+                <p className="text-sm text-ink-500">{p.category}, {plural(p.episodes?.length ?? 0, 'episode')}</p>
+                <p className="text-sm text-ink-500">Checked {shortDate(p.lastFetched)}</p>
+                <div className="mt-auto flex items-center justify-between pt-2">
+                  <Status on={p.isActive}>{p.isActive ? 'On air' : 'Hidden'}</Status>
+                  <button className="icon-btn" title={p.isActive ? 'Hide from readers' : 'Show to readers'} aria-label={`${p.isActive ? 'Hide' : 'Show'} ${p.title}`} disabled={toggle.isPending} onClick={() => toggle.mutate(p)}>
+                    <Icon icon={p.isActive ? ViewIcon : ViewOffSlashIcon} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
           <Pager page={page} pages={shows.data?.pages} total={shows.data?.total} noun="shows" onPage={setPage} />
         </ListState>
       </section>

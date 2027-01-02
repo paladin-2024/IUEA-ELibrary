@@ -10,7 +10,7 @@ export const Icon = ({ icon, size = 20, className }) => (
 export const Art = ({ name, size = 72 }) => <img src={`/art/${name}.webp`} alt="" width={size} height={size} />;
 
 export function PageHeader({ title, children }) {
-  useEffect(() => { document.title = `${title} | Usomi admin`; }, [title]);
+  useEffect(() => { document.title = `${title} | Usomi backstage`; }, [title]);
   return (
     <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4">
       <h1 className="page-title">{title}</h1>

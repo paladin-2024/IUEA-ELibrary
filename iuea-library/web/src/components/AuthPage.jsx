@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
+import { Link } from 'react-router-dom';
 import { Art, Icon } from './ui';
 
 /** One white page, like the app's sign-in. */
 export default function AuthPage({ art, title, subtitle, children }) {
-  useEffect(() => { document.title = `${title} | Usomi admin`; }, [title]);
+  useEffect(() => { document.title = `${title} | Usomi`; }, [title]);
   return (
     <main className="grid min-h-dvh place-items-center bg-white px-6 py-10">
       <div className="w-full max-w-[400px]">
         <div className="mb-8 flex flex-col items-center text-center">
-          {art ? <Art name={art} size={104} /> : <img src="/favicon.svg" alt="Usomi" width="88" height="88" />}
+          {art ? <Art name={art} size={104} /> : <Link to="/"><img src="/favicon.svg" alt="Usomi home" width="88" height="88" /></Link>}
           <h1 className="page-title mt-5">{title}</h1>
           <p className="mt-2 text-balance text-ink-700">{subtitle}</p>
         </div>

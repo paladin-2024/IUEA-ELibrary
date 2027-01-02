@@ -1,9 +1,9 @@
 {
-  "name": "Usomi admin",
+  "name": "Usomi",
   "short_name": "Usomi",
-  "start_url": "/admin",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#FBFAFE",
+  "theme_color": "#FBFAFE",
   "icons": [{ "src": "/usomi_mark.png", "sizes": "512x512", "type": "image/png" }]
 }

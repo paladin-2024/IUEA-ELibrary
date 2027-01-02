@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { PencilEdit02Icon, Upload04Icon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
+import { Upload04Icon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
 import api from '../../services/api';
 import { Cover, Empty, Field, FormError, Icon, ListState, PageHeader, Pager, SearchBox, Sheet, Status, TopicSelect, useDebounced } from '../../components/ui';
-import { TOPICS, errorText, plural } from '../../lib/format';
+import { CoverArt } from '../../components/site/Book3D';
+import { TOPICS, errorText } from '../../lib/format';
 
 const sourceOf = (b) =>
   b.fileKey ? 'Uploaded' : b.gutenbergId ? 'Project Gutenberg' : b.archiveId ? 'Internet Archive' : b.fileUrl ? 'Web link' : 'No book file';
@@ -169,7 +170,7 @@ export default function AdminBooksPage() {
   return (
     <>
       <PageHeader title="Books"><button className="btn btn-primary" onClick={() => setParams('add')}>Add books</button></PageHeader>
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-10 flex flex-wrap gap-3">
         <SearchBox label="Search title or author" value={text} onChange={(v) => { setText(v); setPage(1); }} />
         <select className="input !w-auto" aria-label="Topic" value={filters.category} onChange={filter('category')}>
           <option value="">All topics</option>{['General', ...TOPICS].map((t) => <option key={t}>{t}</option>)}
@@ -178,37 +179,29 @@ export default function AdminBooksPage() {
           <option value="">All sources</option><option value="gutenberg">Project Gutenberg</option><option value="archive">Internet Archive</option>
         </select>
       </div>
-      <section className="panel overflow-hidden" aria-label="Books">
+      <section aria-label="Books">
         <ListState query={books} count={books.data?.books.length}
           empty={filtered ? <Empty art="zoom" title="No books match">Try fewer words or another topic.</Empty> : <Empty art="notebook" title="The shelf is empty">Add your first books to give readers something to open.</Empty>}>
-          <table className={`data-table ${books.isPlaceholderData ? 'opacity-60' : ''}`}>
-            <thead><tr><th>Book</th><th className="hidden md:table-cell">Topic</th><th className="hidden lg:table-cell">Source</th><th className="hidden sm:table-cell">Readers can see it</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {books.data?.books.map((b) => (
-                <tr key={b.id}>
-                  <td className="w-full max-w-0">
-                    <div className="flex items-center gap-4">
-                      <Cover src={b.coverUrl} />
-                      <div className="min-w-0"><p className="truncate font-semibold">{b.title}</p><p className="truncate text-sm text-ink-500">{b.author}</p></div>
-                    </div>
-                  </td>
-                  <td className="hidden whitespace-nowrap md:table-cell">{b.category}</td>
-                  <td className="hidden whitespace-nowrap lg:table-cell">{sourceOf(b)}</td>
-                  <td className="hidden sm:table-cell"><Status on={b.isActive}>{b.isActive ? 'Yes' : 'Hidden'}</Status></td>
-                  <td className="whitespace-nowrap !pl-0">
-                    <button className="icon-btn" title="Edit" aria-label={`Edit ${b.title}`} onClick={() => setEditing(b)}><Icon icon={PencilEdit02Icon} /></button>
-                    <button className="icon-btn" title={b.isActive ? 'Hide from readers' : 'Show to readers'} aria-label={`${b.isActive ? 'Hide' : 'Show'} ${b.title}`} disabled={toggle.isPending} onClick={() => toggle.mutate(b.id)}>
-                      <Icon icon={b.isActive ? ViewIcon : ViewOffSlashIcon} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className={`grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))] sm:gap-x-8 ${books.isPlaceholderData ? 'opacity-60' : ''}`}>
+            {books.data?.books.map((b) => (
+              <li key={b.id} className="flex flex-col">
+                <button className={`book-card block w-full text-left ${b.isActive ? '' : 'opacity-45 grayscale'}`} aria-label={`Edit ${b.title}`} onClick={() => setEditing(b)}>
+                  <span className="cover"><span className="cover-under" /><span className="cover-lid"><CoverArt book={b} /></span></span>
+                </button>
+                <p className="mt-3 line-clamp-2 font-semibold leading-snug">{b.title}</p>
+                <p className="line-clamp-1 text-sm text-ink-500">{b.category}, {sourceOf(b)}</p>
+                <div className="mt-auto flex items-center justify-between pt-2">
+                  <Status on={b.isActive}>{b.isActive ? 'On the shelf' : 'Hidden'}</Status>
+                  <button className="icon-btn" title={b.isActive ? 'Hide from readers' : 'Show to readers'} aria-label={`${b.isActive ? 'Hide' : 'Show'} ${b.title}`} disabled={toggle.isPending} onClick={() => toggle.mutate(b.id)}>
+                    <Icon icon={b.isActive ? ViewIcon : ViewOffSlashIcon} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
           <Pager page={page} pages={books.data?.pages} total={books.data?.total} noun="books" onPage={setPage} />
         </ListState>
       </section>
-      <p className="mt-3 text-sm text-ink-500">{books.data && plural(books.data.total, 'book')}</p>
       {params.has('add') && <AddBooks onClose={() => setParams({}, { replace: true })} />}
       {editing && <EditBook book={editing} onClose={() => setEditing(null)} />}
     </>
