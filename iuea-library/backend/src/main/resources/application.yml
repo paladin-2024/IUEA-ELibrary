@@ -1,0 +1,87 @@
+server:
+  port: ${PORT:5000}
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain
+    min-response-size: 1024
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: usomi
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5433/iuea_library}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 110MB
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USER:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+
+usomi:
+  env: ${NODE_ENV:development}
+  jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret}
+  jwt-expires-in: ${JWT_EXPIRES_IN:7d}
+  google-client-ids: ${GOOGLE_CLIENT_ID:},${GOOGLE_ANDROID_CLIENT_ID:},${GOOGLE_WEB_CLIENT_ID:}
+  gemini-api-key: ${GEMINI_API_KEY:}
+  gemini-model: ${GEMINI_MODEL:gemini-flash-latest}
+  admin-email: ${ADMIN_EMAIL:}
+  mail-from: ${GMAIL_USER:}
+  web-url: ${CLIENT_WEB_URL:http://localhost:5173}
+  server-url: ${SERVER_URL:http://localhost:5000}
+  cors-origins: ${CLIENT_WEB_URL:},${CLIENT_MOBILE_URL:}
+  mymemory-email: ${MYMEMORY_EMAIL:}
+  uploads-dir: ${UPLOADS_DIR:public/uploads}
+  r2:
+    account-id: ${R2_ACCOUNT_ID:}
+    access-key: ${R2_ACCESS_KEY:}
+    secret-key: ${R2_SECRET_KEY:}
+    bucket: ${R2_BUCKET_NAME:}
+    public-url: ${R2_PUBLIC_URL:}
+  firebase:
+    project-id: ${FIREBASE_PROJECT_ID:}
+    client-email: ${FIREBASE_CLIENT_EMAIL:}
+    private-key: ${FIREBASE_PRIVATE_KEY:}
+  rate-limit:
+    enabled: true
+    # Keyed per signed-in user (falls back to IP), so a whole campus behind one NAT
+    # no longer shares a single 100-request budget like the Express server did.
+    default-per-15min: 900
+    auth-per-15min: 60
+    chat-per-min: 20
+  jobs:
+    enabled: true
