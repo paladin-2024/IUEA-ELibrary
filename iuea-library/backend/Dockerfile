@@ -10,6 +10,9 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/usomi-backend.jar app.jar
 ENV TZ=Africa/Kampala
+# Not root. Mount a volume on /data/uploads to keep uploads.
+RUN mkdir -p /data/uploads && chown -R 10001 /data
+USER 10001
 EXPOSE 5000
-# Render free instances have ~512MB; keep the heap well inside it.
+# Keep the heap well inside the container's memory limit.
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
