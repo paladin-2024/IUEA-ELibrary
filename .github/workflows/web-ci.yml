@@ -1,0 +1,29 @@
+name: Web CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'iuea-library/web/**'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'iuea-library/web/**'
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: iuea-library
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: iuea-library/package-lock.json
+      - run: npm ci --workspace=web
+      - run: npm test --workspace=web
+      - run: npm run build --workspace=web
