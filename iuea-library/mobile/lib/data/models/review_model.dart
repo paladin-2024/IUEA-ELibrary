@@ -4,7 +4,6 @@ class ReviewModel {
   final String? userId;
   final String? userName;
   final String? userAvatar;
-  final String? userFaculty;
   final int     rating;
   final String? text;
   final bool    isVerified;
@@ -18,7 +17,6 @@ class ReviewModel {
     this.userId,
     this.userName,
     this.userAvatar,
-    this.userFaculty,
     required this.rating,
     this.text,
     this.isVerified = false,
@@ -35,7 +33,6 @@ class ReviewModel {
       userId:       user?['_id'] as String? ?? user?['id'] as String?,
       userName:     user?['name'] as String?,
       userAvatar:   user?['avatar'] as String?,
-      userFaculty:  user?['faculty'] as String?,
       rating:       j['rating'] as int? ?? 1,
       text:         j['text'] as String?,
       isVerified:   j['isVerified'] as bool? ?? false,

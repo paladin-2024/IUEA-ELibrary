@@ -14,6 +14,7 @@ class ProgressModel {
   final String       readingLanguage;
   final int          totalReadingMinutes;
   final bool         isCompleted;
+  final bool         isSaved;
   final DateTime?    lastReadAt;
   final String       lastDevice;       // mobile | web
 
@@ -31,16 +32,13 @@ class ProgressModel {
     this.readingLanguage      = 'English',
     this.totalReadingMinutes  = 0,
     this.isCompleted          = false,
+    this.isSaved              = false,
     this.lastReadAt,
     this.lastDevice           = 'mobile',
   });
 
   factory ProgressModel.fromJson(Map<String, dynamic> json) {
-    final bookData = json['bookId'] ?? json['book'];
-
-    final String resolvedBookId = bookData is String
-        ? bookData
-        : (bookData as Map<String, dynamic>?)?['_id'] as String? ?? '';
+    final bookData = json['book'];
 
     final BookModel? resolvedBook = bookData is Map<String, dynamic>
         ? BookModel.fromJson(bookData)
@@ -52,7 +50,7 @@ class ProgressModel {
               (json['userId'] is Map
                   ? (json['userId'] as Map)['_id'] as String
                   : ''),
-      bookId: resolvedBookId,
+      bookId: json['bookId'] as String? ?? '',
       book:   resolvedBook,
       currentPage:     (json['currentPage']    as num?)?.toInt()    ?? 0,
       currentChapter:  (json['currentChapter'] as num?)?.toInt()    ?? 0,
@@ -69,6 +67,7 @@ class ProgressModel {
       readingLanguage:     json['readingLanguage']    as String? ?? 'English',
       totalReadingMinutes: (json['totalReadingMinutes'] as num?)?.toInt() ?? 0,
       isCompleted:          json['isCompleted']        as bool?   ?? false,
+      isSaved:              json['isSaved']            as bool?   ?? false,
       lastReadAt: json['lastReadAt'] != null
           ? DateTime.tryParse(json['lastReadAt'] as String)
           : null,

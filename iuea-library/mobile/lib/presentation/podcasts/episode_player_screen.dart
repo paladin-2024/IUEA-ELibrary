@@ -1,377 +1,109 @@
 import 'package:flutter/material.dart';
 import 'package:iuea_library/core/constants/app_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../../providers/podcast_provider.dart';
-import '../../data/models/podcast_model.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_text_styles.dart';
+import '../../data/models/podcast_model.dart';
+import '../../providers/podcast_provider.dart';
+import 'podcasts_home_screen.dart' show ShowCover;
 
-const _speeds   = [0.75, 1.0, 1.25, 1.5, 2.0];
-const _barCount = 22;
+const _speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
 
-class EpisodePlayerSheet extends StatefulWidget {
-  final EpisodeModel episode;
-  final String       podcastTitle;
-  final String?      coverUrl;
-
-  const EpisodePlayerSheet({
-    super.key,
-    required this.episode,
-    required this.podcastTitle,
-    this.coverUrl,
-  });
-
-  @override
-  State<EpisodePlayerSheet> createState() => _EpisodePlayerSheetState();
+/// Plays [episode] (or carries on if it already is) and opens the player.
+void openEpisode(BuildContext context, PodcastModel show, EpisodeModel episode) {
+  context.read<PodcastProvider>().playEpisode(episode, show: show);
+  showModalBottomSheet<void>(
+    context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, showDragHandle: true,
+    backgroundColor: AppColors.surface,
+    builder: (_) => const _Player(),
+  );
 }
 
-class _EpisodePlayerSheetState extends State<EpisodePlayerSheet>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _waveCtrl;
-  bool _detailsExpanded = true;
+class _Player extends StatefulWidget {
+  const _Player();
 
   @override
-  void initState() {
-    super.initState();
-    _waveCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500))
-      ..repeat(reverse: true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<PodcastProvider>().playEpisode(widget.episode);
-    });
-  }
+  State<_Player> createState() => _PlayerState();
+}
 
-  @override
-  void dispose() {
-    _waveCtrl.dispose();
-    super.dispose();
-  }
+class _PlayerState extends State<_Player> {
+  double? _dragging; // seconds, while the thumb is held
 
-  String _fmt(Duration d) {
-    final m = d.inMinutes.remainder(60);
-    final s = d.inSeconds.remainder(60);
-    return '$m:${s.toString().padLeft(2, '0')}';
+  static String _time(num seconds) {
+    final d = Duration(seconds: seconds.round());
+    final m = d.inMinutes.remainder(60), s = '${d.inSeconds.remainder(60)}'.padLeft(2, '0');
+    return d.inHours > 0 ? '${d.inHours}:${'$m'.padLeft(2, '0')}:$s' : '$m:$s';
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider  = context.watch<PodcastProvider>();
-    final isPlaying = provider.isPlaying;
-    final position  = provider.position;
-    final duration  = provider.duration;
-    final maxSecs   = duration.inSeconds.toDouble().clamp(1.0, double.infinity);
+    final p       = context.watch<PodcastProvider>();
+    final episode = p.currentEpisode;
+    final show    = p.playingShow;
+    if (episode == null || show == null) return const SizedBox.shrink();
 
-    return Container(
-      decoration: const BoxDecoration(
-        color:        AppColors.surfaceDark,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ── Drag handle ──────────────────────────────────────────────────
-            const SizedBox(height: 12),
-            Center(
-              child: Container(
-                width: 36, height: 4,
-                decoration: BoxDecoration(
-                  color:        Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            const SizedBox(height: 8),
+    final total = p.duration.inSeconds.toDouble();
+    final now   = (_dragging ?? p.position.inSeconds.toDouble()).clamp(0.0, total > 0 ? total : 0.0);
+    final notes = episode.description.replaceAll(RegExp(r'<[^>]*>'), '').trim();
 
-            // ── Top bar ──────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(children: [
-                IconButton(
-                  icon: const Icon(AppIcons.chevronDown,
-                    color: AppColors.white, size: 26),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-                Expanded(
-                  child: Text('Now Playing',
-                    style: const TextStyle(
-                      fontSize:      12,
-                      color:         AppColors.grey500,
-                      letterSpacing: 0.6,
-                      fontWeight:    FontWeight.w500),
-                    textAlign: TextAlign.center),
-                ),
-              ]),
-            ),
-
-            // ── Cover art ────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 4, 28, 0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: (widget.coverUrl?.isNotEmpty ?? false)
-                      ? CachedNetworkImage(
-                          imageUrl: widget.coverUrl!, fit: BoxFit.cover)
-                      : Container(
-                          color: AppColors.primaryDark,
-                          child: const Center(child: Icon(
-                            AppIcons.mic,
-                            color: AppColors.accent, size: 72))),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // ── Episode title ────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(children: [
-                Text(widget.episode.title,
-                  style: const TextStyle(
-                    fontFamily:  'Lora',
-                    fontSize:    18,
-                    fontWeight:  FontWeight.w700,
-                    color:       AppColors.white),
-                  textAlign: TextAlign.center,
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 6),
-                Text(widget.podcastTitle,
-                  style: const TextStyle(
-                    fontSize:   12,
-                    color:      AppColors.grey500)),
-              ]),
-            ),
-            const SizedBox(height: 12),
-
-            // ── Waveform ─────────────────────────────────────────────────────
-            SizedBox(
-              height: 40,
-              child: AnimatedBuilder(
-                animation: _waveCtrl,
-                builder: (_, __) => Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(_barCount, (i) {
-                    final h = isPlaying
-                        ? 4.0 + (_waveCtrl.value + i * 0.06).remainder(1.0) * 28
-                        : 4.0;
-                    return Container(
-                      width:  4,
-                      height: h,
-                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                      decoration: BoxDecoration(
-                        color:        AppColors.accent.withValues(alpha: 
-                          isPlaying ? 0.85 : 0.3),
-                        borderRadius: BorderRadius.circular(2)),
-                    );
-                  }),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // ── Seek bar ─────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(children: [
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor:   AppColors.accent,
-                    inactiveTrackColor: AppColors.grey700,
-                    thumbColor:         AppColors.accent,
-                    overlayColor:       AppColors.accent.withValues(alpha: 0.15),
-                    trackHeight:        3,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 7),
-                  ),
-                  child: Slider(
-                    value:     position.inSeconds.toDouble().clamp(0, maxSecs),
-                    max:       maxSecs,
-                    onChanged: (v) =>
-                        provider.seek(Duration(seconds: v.toInt())),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(_fmt(position),
-                      style: TextStyle(fontFamily: 'Inter', 
-                        color: AppColors.grey500, fontSize: 11)),
-                    Text(_fmt(duration),
-                      style: TextStyle(fontFamily: 'Inter', 
-                        color: AppColors.grey500, fontSize: 11)),
-                  ],
-                ),
-              ]),
-            ),
-
-            // ── Controls row ─────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    iconSize: 28,
-                    icon: const Icon(AppIcons.rewind,
-                      color: AppColors.white),
-                    onPressed: () => provider.seekDelta(-10),
-                  ),
-                  const SizedBox(width: 16),
-                  GestureDetector(
-                    onTap: provider.togglePlay,
-                    child: Container(
-                      width: 60, height: 60,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary, shape: BoxShape.circle),
-                      child: Icon(
-                        isPlaying
-                            ? AppIcons.pause : AppIcons.play,
-                        color: AppColors.white, size: 30),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  IconButton(
-                    iconSize: 28,
-                    icon: const Icon(AppIcons.skipForward,
-                      color: AppColors.white),
-                    onPressed: () => provider.seekDelta(10),
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Action row (Like / Share / Save) ─────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(32, 8, 32, 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _ActionBtn(
-                    icon:  AppIcons.heartOutline,
-                    label: 'Like',
-                    onTap: () {},
-                  ),
-                  _ActionBtn(
-                    icon:  AppIcons.share,
-                    label: 'Share',
-                    onTap: () {},
-                  ),
-                  _ActionBtn(
-                    icon:  AppIcons.download,
-                    label: 'Save',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Speed pills ──────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: _speeds.map((s) {
-                  final active = provider.speed == s;
-                  return GestureDetector(
-                    onTap: () => provider.setSpeed(s),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? AppColors.accent.withValues(alpha: 0.12) : null,
-                        border: Border.all(
-                          color: active ? AppColors.accent : AppColors.grey700),
-                        borderRadius: BorderRadius.circular(20)),
-                      child: Text('$s×',
-                        style: TextStyle(
-                          fontSize:   11,
-                          fontWeight: FontWeight.w600,
-                          color:      active ? AppColors.accent : AppColors.grey500)),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-
-            // ── Episode details ──────────────────────────────────────────────
-            GestureDetector(
-              onTap: () => setState(() => _detailsExpanded = !_detailsExpanded),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                decoration: BoxDecoration(
-                  color:  Colors.white.withValues(alpha: 0.04),
-                  border: Border(
-                    top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.08)))),
-                child: Row(children: [
-                  Text('Episode Details',
-                    style: const TextStyle(
-                      fontSize:   13,
-                      fontWeight: FontWeight.w600,
-                      color:      AppColors.white)),
-                  const Spacer(),
-                  Icon(
-                    _detailsExpanded
-                        ? AppIcons.chevronUp
-                        : AppIcons.chevronDown,
-                    color: AppColors.grey500, size: 20),
-                ]),
-              ),
-            ),
-            if (_detailsExpanded && widget.episode.description.isNotEmpty)
-              Container(
-                constraints: const BoxConstraints(maxHeight: 90),
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                color: Colors.white.withValues(alpha: 0.04),
-                child: SingleChildScrollView(
-                  child: Text(widget.episode.description,
-                    style: const TextStyle(
-                      fontSize:   12,
-                      height:     1.6,
-                      color:      AppColors.grey500)),
-                ),
-              ),
-
-            // ── Footer ───────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                'IUEA ACADEMIC SERIES · POWERED BY GOOGLE',
-                style: const TextStyle(
-                  fontSize:      8,
-                  letterSpacing: 1.2,
-                  color:         AppColors.grey700)),
-            ),
-          ],
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.paddingOf(context).bottom),
+      child: Column(children: [
+        LayoutBuilder(builder: (_, box) => ShowCover(show: show, size: (box.maxWidth * 0.74).clamp(160, 340))),
+        const SizedBox(height: 26),
+        Text(episode.title, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.h2.copyWith(fontSize: 19)),
+        const SizedBox(height: 6),
+        Text(show.title, textAlign: TextAlign.center, style: AppTextStyles.body),
+        const SizedBox(height: 18),
+        Slider(
+          value: now, max: total > 0 ? total : 1,
+          semanticFormatterCallback: _time,
+          onChanged: total > 0 ? (v) => setState(() => _dragging = v) : null,
+          onChangeEnd: (v) {
+            p.seek(Duration(seconds: v.round()));
+            setState(() => _dragging = null);
+          },
         ),
-      ),
-    );
-  }
-}
-
-// ── Action button (Like/Share/Save) ───────────────────────────────────────────
-class _ActionBtn extends StatelessWidget {
-  final IconData     icon;
-  final String       label;
-  final VoidCallback onTap;
-  const _ActionBtn({required this.icon, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: AppColors.grey500, size: 22),
-        const SizedBox(height: 4),
-        Text(label,
-          style: const TextStyle(
-            fontSize:   10,
-            color:      AppColors.grey500)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            for (final t in [_time(now), total > 0 ? _time(total) : 'Loading'])
+              Text(t, style: AppTextStyles.bodySmall.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()])),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          IconButton(
+            tooltip: 'Back 15 seconds', iconSize: 34, padding: const EdgeInsets.all(12),
+            onPressed: () => p.seekDelta(-15), icon: const Icon(AppIcons.back15)),
+          const SizedBox(width: 18),
+          IconButton.filled(
+            tooltip: p.isPlaying ? 'Pause' : 'Play', iconSize: 36, padding: const EdgeInsets.all(20),
+            style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.white),
+            onPressed: p.togglePlay, icon: Icon(p.isPlaying ? AppIcons.pause : AppIcons.play)),
+          const SizedBox(width: 18),
+          IconButton(
+            tooltip: 'Forward 30 seconds', iconSize: 34, padding: const EdgeInsets.all(12),
+            onPressed: () => p.seekDelta(30), icon: const Icon(AppIcons.forward30)),
+        ]),
+        const SizedBox(height: 18),
+        Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
+          for (final s in _speeds)
+            ChoiceChip(
+              label: Text('${s.toString().replaceAll('.0', '')}x'),
+              selected: s == p.speed, showCheckmark: false,
+              labelStyle: AppTextStyles.label.copyWith(
+                fontSize: 14, color: s == p.speed ? AppColors.white : AppColors.ink900),
+              onSelected: (_) => p.setSpeed(s)),
+        ]),
+        if (notes.isNotEmpty) ...[
+          const SizedBox(height: 26),
+          Align(alignment: Alignment.centerLeft, child: Text('About this episode', style: AppTextStyles.h3)),
+          const SizedBox(height: 8),
+          Align(alignment: Alignment.centerLeft, child: Text(notes, style: AppTextStyles.body)),
+        ],
       ]),
     );
   }

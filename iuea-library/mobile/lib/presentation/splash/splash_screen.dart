@@ -28,12 +28,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor:            Colors.transparent,
-      statusBarIconBrightness:   Brightness.light,
-      systemNavigationBarColor:  AppColors.primary,
-    ));
-
     _logoCtrl = AnimationController(
       vsync:    this,
       duration: const Duration(milliseconds: 700),
@@ -100,7 +94,9 @@ class _SplashScreenState extends State<SplashScreen>
     final size   = MediaQuery.of(context).size;
     final bottom = MediaQuery.of(context).padding.bottom;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
       backgroundColor: AppColors.primary,
       body: Stack(
         children: [
@@ -147,71 +143,20 @@ class _SplashScreenState extends State<SplashScreen>
                         children: [
                           const SizedBox(height: 48),
 
-                          // Logo badge
-                          Container(
-                            width:  120,
-                            height: 120,
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color:     Colors.black.withValues(alpha: 0.22),
-                                  blurRadius: 32,
-                                  offset:    const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Image.asset(
-                                  'assets/images/iuea_logo.png',
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 32),
+                          Image.asset('assets/images/usomi_mark_light.png',
+                            width: 148, height: 148, excludeFromSemantics: true),
+                          const SizedBox(height: 20),
 
                           // App name
                           Text(
-                            'IUEA Library',
+                            'usomi',
                             style: const TextStyle(
-                              fontFamily:  'PlayfairDisplay',
+                              fontFamily:  'Unbounded',
                               fontSize:    36,
                               fontWeight:  FontWeight.w700,
                               color:       AppColors.white,
                               letterSpacing: 0.2,
                             ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Gold rule + tagline
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 28, height: 1,
-                                color: AppColors.gold500.withValues(alpha: 0.70),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'DIGITAL CURATOR',
-                                style: TextStyle(
-                                  fontFamily:    'Inter',
-                                  fontSize:      11,
-                                  fontWeight:    FontWeight.w600,
-                                  color:         AppColors.gold300,
-                                  letterSpacing: 2.4,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                width: 28, height: 1,
-                                color: AppColors.gold500.withValues(alpha: 0.70),
-                              ),
-                            ],
                           ),
                           const SizedBox(height: 20),
 
@@ -219,7 +164,7 @@ class _SplashScreenState extends State<SplashScreen>
                             'Your knowledge.\nUnlimited access.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: 'DMSans',
                               fontSize:   16,
                               height:     1.6,
                               color:      AppColors.white.withValues(alpha: 0.75),
@@ -250,7 +195,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     width:  double.infinity,
                                     height: 54,
                                     child: ElevatedButton(
-                                      onPressed: () => context.go('/login'),
+                                      onPressed: () => context.go('/register'),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: AppColors.white,
                                         foregroundColor: AppColors.primary,
@@ -264,7 +209,7 @@ class _SplashScreenState extends State<SplashScreen>
                                           Text(
                                             'Get Started',
                                             style: TextStyle(
-                                              fontFamily:  'Inter',
+                                              fontFamily:  'DMSans',
                                               fontSize:    16,
                                               fontWeight:  FontWeight.w700,
                                             ),
@@ -283,7 +228,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: Text(
                                       'Already have an account?  Sign in',
                                       style: TextStyle(
-                                        fontFamily: 'Inter',
+                                        fontFamily: 'DMSans',
                                         fontSize:   13,
                                         color:      AppColors.white.withValues(alpha: 0.60),
                                         decoration: TextDecoration.underline,
@@ -302,6 +247,7 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
         ],
+      ),
       ),
     );
   }

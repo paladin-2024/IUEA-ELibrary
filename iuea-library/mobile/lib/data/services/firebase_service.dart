@@ -45,12 +45,17 @@ class FirebaseService {
 
   // ── Permission ──────────────────────────────────────────────────────────────
   Future<void> requestPermission() async {
-    await _messaging.requestPermission(
-      alert:       true,
-      badge:       true,
-      sound:       true,
-      provisional: false,
-    );
+    try {
+      await _messaging.requestPermission(
+        alert:       true,
+        badge:       true,
+        sound:       true,
+        provisional: false,
+      );
+    } catch (e) {
+      // Android throws if the activity isn't attached yet; the rest of push setup must still run.
+      debugPrint('Push permission request failed: $e');
+    }
   }
 
   // ── Token ───────────────────────────────────────────────────────────────────
@@ -89,10 +94,10 @@ class FirebaseService {
       body:  n.body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          'iuea_channel', 'IUEA Library',
+          'iuea_channel', 'Usomi',
           importance: Importance.high,
           priority:   Priority.high,
-          color:      const Color(0xFF7B0D1E),
+          color:      const Color(0xFF4B2FE0),
         ),
         iOS: const DarwinNotificationDetails(),
       ),

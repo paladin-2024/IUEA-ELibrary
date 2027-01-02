@@ -1,8 +1,14 @@
 class AppStrings {
   AppStrings._();
 
-  static const String appName       = 'IUEA Library';
+  static const String appName       = 'Usomi';
   static const String tagline       = 'Your Gateway to Knowledge';
+
+  /// Browse topics; each is a catalogue category.
+  static const List<String> topics = [
+    'Fiction', 'Science', 'History', 'Business', 'Philosophy',
+    'Technology', 'Arts', 'Health', 'Law', 'Education',
+  ];
 
   // Auth
   static const String login         = 'Sign In';
