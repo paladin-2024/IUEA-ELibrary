@@ -106,6 +106,7 @@ public class ProgressController {
     if (mins > 0) p.totalReadingMinutes += mins;
 
     p = progress.saveAndFlush(p); // flush so createdAt is set (speed_reader badge needs it)
+    progress.logReading(user.id, bookId);
     boolean completed = pct != null && pct >= 100;
     String lang = Strings.orDefault(p.readingLanguage, "English");
     Instant started = p.createdAt;

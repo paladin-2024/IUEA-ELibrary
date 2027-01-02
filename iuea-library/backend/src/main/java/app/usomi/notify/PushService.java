@@ -86,7 +86,7 @@ public class PushService {
   }
 
   /** The switches on the app's Notifications screen. Unset means on, except "silenced". */
-  static boolean wants(User user, String pref) {
+  public static boolean wants(User user, String pref) {
     Map<String, Object> prefs = user.notificationPrefs == null ? Map.of() : user.notificationPrefs;
     return !Boolean.TRUE.equals(prefs.get("silenced")) && !Boolean.FALSE.equals(prefs.get(pref));
   }

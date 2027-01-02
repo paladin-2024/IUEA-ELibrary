@@ -25,11 +25,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/podcasts")
 public class PodcastController {
-  private static final Map<String, String> CATEGORY_TERMS = Map.of(
-      "Technology", "technology education", "Science", "science education", "Business", "business economics",
-      "History", "history africa", "Literature", "literature books", "Philosophy", "philosophy",
-      "Psychology", "psychology", "Mathematics", "mathematics", "Education", "education academic");
-
   private final PodcastRepository podcasts;
   private final PodcastService service;
 
@@ -47,24 +42,19 @@ public class PodcastController {
     String cat = category == null || "All".equals(category) ? "" : category;
     List<Podcast> db = podcasts.listActive(cat, language == null ? "" : language, PageRequest.of(p.page() - 1, p.limit()));
 
-    String term = q != null && !q.isBlank() ? q
-        : !cat.isEmpty() ? CATEGORY_TERMS.getOrDefault(cat, cat) : "education academic university";
-    // Stored shows must not wait on iTunes: after 2s answer without it; the fetch still fills the cache.
+    // Stored shows must not wait on Apple: after 2s answer without it; the fetch still fills the cache.
     PodcastService.Live live = CompletableFuture
-        .supplyAsync(() -> service.live(term, category == null ? "All" : category))
-        .completeOnTimeout(new PodcastService.Live(List.of(), List.of("All")), 2, TimeUnit.SECONDS)
+        .supplyAsync(() -> service.live(q == null ? "" : q.trim(), cat.isEmpty() ? "All" : cat))
+        .completeOnTimeout(new PodcastService.Live(List.of(), PodcastService.CATEGORIES), 2, TimeUnit.SECONDS)
         .join();
 
-    Set<String> titles = new HashSet<>();
+    Set<String> feeds = new HashSet<>();
     List<Object> merged = new ArrayList<>();
     for (Podcast pod : db) {
       merged.add(toResponse(pod, true));
-      if (pod.title != null) titles.add(pod.title.toLowerCase());
+      feeds.add(pod.rssUrl);
     }
-    for (Map<String, Object> ep : live.episodes()) {
-      Object t = ep.get("title");
-      if (t == null || !titles.contains(t.toString().toLowerCase())) merged.add(ep);
-    }
+    for (Map<String, Object> show : live.shows()) if (!feeds.contains(show.get("rssUrl"))) merged.add(show);
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("podcasts", merged);
     body.put("total", merged.size());
@@ -90,7 +80,8 @@ public class PodcastController {
   @PostMapping("/subscribe/{id}")
   @Transactional
   public Map<String, Object> subscribe(@AuthenticationPrincipal User user, @PathVariable String id) {
-    Podcast p = podcasts.findById(id).orElseThrow(() -> ApiException.notFound("Podcast not found."));
+    Podcast p = podcasts.findById(id).orElseGet(() -> PodcastService.isOnline(id) ? service.adopt(id) : null);
+    if (p == null) throw ApiException.notFound("Podcast not found.");
     if (!p.subscribers.contains(user.id)) {
       p.subscribers = new ArrayList<>(p.subscribers);
       p.subscribers.add(user.id);
@@ -120,8 +111,10 @@ public class PodcastController {
   @GetMapping("/{id}")
   @Transactional(readOnly = true)
   public Map<String, Object> get(@PathVariable String id) {
-    Podcast p = podcasts.findById(id).orElseThrow(() -> ApiException.notFound("Podcast not found."));
-    return Map.of("podcast", toResponse(p, true));
+    Object show = podcasts.findById(id).<Object>map(p -> toResponse(p, true))
+        .orElseGet(() -> PodcastService.isOnline(id) ? service.show(id) : null);
+    if (show == null) throw ApiException.notFound("Podcast not found.");
+    return Map.of("podcast", show);
   }
 
   /** Entity + {@code author} alias. Subscriber ids are never exposed to other users. */

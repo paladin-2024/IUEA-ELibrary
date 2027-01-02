@@ -7,7 +7,9 @@ import app.usomi.common.ApiException;
 import app.usomi.common.Pages;
 import app.usomi.common.Strings;
 import app.usomi.common.Validation;
+import app.usomi.config.AppProperties;
 import app.usomi.external.CatalogClient;
+import app.usomi.notify.PushService;
 import app.usomi.podcast.Podcast;
 import app.usomi.podcast.PodcastRepository;
 import app.usomi.podcast.PodcastService;
@@ -51,10 +53,12 @@ public class AdminController {
   private final PodcastService podcastService;
   private final CatalogClient catalog;
   private final EntityManager em;
+  private final AppProperties props;
+  private final PushService push;
 
   public AdminController(AdminService admin, UserRepository users, BookRepository books, UserProgressRepository progress,
       ChatSessionRepository chats, PodcastRepository podcasts, PodcastService podcastService, CatalogClient catalog,
-      EntityManager em) {
+      EntityManager em, AppProperties props, PushService push) {
     this.admin = admin;
     this.users = users;
     this.books = books;
@@ -64,6 +68,8 @@ public class AdminController {
     this.podcastService = podcastService;
     this.catalog = catalog;
     this.em = em;
+    this.props = props;
+    this.push = push;
   }
 
   // ── dashboard & analytics ────────────────────────────────────────────────────
@@ -134,6 +140,18 @@ public class AdminController {
     return Map.of("message", "Notification sent to " + sent + " device(s).", "sent", sent);
   }
 
+  /** What is really set up on this server, for the Settings page. */
+  @GetMapping("/status")
+  public Map<String, Object> status() {
+    return Map.of(
+        "assistant", !Strings.blank(props.geminiApiKey()),
+        "notifications", push.enabled(),
+        "fileStorage", props.r2().configured(),
+        "email", !Strings.blank(props.mailFrom()),
+        "googleSignIn", !props.googleAudiences().isEmpty(),
+        "catalogBooks", catalog.gutenbergSize());
+  }
+
   // ── books ────────────────────────────────────────────────────────────────────
 
   @GetMapping("/books")
@@ -179,16 +197,19 @@ public class AdminController {
     List<Map<String, Object>> results = switch (source) {
       case "gutenberg" -> catalog.searchGutenberg(q);
       case "archive" -> catalog.searchArchive(q);
-      case "openlibrary" -> catalog.searchOpenLibrary(q, 20);
       default -> List.of();
     };
-    List<Integer> gIds = results.stream().map(b -> Strings.toInt(b.get("gutenbergId"))).filter(java.util.Objects::nonNull).toList();
-    Set<Integer> inDb = new HashSet<>();
-    if (!gIds.isEmpty()) books.findByGutenbergIdIn(gIds).forEach(b -> inDb.add(b.gutenbergId));
+    Set<Object> inDb = new HashSet<>();
+    if ("archive".equals(source)) {
+      books.findByArchiveIdIn(results.stream().map(b -> Strings.str(b.get("archiveId"))).toList()).forEach(b -> inDb.add(b.archiveId));
+    } else {
+      books.findByGutenbergIdIn(results.stream().map(b -> Strings.toInt(b.get("gutenbergId"))).toList())
+          .forEach(b -> inDb.add(b.gutenbergId));
+    }
     List<Map<String, Object>> annotated = new ArrayList<>();
     for (Map<String, Object> b : results) {
       Map<String, Object> m = new LinkedHashMap<>(b);
-      m.put("alreadyImported", inDb.contains(Strings.toInt(b.get("gutenbergId"))));
+      m.put("alreadyImported", inDb.contains(b.get("archive".equals(source) ? "archiveId" : "gutenbergId")));
       annotated.add(m);
     }
     return Map.of("books", annotated, "total", annotated.size());
@@ -307,6 +328,11 @@ public class AdminController {
     Pages p = Pages.of(page, limit, 30, 100);
     return page("podcasts", podcasts.adminSearch(q.trim(), PageRequest.of(p.page() - 1, p.limit())),
         podcasts.adminCount(q.trim()), p);
+  }
+
+  @GetMapping("/podcasts/discover")
+  public Map<String, Object> discoverPodcasts(@RequestParam String q) {
+    return Map.of("podcasts", podcastService.find(q.trim(), "All"));
   }
 
   @PostMapping("/podcasts")

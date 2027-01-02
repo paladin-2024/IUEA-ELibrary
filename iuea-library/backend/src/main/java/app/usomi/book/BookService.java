@@ -64,7 +64,7 @@ public class BookService {
       Set<String> titles = new HashSet<>();
       out.forEach(b -> titles.add(((Book) b).title.toLowerCase()));
       try {
-        for (Map<String, Object> ext : catalog.gutenbergCached("academic university education")) {
+        for (Map<String, Object> ext : catalog.classics()) {
           if (out.size() >= 10) break;
           Object title = ext.get("title");
           if (ext.get("coverUrl") != null && title != null && titles.add(title.toString().toLowerCase())) out.add(ext);
@@ -109,7 +109,10 @@ public class BookService {
     List<Map<String, Object>> external = new ArrayList<>();
     for (Map<String, Object> ext : catalog.searchAll(q.trim())) {
       Object title = ext.get("title");
-      if (title == null || !dbTitles.contains(title.toString().toLowerCase())) external.add(ext);
+      if (title != null && dbTitles.contains(title.toString().toLowerCase())) continue;
+      if (!Strings.blank(category) && !category.equals(ext.get("category"))) continue;
+      if (!Strings.blank(language) && !Strings.toList(ext.get("languages")).contains(language)) continue;
+      external.add(ext);
     }
     Map<String, Object> body = pageBody("books", rows, total, p);
     body.put("external", external);
@@ -126,10 +129,14 @@ public class BookService {
     return book;
   }
 
-  @Transactional(readOnly = true)
+  /** A Gutenberg book that nobody has opened yet (from search or Home) is added on first open. */
+  @Transactional
   public Map<String, Object> getById(String id) {
-    Book book = findAnyId(id).orElseThrow(() -> ApiException.notFound("Book not found."));
-    return Map.of("book", withReadableUrl(book));
+    Optional<Book> book = findAnyId(id);
+    if (book.isPresent()) return Map.of("book", withReadableUrl(book.get()));
+    Map<String, Object> found = id.matches("g\\d{1,9}") ? catalog.gutenbergBook(Integer.parseInt(id.substring(1))) : null;
+    if (found == null) throw ApiException.notFound("Book not found.");
+    return resolve(found);
   }
 
   @Transactional(readOnly = true)
@@ -140,11 +147,14 @@ public class BookService {
 
   /** Imports an external book into the DB (or returns the existing record). */
   @Transactional
-  public Map<String, Object> resolve(Map<String, Object> body) {
+  public Map<String, Object> resolve(Map<String, Object> request) {
+    Integer gutenbergId = Strings.toInt(request.get("gutenbergId"));
+    // Our catalogue's details win over whatever the app sent.
+    Map<String, Object> known = gutenbergId == null ? null : catalog.gutenbergBook(gutenbergId);
+    Map<String, Object> body = known == null ? request : known;
     String title = Strings.str(body.get("title"));
     if (Strings.blank(title)) throw ApiException.badRequest("title is required");
     String author = Strings.str(body.get("author"));
-    Integer gutenbergId = Strings.toInt(body.get("gutenbergId"));
     String archiveId = Strings.str(body.get("archiveId"));
     String isbn = Strings.str(body.get("isbn"));
 
@@ -158,9 +168,10 @@ public class BookService {
     }
     if (existing.isPresent()) return Map.of("book", withReadableUrl(existing.get()));
 
-    String fileUrl = Strings.str(body.get("fileUrl"));
+    // Never the link the app sends: any signed-in reader could point a shared book at any file.
+    String fileUrl = known == null ? null : Strings.str(known.get("fileUrl"));
     String format = Strings.str(body.get("fileFormat"));
-    if ("archive".equals(body.get("source")) && !Strings.blank(archiveId) && Strings.blank(fileUrl)) {
+    if (!Strings.blank(archiveId)) {
       try {
         fileUrl = catalog.archiveBookUrl(archiveId);
         if (fileUrl != null) format = fileUrl.toLowerCase().endsWith(".epub") ? "epub" : "pdf";

@@ -7,28 +7,45 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
-/** RSS sync for stored podcasts + the live iTunes discovery feed (port of podcast.service.js/controller). */
+/** RSS sync for stored podcasts, plus discovery from Apple's podcast charts and search. */
 @Service
 public class PodcastService {
   private static final Logger log = LoggerFactory.getLogger(PodcastService.class);
   private static final long LIVE_BUDGET_MS = 6000;
 
+  /** App topics and their Apple Podcasts genre. */
+  static final Map<String, Integer> GENRES = new LinkedHashMap<>();
+  static {
+    GENRES.put("Books", 1482);
+    GENRES.put("History", 1487);
+    GENRES.put("Science", 1533);
+    GENRES.put("Technology", 1318);
+    GENRES.put("Business", 1321);
+    GENRES.put("Education", 1304);
+    GENRES.put("Philosophy", 1443);
+    GENRES.put("Health", 1512);
+    GENRES.put("Arts", 1301);
+  }
+
+  public static final List<String> CATEGORIES = Stream.concat(Stream.of("All"), GENRES.keySet().stream()).toList();
+
   public static final List<String[]> SEED_FEEDS = List.of(
-      new String[] {"https://feeds.simplecast.com/9EE3yXkq", "General"},
       new String[] {"https://rss.art19.com/freakonomics-radio", "Economics"},
       new String[] {"https://podcasts.files.bbci.co.uk/p01f0vzr.rss", "Philosophy"},
       new String[] {"https://feeds.megaphone.fm/TPG6175446888", "Education"},
@@ -40,19 +57,26 @@ public class PodcastService {
   private final PodcastRepository podcasts;
   private final FeedParser feeds;
   private final RestClient http;
+  private final JsonMapper json;
   private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
 
-  public PodcastService(PodcastRepository podcasts, FeedParser feeds, RestClient http) {
+  public PodcastService(PodcastRepository podcasts, FeedParser feeds, RestClient http, JsonMapper json) {
     this.podcasts = podcasts;
     this.feeds = feeds;
     this.http = http;
+    this.json = json;
   }
 
   /** Parse + upsert one feed. Returns the stored podcast, or null if the feed failed. */
   public Podcast sync(String rssUrl, String category, String language) {
+    return sync(rssUrl, category, language, null);
+  }
+
+  private Podcast sync(String rssUrl, String category, String language, String newId) {
     try {
       SyndFeed feed = feeds.fetch(rssUrl, Duration.ofSeconds(15));
       Podcast p = podcasts.findByRssUrl(rssUrl).orElseGet(Podcast::new);
+      if (p.id == null) p.id = newId;
       p.rssUrl = rssUrl;
       p.title = feed.getTitle() != null ? feed.getTitle() : "Unknown Podcast";
       p.description = feed.getDescription() != null ? feed.getDescription() : "";
@@ -61,20 +85,7 @@ public class PodcastService {
       p.coverUrl = FeedParser.coverOf(feed);
       p.category = category != null ? category : "Education";
       p.language = language != null ? language : "English";
-      List<Map<String, Object>> eps = new ArrayList<>();
-      for (SyndEntry e : feed.getEntries()) {
-        if (eps.size() >= 50) break;
-        String audio = FeedParser.audioUrl(e);
-        if (audio == null) continue;
-        Map<String, Object> ep = new LinkedHashMap<>();
-        ep.put("title", e.getTitle() != null ? e.getTitle() : "");
-        ep.put("description", FeedParser.text(e));
-        ep.put("audioUrl", audio);
-        ep.put("duration", FeedParser.durationSecs(FeedParser.itunes(e.getForeignMarkup(), "duration")));
-        if (e.getPublishedDate() != null) ep.put("publishDate", e.getPublishedDate().toInstant().toString());
-        eps.add(ep);
-      }
-      p.episodes = eps;
+      p.episodes = episodes(feed, 50);
       p.lastFetched = Instant.now();
       p.isActive = true;
       Podcast saved = podcasts.save(p);
@@ -100,100 +111,123 @@ public class PodcastService {
     }
   }
 
-  public record Live(List<Map<String, Object>> episodes, List<String> categories) {}
+  public record Live(List<Map<String, Object>> shows, List<String> categories) {}
 
-  /** iTunes search + first episodes of the top feeds. Cached 30 min (Express re-fetched on every call). */
-  @Cacheable(cacheNames = Caches.LIVE_PODCASTS, key = "#term + '|' + #category", unless = "#result.episodes().isEmpty()")
+  /**
+   * Shows people actually listen to: Apple's chart for a topic, or a search when there is a term.
+   * shortcut: US chart only, add a country setting when readers ask for local shows.
+   */
+  @Cacheable(cacheNames = Caches.LIVE_PODCASTS, key = "#term + '|' + #category", unless = "#result.shows().isEmpty()")
   public Live live(String term, String category) {
     try {
-      JsonNode data = http.get().uri(u -> u.scheme("https").host("itunes.apple.com").path("/search")
-              .queryParam("term", term).queryParam("media", "podcast").queryParam("entity", "podcast")
-              .queryParam("limit", 12).queryParam("lang", "en_us").build())
-          .retrieve().body(JsonNode.class);
-      List<JsonNode> top = new ArrayList<>();
-      for (JsonNode r : data.path("results")) if (top.size() < 8) top.add(r);
-      if (top.isEmpty()) return new Live(List.of(), List.of("All"));
-
-      List<CompletableFuture<List<Map<String, Object>>>> jobs = new ArrayList<>();
-      for (JsonNode p : top) {
-        String cat = !"All".equals(category) ? category : p.path("primaryGenreName").asString("Education");
-        String cover = p.path("artworkUrl600").asString(p.path("artworkUrl100").asString(null));
-        jobs.add(CompletableFuture.supplyAsync(() -> episodes(p.path("feedUrl").asString(null),
-            p.path("collectionName").asString(""), p.path("artistName").asString(""), cover, cat), pool));
-      }
-      try {
-        CompletableFuture.allOf(jobs.toArray(CompletableFuture[]::new)).get(LIVE_BUDGET_MS, TimeUnit.MILLISECONDS);
-      } catch (Exception ignored) {
-        // keep the feeds that answered in time
-      }
-      List<Map<String, Object>> all = new ArrayList<>();
-      for (var j : jobs) all.addAll(j.getNow(List.of()));
-
-      LinkedHashSet<String> cats = new LinkedHashSet<>();
-      for (JsonNode p : top) if (p.hasNonNull("primaryGenreName") && cats.size() < 8) cats.add(p.path("primaryGenreName").asString());
-      List<String> categories = new ArrayList<>();
-      categories.add("All");
-      categories.addAll(cats);
-
-      List<Map<String, Object>> filtered = all;
-      if (category != null && !"All".equals(category)) {
-        filtered = all.stream().filter(ep -> category.equals(ep.get("category"))
-            || String.valueOf(ep.get("series")).toLowerCase().contains(category.toLowerCase())).toList();
-      }
-      List<Map<String, Object>> out = filtered.isEmpty() ? all : filtered;
-      return new Live(out.subList(0, Math.min(30, out.size())), categories);
+      return new Live(find(term, category), CATEGORIES);
     } catch (RuntimeException e) {
-      log.debug("[podcasts] live fetch failed: {}", e.getMessage());
-      return new Live(List.of(), List.of("All"));
+      log.warn("[podcasts] Apple Podcasts is unavailable: {}", e.getMessage());
+      return new Live(List.of(), CATEGORIES);
     }
   }
 
-  private List<Map<String, Object>> episodes(String feedUrl, String name, String publisher, String cover, String category) {
-    if (feedUrl == null) return List.of();
+  /** Like {@link #live}, but an outage throws, so the admin is not told that nothing matched. */
+  public List<Map<String, Object>> find(String term, String category) {
+    JsonNode found = term.isBlank() ? chart(GENRES.getOrDefault(category, GENRES.get("Books"))) : searchShows(term);
+    List<CompletableFuture<Map<String, Object>>> jobs = new ArrayList<>();
+    for (JsonNode show : found.path("results")) {
+      jobs.add(CompletableFuture.supplyAsync(() -> toShow(show, category), pool)
+          .completeOnTimeout(null, LIVE_BUDGET_MS, TimeUnit.MILLISECONDS));
+    }
+    return jobs.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList();
+  }
+
+  /** A show found online by its "itunes123" id, or null. */
+  @Cacheable(cacheNames = Caches.LIVE_PODCASTS, key = "#id", unless = "#result == null")
+  public Map<String, Object> show(String id) {
+    JsonNode show = lookup(appleId(id)).path("results").path(0);
+    return show.isMissingNode() ? null : toShow(show, "All");
+  }
+
+  /** Stores an online show, so it can be followed and its feed kept in sync. */
+  public Podcast adopt(String id) {
+    JsonNode show = lookup(appleId(id)).path("results").path(0);
+    String feed = show.path("feedUrl").asString(null);
+    return feed == null ? null : sync(feed, topicOf(show), "English", id);
+  }
+
+  public static boolean isOnline(String id) {
+    return id.matches("itunes\\d{1,15}");
+  }
+
+  private static String appleId(String id) {
+    return id.substring("itunes".length());
+  }
+
+  private JsonNode chart(int genre) {
+    JsonNode chart = apple("https://itunes.apple.com/us/rss/toppodcasts/limit=10/genre={g}/json", genre);
+    List<String> ids = new ArrayList<>();
+    for (JsonNode e : chart.path("feed").path("entry")) {
+      ids.add(e.path("id").path("attributes").path("im:id").asString());
+    }
+    return lookup(String.join(",", ids));
+  }
+
+  private JsonNode lookup(String ids) {
+    return apple("https://itunes.apple.com/lookup?id={ids}", ids);
+  }
+
+  private JsonNode searchShows(String term) {
+    return apple("https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&term={t}", term);
+  }
+
+  /** Apple labels its JSON text/javascript, which Spring will not convert by itself. */
+  private JsonNode apple(String url, Object arg) {
+    return json.readTree(http.get().uri(url, arg).retrieve().body(String.class));
+  }
+
+  /** Apple's genres on the show itself, as one of our topics. */
+  private static String topicOf(JsonNode show) {
+    for (JsonNode g : show.path("genreIds")) {
+      for (var e : GENRES.entrySet()) if (g.asString().equals(e.getValue().toString())) return e.getKey();
+    }
+    return show.path("primaryGenreName").asString("General");
+  }
+
+  private Map<String, Object> toShow(JsonNode show, String category) {
+    String feedUrl = show.path("feedUrl").asString(null);
+    if (feedUrl == null) return null;
     try {
       SyndFeed feed = feeds.fetch(feedUrl, Duration.ofSeconds(6));
-      List<Map<String, Object>> out = new ArrayList<>();
-      List<SyndEntry> entries = feed.getEntries();
-      for (int i = 0; i < Math.min(5, entries.size()); i++) {
-        SyndEntry e = entries.get(i);
-        String audio = FeedParser.audioUrl(e);
-        if (audio == null) continue;
-        String id = (feedUrl + "-" + i).replaceAll("[^a-zA-Z0-9]", "");
-        id = id.substring(0, Math.min(32, id.length()));
-        int secs = FeedParser.durationSecs(FeedParser.itunes(e.getForeignMarkup(), "duration"));
-        if (secs == 0) secs = seededNum(name + i, 3600, 600);
-        String author = FeedParser.itunes(e.getForeignMarkup(), "author");
-        String epImage = FeedParser.itunes(e.getForeignMarkup(), "image");
-        String epNum = FeedParser.itunes(e.getForeignMarkup(), "episode");
-        Map<String, Object> ep = new LinkedHashMap<>();
-        ep.put("id", id);
-        ep.put("title", e.getTitle() != null && !e.getTitle().isBlank() ? e.getTitle() : name + " — Episode " + (i + 1));
-        ep.put("author", author != null ? author : publisher);
-        ep.put("hostName", author != null ? author : publisher);
-        ep.put("description", FeedParser.text(e));
-        ep.put("coverUrl", epImage != null ? epImage : cover);
-        ep.put("audioUrl", audio);
-        ep.put("duration", secs);
-        ep.put("durationFormatted", (secs / 60) + ":" + String.format("%02d", secs % 60));
-        ep.put("category", category);
-        ep.put("plays", seededNum(id + "plays", 80000, 500));
-        ep.put("featured", i == 0);
-        if (epNum != null && epNum.matches("\\d+")) ep.put("episodeNumber", Integer.parseInt(epNum));
-        ep.put("series", name);
-        ep.put("publishedAt", (e.getPublishedDate() != null ? e.getPublishedDate().toInstant() : Instant.now()).toString());
-        ep.put("isExternal", true);
-        out.add(ep);
-      }
-      return out;
+      List<Map<String, Object>> episodes = episodes(feed, 20);
+      if (episodes.isEmpty()) return null;
+      Map<String, Object> m = new LinkedHashMap<>();
+      m.put("id", "itunes" + show.path("collectionId").asLong());
+      m.put("title", show.path("collectionName").asString(""));
+      m.put("author", show.path("artistName").asString(""));
+      m.put("description", feed.getDescription() == null ? "" : feed.getDescription().replaceAll("<[^>]+>", "").trim());
+      m.put("coverUrl", show.path("artworkUrl600").asString(show.path("artworkUrl100").asString("")));
+      m.put("category", GENRES.containsKey(category) ? category : topicOf(show));
+      m.put("rssUrl", feedUrl);
+      m.put("episodes", episodes);
+      m.put("isExternal", true);
+      return m;
     } catch (Exception e) {
-      return List.of();
+      log.debug("[podcasts] skipped {}: {}", feedUrl, e.getMessage());
+      return null;
     }
   }
 
-  /** Deterministic pseudo-number from a string, identical to the JS seededNum. */
-  static int seededNum(String seed, int max, int min) {
-    int hash = 0;
-    for (int i = 0; i < seed.length(); i++) hash = hash * 31 + seed.charAt(i);
-    return min + (int) (Math.abs((long) hash) % (max - min));
+  private static List<Map<String, Object>> episodes(SyndFeed feed, int max) {
+    List<Map<String, Object>> eps = new ArrayList<>();
+    for (SyndEntry e : feed.getEntries()) {
+      if (eps.size() >= max) break;
+      String audio = FeedParser.audioUrl(e);
+      if (audio == null) continue;
+      Map<String, Object> ep = new LinkedHashMap<>();
+      ep.put("title", e.getTitle() != null ? e.getTitle() : "");
+      ep.put("description", FeedParser.text(e));
+      ep.put("audioUrl", audio);
+      ep.put("duration", FeedParser.durationSecs(FeedParser.itunes(e.getForeignMarkup(), "duration")));
+      if (e.getPublishedDate() != null) ep.put("publishDate", e.getPublishedDate().toInstant().toString());
+      eps.add(ep);
+    }
+    return eps;
   }
 }

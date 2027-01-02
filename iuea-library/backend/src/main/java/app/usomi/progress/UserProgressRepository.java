@@ -10,6 +10,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface UserProgressRepository extends JpaRepository<UserProgress, String> {
+  /** Keeps the reading history that the admin charts count. */
+  @Modifying
+  @Query(value = """
+      insert into "ReadingLog" values (:userId, :bookId, date_trunc('hour', now() at time zone 'UTC'))
+      on conflict do nothing""", nativeQuery = true)
+  void logReading(@Param("userId") String userId, @Param("bookId") String bookId);
+
   Optional<UserProgress> findByUserIdAndBookId(String userId, String bookId);
 
   List<UserProgress> findByUserIdAndIsSavedTrueOrderByUpdatedAtDesc(String userId);

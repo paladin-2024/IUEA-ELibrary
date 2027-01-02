@@ -25,7 +25,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Full-stack tests against a real Postgres (Flyway runs V1+V2). Third parties (Gemini, catalogs,
+ * Full-stack tests against a real Postgres (Flyway runs every migration). Third parties (Gemini, catalogs,
  * iTunes) are mocked; rate limiting and cron jobs are off.
  */
 @SpringBootTest(properties = {
@@ -58,9 +58,10 @@ public abstract class IntegrationTest {
   @BeforeEach
   void cleanDatabase() {
     jdbc.execute("truncate \"Review\", \"BorrowRequest\", \"Collection\", \"ChatSession\", \"UserProgress\", "
-        + "\"AudioCache\", \"Podcast\", \"Book\", \"User\" cascade");
+        + "\"AudioCache\", \"CatalogBook\", \"Podcast\", \"Book\", \"User\" cascade");
     Mockito.when(catalog.searchAll(Mockito.anyString())).thenReturn(List.of());
-    Mockito.when(catalog.gutenbergCached(Mockito.anyString())).thenReturn(List.of());
+    Mockito.when(catalog.gutenbergBook(Mockito.anyInt())).thenReturn(null);
+    Mockito.when(catalog.classics()).thenReturn(List.of());
     Mockito.when(podcastService.live(Mockito.anyString(), Mockito.anyString()))
         .thenReturn(new PodcastService.Live(List.of(), List.of("All")));
   }

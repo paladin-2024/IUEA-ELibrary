@@ -312,4 +312,66 @@ class LibraryFeaturesTest extends IntegrationTest {
     assertThat(users.findReadersOf("Law")).extracting(u -> u.email).containsExactly("law-reader@example.com");
     assertThat(users.findReadersOf("Science")).isEmpty();
   }
+
+  @Test
+  void openingACatalogueBookAddsItWithOurDetailsNotTheCallers() throws Exception {
+    Mockito.when(catalog.gutenbergBook(1661)).thenReturn(Map.of("gutenbergId", 1661, "title", "The Adventures of Sherlock Holmes",
+        "author", "Arthur Conan Doyle", "category", "Fiction", "fileUrl", "https://www.gutenberg.org/ebooks/1661.epub3.images", "fileFormat", "epub"));
+    mvc.perform(post("/api/books/resolve").contentType(MediaType.APPLICATION_JSON)
+            .content(body(Map.of("title", "Fake", "gutenbergId", 1661, "fileUrl", "https://evil.example/x.epub"))))
+        .andExpect(jsonPath("$.book.title").value("The Adventures of Sherlock Holmes"))
+        .andExpect(jsonPath("$.book.fileUrl").value("https://www.gutenberg.org/ebooks/1661.epub3.images"));
+    mvc.perform(get("/api/books/g1661")).andExpect(jsonPath("$.book.author").value("Arthur Conan Doyle"));
+    mvc.perform(get("/api/books/g999")).andExpect(status().isNotFound());
+    assertThat(books.count()).isEqualTo(1);
+  }
+
+  @Test
+  void outsideResultsRespectTopicAndLanguage() throws Exception {
+    Mockito.when(catalog.searchAll("war")).thenReturn(List.of(
+        Map.of("title", "War and Peace", "category", "Fiction", "languages", List.of("English")),
+        Map.of("title", "Guerre et paix", "category", "Fiction", "languages", List.of("French")),
+        Map.of("title", "On War", "category", "History", "languages", List.of("English"))));
+    mvc.perform(get("/api/books/search").param("q", "war").param("category", "Fiction").param("language", "English"))
+        .andExpect(jsonPath("$.external", hasSize(1))).andExpect(jsonPath("$.external[0].title").value("War and Peace"));
+  }
+
+  @Test
+  void yesterdaysReadersStayInTheChart() throws Exception {
+    User u = user("daily@example.com", "student");
+    User admin = user("stats@example.com", "admin");
+    Book b = book("Torts", "Ann Author", "Law");
+    jdbc.update("insert into \"ReadingLog\" values (?, ?, date_trunc('hour', now() at time zone 'UTC' - interval '1 day'))", u.id, b.id);
+    for (int i = 0; i < 2; i++) {
+      mvc.perform(auth(put("/api/progress/" + b.id), u).contentType(MediaType.APPLICATION_JSON)
+          .content(body(Map.of("percentComplete", 5)))).andExpect(status().isOk());
+    }
+    mvc.perform(auth(get("/api/admin/stats"), admin)).andExpect(jsonPath("$.dailyReaders", hasSize(2)))
+        .andExpect(jsonPath("$.dailyReaders[1].count").value(1));
+    mvc.perform(auth(get("/api/admin/status"), admin)).andExpect(jsonPath("$.notifications").value(false));
+    mvc.perform(auth(get("/api/admin/status"), u)).andExpect(status().isForbidden());
+  }
+
+  @Test
+  void followingAnOnlineShowStoresIt() throws Exception {
+    User u = user("fan@example.com", "student");
+    Mockito.when(podcastService.adopt("itunes42")).thenAnswer(i -> {
+      jdbc.update("insert into \"Podcast\" (id, title, \"rssUrl\", subscribers, \"updatedAt\") values ('itunes42', 'Radiolab', 'https://r/rss', '{}', now())");
+      var p = new app.usomi.podcast.Podcast();
+      p.id = "itunes42";
+      p.title = "Radiolab";
+      p.rssUrl = "https://r/rss";
+      return p;
+    });
+    mvc.perform(auth(post("/api/podcasts/subscribe/itunes42"), u)).andExpect(jsonPath("$.subscriberCount").value(1));
+    mvc.perform(auth(get("/api/podcasts/subscriptions"), u)).andExpect(jsonPath("$.podcasts[0].id").value("itunes42"));
+    mvc.perform(auth(post("/api/podcasts/subscribe/nope"), u)).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void podcastOutageIsNotReportedAsNoResults() throws Exception {
+    Mockito.when(podcastService.find("radiolab", "All")).thenThrow(new org.springframework.web.client.ResourceAccessException("timed out"));
+    mvc.perform(auth(get("/api/admin/podcasts/discover").param("q", "radiolab"), user("boss@example.com", "admin")))
+        .andExpect(status().isBadGateway());
+  }
 }

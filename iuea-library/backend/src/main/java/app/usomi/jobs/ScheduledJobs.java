@@ -3,6 +3,7 @@ package app.usomi.jobs;
 import app.usomi.book.BookRepository;
 import app.usomi.borrow.BorrowRequestRepository;
 import app.usomi.config.AppProperties;
+import app.usomi.external.GutenbergCatalog;
 import app.usomi.notify.EmailService;
 import app.usomi.notify.PushService;
 import app.usomi.podcast.PodcastService;
@@ -31,6 +32,7 @@ public class ScheduledJobs {
 
   private final AppProperties props;
   private final PodcastService podcasts;
+  private final GutenbergCatalog catalog;
   private final UserRepository users;
   private final UserProgressRepository progress;
   private final BorrowRequestRepository loans;
@@ -38,10 +40,11 @@ public class ScheduledJobs {
   private final PushService push;
   private final EmailService email;
 
-  public ScheduledJobs(AppProperties props, PodcastService podcasts, UserRepository users, UserProgressRepository progress,
+  public ScheduledJobs(AppProperties props, PodcastService podcasts, GutenbergCatalog catalog, UserRepository users, UserProgressRepository progress,
       BorrowRequestRepository loans, BookRepository books, PushService push, EmailService email) {
     this.props = props;
     this.podcasts = podcasts;
+    this.catalog = catalog;
     this.users = users;
     this.progress = progress;
     this.loans = loans;
@@ -54,14 +57,24 @@ public class ScheduledJobs {
   public void onStartup() {
     if (!props.jobs().enabled()) return;
     Thread.ofVirtual().start(() -> {
+      if (catalog.size() == 0) catalog.refresh();
       podcasts.seedIfMissing();
-      podcasts.syncAll();
+      syncPodcasts();
     });
   }
 
   @Scheduled(cron = "0 0 */6 * * *", zone = ZONE)
   public void syncPodcasts() {
-    if (props.jobs().enabled()) podcasts.syncAll();
+    if (!props.jobs().enabled()) return;
+    podcasts.syncAll();
+    // Charts take seconds to build; have them ready before anyone asks.
+    PodcastService.CATEGORIES.forEach(topic -> podcasts.live("", topic));
+  }
+
+  /** Gutenberg publishes a new catalogue file every weekend. */
+  @Scheduled(cron = "0 0 3 * * MON", zone = ZONE)
+  public void refreshCatalog() {
+    if (props.jobs().enabled()) catalog.refresh();
   }
 
   /** 7pm: nudge readers who haven't opened their current book for a day (one query, not one per user). */
