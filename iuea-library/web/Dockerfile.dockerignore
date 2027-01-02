@@ -1,0 +1,7 @@
+*
+!package.json
+!package-lock.json
+!web
+web/node_modules
+web/dist
+web/.env*

@@ -1,0 +1,64 @@
+# usomi.nzabb.tech. Settings are in .env next to this file (see README.md here).
+name: usomi
+x-limits: &limits
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    <<: *limits
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: usomi
+      POSTGRES_USER: usomi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "usomi"]
+      interval: 5s
+      retries: 20
+    mem_limit: 768m
+
+  api:
+    <<: *limits
+    build: ../backend
+    image: usomi-api
+    depends_on: { db: { condition: service_healthy } }
+    env_file: .env
+    environment:
+      JDBC_DATABASE_URL: jdbc:postgresql://db:5432/usomi
+      DB_USERNAME: usomi
+      JWT_SECRET: ${JWT_SECRET:?}
+      NODE_ENV: production
+      UPLOADS_DIR: /data/uploads
+      CLIENT_WEB_URL: https://usomi.nzabb.tech
+      SERVER_URL: https://usomi.nzabb.tech
+    volumes: ["uploads:/data/uploads"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 2
+
+  web:
+    <<: *limits
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+      args: { VITE_GOOGLE_CLIENT_ID: "${GOOGLE_WEB_CLIENT_ID:-}" }
+    image: usomi-web
+    depends_on: [api]
+    # Loopback only: Apache on the host handles https and forwards here.
+    ports: ["127.0.0.1:8885:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      start_period: 60s
+      retries: 6
+    cap_drop: [ALL]
+    mem_limit: 128m
+
+volumes:
+  db:
+  uploads:
