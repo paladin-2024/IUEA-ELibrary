@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
-/** EPUB files for the web reader: browsers may not fetch them from Gutenberg or Archive themselves. */
+/** EPUB files for the web reader: browsers may not fetch them from other libraries themselves. */
 @Component
 public class BookFiles {
   private static final Logger log = LoggerFactory.getLogger(BookFiles.class);
@@ -55,7 +55,7 @@ public class BookFiles {
     String url = Strings.str(books.withReadableUrl(book).get("fileUrl"));
     if (url == null || !"epub".equalsIgnoreCase(book.fileFormat)) throw ApiException.notFound("This book can't be read here.");
     URI uri = URI.create(url);
-    // Our own uploads, or the two libraries we search: never a link someone else could have chosen.
+    // Our own uploads, or the libraries we search: never a link someone else could have chosen.
     if (book.fileKey == null && !trusted(uri)) throw ApiException.notFound("This book can't be read here.");
 
     Path file = dir.resolve(book.id + "-" + Integer.toHexString(uri.getPath().hashCode()) + ".epub");
@@ -67,7 +67,7 @@ public class BookFiles {
 
   static boolean trusted(URI uri) {
     String host = uri.getHost();
-    return "https".equals(uri.getScheme()) && host != null && List.of("gutenberg.org", "archive.org").stream()
+    return "https".equals(uri.getScheme()) && host != null && List.of("gutenberg.org", "standardebooks.org", "archive.org").stream()
         .anyMatch(h -> host.equals(h) || host.endsWith("." + h));
   }
 

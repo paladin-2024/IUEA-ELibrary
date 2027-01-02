@@ -4,6 +4,7 @@ import app.usomi.book.BookRepository;
 import app.usomi.borrow.BorrowRequestRepository;
 import app.usomi.config.AppProperties;
 import app.usomi.external.GutenbergCatalog;
+import app.usomi.external.StandardCatalog;
 import app.usomi.notify.EmailService;
 import app.usomi.notify.PushService;
 import app.usomi.podcast.PodcastService;
@@ -33,6 +34,7 @@ public class ScheduledJobs {
   private final AppProperties props;
   private final PodcastService podcasts;
   private final GutenbergCatalog catalog;
+  private final StandardCatalog standard;
   private final UserRepository users;
   private final UserProgressRepository progress;
   private final BorrowRequestRepository loans;
@@ -40,11 +42,12 @@ public class ScheduledJobs {
   private final PushService push;
   private final EmailService email;
 
-  public ScheduledJobs(AppProperties props, PodcastService podcasts, GutenbergCatalog catalog, UserRepository users, UserProgressRepository progress,
+  public ScheduledJobs(AppProperties props, PodcastService podcasts, GutenbergCatalog catalog, StandardCatalog standard, UserRepository users, UserProgressRepository progress,
       BorrowRequestRepository loans, BookRepository books, PushService push, EmailService email) {
     this.props = props;
     this.podcasts = podcasts;
     this.catalog = catalog;
+    this.standard = standard;
     this.users = users;
     this.progress = progress;
     this.loans = loans;
@@ -58,6 +61,7 @@ public class ScheduledJobs {
     if (!props.jobs().enabled()) return;
     Thread.ofVirtual().start(() -> {
       if (catalog.size() == 0) catalog.refresh();
+      standard.refresh();
       podcasts.seedIfMissing();
       syncPodcasts();
     });
@@ -74,7 +78,15 @@ public class ScheduledJobs {
   /** Gutenberg publishes a new catalogue file every weekend. */
   @Scheduled(cron = "0 0 3 * * MON", zone = ZONE)
   public void refreshCatalog() {
-    if (props.jobs().enabled()) catalog.refresh();
+    if (!props.jobs().enabled()) return;
+    catalog.refresh();
+    standard.link();
+  }
+
+  /** Standard Ebooks releases a few books a week. */
+  @Scheduled(cron = "0 30 3 * * *", zone = ZONE)
+  public void refreshEditions() {
+    if (props.jobs().enabled()) standard.refresh();
   }
 
   /** 7pm: nudge readers who haven't opened their current book for a day (one query, not one per user). */

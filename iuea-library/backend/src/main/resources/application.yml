@@ -66,6 +66,10 @@ usomi:
   cors-origins: ${CLIENT_WEB_URL:},${CLIENT_MOBILE_URL:}
   mymemory-email: ${MYMEMORY_EMAIL:}
   uploads-dir: ${UPLOADS_DIR:public/uploads}
+  standard-ebooks-email: ${STANDARD_EBOOKS_EMAIL:}
+  podcast-index:
+    key: ${PODCASTINDEX_KEY:}
+    secret: ${PODCASTINDEX_SECRET:}
   r2:
     account-id: ${R2_ACCOUNT_ID:}
     access-key: ${R2_ACCESS_KEY:}

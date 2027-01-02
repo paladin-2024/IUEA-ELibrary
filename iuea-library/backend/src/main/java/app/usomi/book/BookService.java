@@ -119,22 +119,26 @@ public class BookService {
     return body;
   }
 
-  /** Looks up by id, then "g<gutenbergId>", then archiveId (external ids the mobile app may hold). */
+  /** Looks up by id, then "g<gutenbergId>" or "se_<Standard Ebooks name>", then archiveId (external ids the mobile app may hold). */
   public Optional<Book> findAnyId(String id) {
     Optional<Book> book = books.findById(id);
     if (book.isEmpty() && id.length() > 1 && id.startsWith("g") && id.substring(1).chars().allMatch(Character::isDigit)) {
       book = books.findByGutenbergId(Integer.parseInt(id.substring(1)));
     }
+    if (book.isEmpty() && id.startsWith("se_")) {
+      book = Optional.ofNullable(catalog.standardBook(id)).flatMap(b -> books.findFirstByFileUrl(b.get("fileUrl").toString()));
+    }
     if (book.isEmpty()) book = books.findFirstByArchiveId(id);
     return book;
   }
 
-  /** A Gutenberg book that nobody has opened yet (from search or Home) is added on first open. */
+  /** A catalogue book that nobody has opened yet (from search or Home) is added on first open. */
   @Transactional
   public Map<String, Object> getById(String id) {
     Optional<Book> book = findAnyId(id);
     if (book.isPresent()) return Map.of("book", withReadableUrl(book.get()));
-    Map<String, Object> found = id.matches("g\\d{1,9}") ? catalog.gutenbergBook(Integer.parseInt(id.substring(1))) : null;
+    Map<String, Object> found = id.matches("g\\d{1,9}") ? catalog.gutenbergBook(Integer.parseInt(id.substring(1)))
+        : id.startsWith("se_") ? catalog.standardBook(id) : null;
     if (found == null) throw ApiException.notFound("Book not found.");
     return resolve(found);
   }
@@ -150,7 +154,8 @@ public class BookService {
   public Map<String, Object> resolve(Map<String, Object> request) {
     Integer gutenbergId = Strings.toInt(request.get("gutenbergId"));
     // Our catalogue's details win over whatever the app sent.
-    Map<String, Object> known = gutenbergId == null ? null : catalog.gutenbergBook(gutenbergId);
+    Map<String, Object> known = gutenbergId != null ? catalog.gutenbergBook(gutenbergId)
+        : catalog.standardBookByFile(Strings.str(request.get("fileUrl")));
     Map<String, Object> body = known == null ? request : known;
     String title = Strings.str(body.get("title"));
     if (Strings.blank(title)) throw ApiException.badRequest("title is required");

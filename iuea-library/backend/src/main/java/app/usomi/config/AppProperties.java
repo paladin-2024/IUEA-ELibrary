@@ -19,6 +19,8 @@ public record AppProperties(
     String corsOrigins,
     String mymemoryEmail,
     String uploadsDir,
+    String standardEbooksEmail,
+    PodcastIndex podcastIndex,
     R2 r2,
     Firebase firebase,
     RateLimit rateLimit,
@@ -27,6 +29,12 @@ public record AppProperties(
   public record R2(String accountId, String accessKey, String secretKey, String bucket, String publicUrl) {
     public boolean configured() {
       return notBlank(bucket) && notBlank(accountId) && notBlank(accessKey);
+    }
+  }
+
+  public record PodcastIndex(String key, String secret) {
+    public boolean configured() {
+      return notBlank(key) && notBlank(secret);
     }
   }
 

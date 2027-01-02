@@ -149,6 +149,9 @@ public class AdminController {
         "fileStorage", props.r2().configured(),
         "email", !Strings.blank(props.mailFrom()),
         "googleSignIn", !props.googleAudiences().isEmpty(),
+        "standardEbooks", !Strings.blank(props.standardEbooksEmail()),
+        "podcastIndex", props.podcastIndex().configured(),
+        "standardBooks", catalog.standardSize(),
         "catalogBooks", catalog.gutenbergSize());
   }
 

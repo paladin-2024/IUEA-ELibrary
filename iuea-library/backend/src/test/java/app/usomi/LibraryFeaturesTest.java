@@ -349,7 +349,7 @@ class LibraryFeaturesTest extends IntegrationTest {
     }
     mvc.perform(auth(get("/api/admin/stats"), admin)).andExpect(jsonPath("$.dailyReaders", hasSize(2)))
         .andExpect(jsonPath("$.dailyReaders[1].count").value(1));
-    mvc.perform(auth(get("/api/admin/status"), admin)).andExpect(jsonPath("$.notifications").value(false));
+    mvc.perform(auth(get("/api/admin/status"), admin)).andExpect(jsonPath("$.notifications").value(false)).andExpect(jsonPath("$.podcastIndex").value(false));
     mvc.perform(auth(get("/api/admin/status"), u)).andExpect(status().isForbidden());
   }
 

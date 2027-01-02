@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 import org.postgresql.PGConnection;
@@ -106,13 +107,17 @@ public class GutenbergCatalog {
 
   /** Every word must match the start of a word in the title, author or subject. */
   public List<Map<String, Object>> search(String query, int limit) {
-    String words = Arrays.stream(query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
-        .filter(w -> !w.isEmpty()).map(w -> w + ":*").collect(Collectors.joining(" & "));
+    String words = prefixQuery(query);
     if (words.isEmpty()) return List.of();
     return books("""
         , to_tsquery('simple', ?) t where search @@ t
         order by ts_rank('{0.02,0.2,0.5,1}', search, t, 1) * (case when classic then 3 else 1 end)
-          * (case when language = 'en' then 2 else 1 end) desc, id limit ?""", words, limit);
+          * (case when language = 'en' then 2 else 1 end) * (case when "fileUrl" is not null then 2 else 1 end) desc, id limit ?""", words, limit);
+  }
+
+  static String prefixQuery(String query) {
+    return Arrays.stream(query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+        .filter(w -> !w.isEmpty()).map(w -> w + ":*").collect(Collectors.joining(" & "));
   }
 
   public List<Map<String, Object>> classics(int limit) {
@@ -123,8 +128,12 @@ public class GutenbergCatalog {
     return books(" where id = ?", id).stream().findFirst().orElse(null);
   }
 
+  /** With the Standard Ebooks edition's file, cover and description when there is one. */
   private List<Map<String, Object>> books(String rest, Object... args) {
-    return jdbc.query("select id, title, authors, language, topic from \"CatalogBook\"" + rest, (r, i) -> {
+    return jdbc.query("""
+        select id, title, authors, language, topic, description, "coverUrl", "fileUrl" from (
+          select c.*, s.description, s."coverUrl", s."fileUrl"
+          from "CatalogBook" c left join "StandardBook" s on s."gutenbergId" = c.id) book""" + rest, (r, i) -> {
       int id = r.getInt("id");
       Map<String, Object> m = new LinkedHashMap<>();
       m.put("id", "g" + id);
@@ -134,8 +143,9 @@ public class GutenbergCatalog {
       m.put("author", CatalogClient.personName(r.getString("authors").split(";")[0]));
       m.put("category", r.getString("topic"));
       m.put("languages", List.of(CatalogClient.languageName(r.getString("language"))));
-      m.put("coverUrl", "https://www.gutenberg.org/cache/epub/" + id + "/pg" + id + ".cover.medium.jpg");
-      m.put("fileUrl", "https://www.gutenberg.org/ebooks/" + id + ".epub3.images");
+      m.put("description", r.getString("description"));
+      m.put("coverUrl", Objects.requireNonNullElse(r.getString("coverUrl"), "https://www.gutenberg.org/cache/epub/" + id + "/pg" + id + ".cover.medium.jpg"));
+      m.put("fileUrl", Objects.requireNonNullElse(r.getString("fileUrl"), "https://www.gutenberg.org/ebooks/" + id + ".epub3.images"));
       m.put("fileFormat", "epub");
       m.put("isExternal", true);
       return m;

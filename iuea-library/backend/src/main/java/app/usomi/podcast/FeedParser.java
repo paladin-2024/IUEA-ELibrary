@@ -26,9 +26,14 @@ public class FeedParser {
   }
 
   public SyndFeed fetch(String url, Duration timeout) throws Exception {
-    HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(timeout)
-        .header("User-Agent", WebConfig.USER_AGENT).GET().build();
-    HttpResponse<InputStream> res = http.send(req, HttpResponse.BodyHandlers.ofInputStream());
+    return fetch(url, timeout, null);
+  }
+
+  /** {@code login} is an Authorization header for members-only feeds, or null. */
+  public SyndFeed fetch(String url, Duration timeout, String login) throws Exception {
+    HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(url)).timeout(timeout).header("User-Agent", WebConfig.USER_AGENT);
+    if (login != null) req.header("Authorization", login);
+    HttpResponse<InputStream> res = http.send(req.build(), HttpResponse.BodyHandlers.ofInputStream());
     if (res.statusCode() >= 300) throw new IllegalStateException("HTTP " + res.statusCode());
     try (InputStream in = res.body()) {
       SyndFeedInput input = new SyndFeedInput();
